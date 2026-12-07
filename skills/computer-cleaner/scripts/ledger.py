@@ -1,5 +1,4 @@
 """SQLite inventory, immutable selections and a recoverable file-operation journal."""
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -62,7 +61,13 @@ def load(db, sid):
 
 
 def summary(data):
-    return {k: data[k] for k in ("id", "stamp", "files", "categories", "eligible_bytes", "skips", "volumes")}
+    return {k: data[k] for k in ("id", "stamp", "files", "roots", "categories", "eligible_bytes",
+                                "skips", "volumes", "partial", "protected") if k in data}
+
+
+def unavailable_for_quarantine(db, sid):
+    return {row[0] for row in db.execute(
+        "SELECT item FROM slots WHERE scan=? AND status != 'original'", (sid,))}
 
 
 def trail(db, sid):
@@ -113,6 +118,17 @@ def make_plan(db, sid, action, ids):
     required = "original" if action == "quarantine" else "quarantined"
     if any(status(db, sid, r["id"]) != required for r in items):
         raise ValueError("有项目不处于所需状态，请复核审计记录")
+    if action == "quarantine":
+        for row in items:
+            p = Path(row["path"])
+            try:
+                inv.guarded(p)
+                stat = p.lstat()
+                if inv.eligible(p, stat) and inv.identity(stat) == row["identity"]:
+                    continue
+            except (ValueError, OSError):
+                pass
+            raise ValueError(f"{row['id']} 已变更或无法复核；请重新扫描后生成计划")
     pid = secrets.token_hex(12)
     expires = int(time.time()) + 900
     db.execute("INSERT INTO plans VALUES(?,?,?,?,?)", (pid, sid, action, json.dumps(ids), expires))

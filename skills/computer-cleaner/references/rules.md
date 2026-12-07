@@ -7,6 +7,15 @@ Windows 执行器以系统返回的当前用户 LocalAppData 为锚点。扫描�
 | 用户临时文件 | `LocalAppData/Temp` 直属 `.tmp`，至少 14 天未修改 | 老任务仍可能需要，先预览再隔离 |
 | npm 调试日志 | `LocalAppData/npm-cache/_logs` 直属 `*-debug-0.log`，至少 30 天未修改 | 减少历史排错信息 |
 | Firefox 缓存 | `LocalAppData/Mozilla/Firefox/Profiles/<单个配置>/cache2/entries/<40位十六进制文件名>`，至少 30 天未修改 | 网页资源可能重新下载 |
+| 应用崩溃转储 | `LocalAppData/CrashDumps` 直属 `*.exe.<PID>.dmp`，至少 30 天未修改 | 可能失去旧崩溃的排查资料。[Microsoft WER LocalDumps](https://learn.microsoft.com/en-us/windows/win32/wer/collecting-user-mode-dumps) |
+
+## 按目标找候选
+
+`recommend` 只读取已有扫描。先用同卷普通缓存候选，再按大小从大到小选取，达到目标即停止。npm 调试日志与应用崩溃转储需显式传入 `--include-diagnostics`。多卷扫描要明确目标卷。隔离目录必须与候选在同一卷，否则该卷建议为零。
+
+`--reclaim-gib` 指额外释放的空间，`--target-free-gib` 指希望看到的总可用空间，后者会扣除扫描时已有的可用容量。预估使用文件逻辑大小，文件隔离的即时释放是零。永久清除后按实际可用容量复核。占用热点包括微信本地文件、项目依赖、虚拟磁盘和下载目录，均为辅助诊断。
+
+`scan --protect <路径>` 将指定文件及目录树标记为保留。原生扫描只统计这些文件的元数据，跳过内容哈希。保护按扫描快照生效，每次重新扫描须带上仍需保留的范围。第三方预览工具有独立的扫描范围，需要另行确认。`recommend` 排除账本中已处理的候选。计划生成前重新核对选中文件，执行时再次验证。
 
 执行器复核源文件的卷、文件标识、大小、最后修改时间和硬链接数。Windows 上固定父目录、排除重解析点，在已打开的文件句柄上移动或清除。共享冲突和目标冲突均跳过。隔离目标为同卷 `vault`，跨卷移动失败时不回退到复制删除。优先使用默认状态目录。隔离和恢复按单个文件生效，整批可能部分成功。
 

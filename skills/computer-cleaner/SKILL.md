@@ -1,6 +1,6 @@
 ---
 name: computer-cleaner
-description: Analyze disk use, developer caches, duplicate files and similar images, generate an offline storage dashboard, and perform explicitly approved Windows temporary-file quarantine, restore or purge. Use for 清理电脑垃圾、磁盘满了、重复文件、开发缓存 or requests for a storage cockpit.
+description: Diagnose disk usage, recommend candidates for a specific free-space target, generate an offline report, and quarantine, restore or purge explicitly approved Windows files. Use for 清理电脑垃圾、C 盘满了、腾出空间、重复文件、开发缓存 or storage cleanup.
 ---
 
 # Computer Cleaner · ORBIT
@@ -9,10 +9,11 @@ Resolve `scripts/cleaner.py` relative to this SKILL.md. Run it with a local Pyth
 
 ## Diagnose
 
-- For "电脑垃圾 / 系统盘满了", start with `scan` (bounded scan of known cache roots). Name these roots in the answer. This is a partial inventory. For a user-specified folder, pass one literal `--root` per folder. For a whole disk audit, scan that explicitly requested root, report the traversal budget and any omissions. On Windows, `scripts/Get-StorageSnapshot.ps1` provides a read-only per-volume baseline if needed.
+- For "电脑垃圾 / 系统盘满了", start with `scan` (bounded scan of known cache roots). Name these roots in the answer. This is a partial inventory. For a user-specified folder, pass one literal `--root` per folder. For a whole disk audit, scan that explicitly requested root, report the traversal budget and any omissions. On Windows, `scripts/Get-StorageSnapshot.ps1` provides a read-only per-volume baseline if needed. Pass `--protect PATH` for each file or directory to keep in the scan. Protected paths still contribute to usage and cannot be selected from that snapshot.
 - Pass `--html <new-file.html>` to scan to produce an offline dashboard. Use `--json-out <new-file.json>` for full machine-readable evidence when requested. Both include local paths. Summary output includes the scan ID. Use `show --scan ID --eligible` to inspect all actionable IDs. Use `show --scan ID` for the largest review-only samples and engine findings.
 - Hashing reads file contents. Use `--duplicates` when the user wants duplicate detection within a defined scope. Similar photos require the optional images adapter. See [engines](references/engines.md) when choosing additional engines.
-- Use `--goal-gib N` on scan or report for a user-specified capacity target. Explain the largest contributors, known vs unclassified files, likely redownload cost, and remaining gap to the user's target. Respect exclusions when selecting IDs; personal data and developer dependencies are report-only. Report incomplete scans explicitly. Disk used/free reflects the entire volume; category bytes reflect only the inspected roots. Hard links, compression and other disk activity can affect reclaim estimates.
+- Use `recommend --scan ID --volume C: --reclaim-gib 8` for 8 GiB of additional space. Use `--target-free-gib 8` instead when the user wants at least 8 GiB free total. Use `--goal-gib N` to initialize the report's additional-space field. Relay the recommendation's logical bytes, remaining gap and read-only hotspots. Only include diagnostic logs and crash dumps after the user agrees to consider losing troubleshooting data, via `--include-diagnostics`. A suggestion is not a plan or authorization.
+- Do not count duplicate groups, third-party preview bytes, or another volume toward this target. If the default inventory falls short, explain scope and use the read-only hotspots to suggest where to inspect next. If an approved candidate has changed, scan again and present the updated plan. See [rule and estimate details](references/rules.md).
 - For a requested AI interpretation, write a short local UTF-8 text containing the diagnosis and tradeoffs based on this scan. Use `report --scan ID --analysis-file NOTES --out NEW.html`. The dashboard's automatic fallback is a rules-based summary. The HTML is a snapshot; regenerate after actions.
 
 ## Act on a specific selection

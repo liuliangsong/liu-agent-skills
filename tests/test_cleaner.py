@@ -15,6 +15,7 @@ import cleaner
 import engines
 import inventory as inv
 import ledger
+import planning
 
 
 class CleanerTests(unittest.TestCase):
@@ -61,6 +62,75 @@ class CleanerTests(unittest.TestCase):
         self.assertFalse(next(r for r in data["rows"] if r["path"]==str(other))["eligible"])
         _, rows=self.inventory()
         self.assertFalse(rows[self.young.name]["eligible"])
+
+    def test_goal_is_volume_specific_and_prefers_routine(self):
+        c, d = "C:\\", "D:\\"
+        data = {"id": "test", "volumes": {c: {"free": 50}, d: {"free": 999}}, "skips": {},
+                "rows": [dict(id=item, volume=volume, size=size, eligible=True,
+                              level=level, path=item, reason="review")
+                         for item, volume, size, level in
+                         (("F1",c,20,"routine"),("F2",c,40,"routine"),
+                          ("F3",c,200,"diagnostics"),("F4",d,400,"routine"))]}
+        with self.assertRaises(ValueError):
+            planning.choose_volume(data)
+        self.assertEqual(planning.choose_volume(data,"c:"),c)
+        index = planning.catalog(data,c)
+        self.assertFalse(index[d]["vault_on_volume"])
+        goal = planning.recommend(data,index,c,80)
+        self.assertEqual(goal["recommended_ids"],["F2","F1"])
+        self.assertEqual(goal["gap_bytes"],20)
+        self.assertEqual(goal["isolating_free_bytes"],0)
+        self.assertEqual(goal["diagnostics_optional_bytes"],200)
+        with_dumps = planning.recommend(data,index,c,120,target_free=True,include_diagnostics=True)
+        self.assertEqual(with_dumps["recommended_ids"],["F2","F1","F3"])
+        self.assertEqual(with_dumps["needed_bytes"],70)
+        self.assertEqual(planning.recommend(data,index,c,40,target_free=True)["recommended_ids"],[])
+        updated = planning.catalog(data,c,{"F2"})
+        self.assertEqual(updated[c]["routine"],["F1"])
+        self.assertEqual(planning.recommend(data,index,d,80)["candidate_logical_bytes"],0)
+
+    @unittest.skipUnless(os.name=="nt","Windows rules")
+    def test_protected_path_keeps_bytes_and_cannot_be_planned(self):
+        self.file("copy.bin",b"OLD")
+        data = inv.scan([self.root],self.state,protected=[self.old],duplicates=True)
+        sid = ledger.save(self.db,data)
+        row = next(r for r in data["rows"] if r["path"]==str(self.old))
+        self.assertEqual(row["size"],3)
+        self.assertTrue(row["protected"])
+        self.assertFalse(row["eligible"])
+        self.assertEqual(data["duplicates"],[])
+        with self.assertRaises(ValueError):
+            self.plan(sid,"quarantine",row["id"])
+
+    @unittest.skipUnless(os.name=="nt","Windows rules")
+    def test_crash_dump_and_review_hotspots(self):
+        with patch.object(inv,"local_data",return_value=self.root):
+            aged = self.file("CrashDumps/editor.exe.42.dmp",b"dump")
+            ts = time.time()-40*86400
+            os.utime(aged,(ts,ts))
+            self.file("CrashDumps/notes.dmp",b"personal")
+            self.file("xwechat_files/FileStorage/voice.vhdx",b"chat")
+            self.file("WSL/ext4.vhdx",b"disk")
+            self.file("Projects/a/node_modules/p/index.js",b"dep")
+            data=inv.scan([self.root],self.state)
+            dump=next(r for r in data["rows"] if r["path"]==str(aged))
+            self.assertEqual(dump["level"],"diagnostics")
+            self.assertFalse(next(r for r in data["rows"] if r["path"].endswith("notes.dmp"))["eligible"])
+            insights={i["key"]:i["bytes"] for i in data["insights"]}
+            self.assertEqual(insights,{"wechat":4,"virtual-disk":4,"dependencies":3})
+            sid=ledger.save(self.db,data)
+            self.assertEqual(self.act(self.plan(sid,"quarantine",dump["id"]))["results"][0]["result"],"done")
+            self.assertEqual(ledger.unavailable_for_quarantine(self.db,sid),{dump["id"]})
+            self.assertEqual(self.act(self.plan(sid,"restore",dump["id"]))["results"][0]["result"],"done")
+            self.assertEqual(aged.read_bytes(),b"dump")
+
+    @unittest.skipUnless(os.name=="nt","Windows rules")
+    def test_plan_refuses_changed_snapshot_before_confirmation(self):
+        sid,rows=self.inventory()
+        self.old.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError,"重新扫描"):
+            self.plan(sid,"quarantine",rows[self.old.name]["id"])
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM plans").fetchone()[0],0)
 
     def test_budget_and_scope(self):
         data=inv.scan([self.root],self.state,limit=1)

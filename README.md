@@ -20,7 +20,7 @@ Liu Agent Skills 面向 Codex、Claude Code、Cursor 等支持 `SKILL.md` 的客
 - **预览后再处理**。先列出具体候选文件和影响。确认后可隔离符合规则的文件，必要时恢复。永久清除需另行确认。
 - **查操作结果**。保留逐项记录，可查看已处理的文件、跳过原因和磁盘可用空间的实际变化。
 
-**当前版本 v0.1.0**。扫描、隔离、恢复和审计流程已在 Windows 测试目录中验证。 [技能说明](skills/computer-cleaner/SKILL.md) · [使用指南与演示](docs/computer-cleaner.md) · [版本源码](https://github.com/liuliangsong/liu-agent-skills/tree/computer-cleaner-v0.1.0)
+**v0.2.0** 增加了逐卷空间目标、候选清单、保留路径和只读占用热点。扫描、隔离、恢复和审计流程已在 Windows 测试目录中验证。 [技能说明](skills/computer-cleaner/SKILL.md) · [使用指南与演示](docs/computer-cleaner.md) · [上一版源码](https://github.com/liuliangsong/liu-agent-skills/tree/computer-cleaner-v0.1.0)
 
 ## 快速安装
 
