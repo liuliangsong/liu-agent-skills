@@ -1,35 +1,45 @@
 # Liu Agent Skills
 
-**一套可单独安装的本地 AI Agent 技能。** 这个仓库把磁盘诊断、项目维护这类反复做的工作整理成可复用的技能，让 Codex、Claude Code、Cursor 等客户端按同一套步骤完成任务。
+**把经常交给 AI 的本地任务，做成可以单独安装的 Skill。**
 
-每款技能都放在 `skills/` 下的独立目录，用 `SKILL.md` 说明何时调用、怎么执行、怎样核对结果。需要精确执行的步骤由随技能提供的脚本完成。你可以按任务选择技能，也可以单独查看它的使用说明和版本。
+Liu Agent Skills 面向 Codex、Claude Code、Cursor 等支持 `SKILL.md` 的客户端。从 Windows 磁盘诊断做起，逐步扩展到项目维护等日常工作。每款技能有自己的使用说明、配套脚本和版本，可以按需安装。
 
-## 现在有什么
+[技能目录](#技能目录) · [快速安装](#快速安装) · [后续计划](#后续计划) · [Gitee](https://gitee.com/liu-liangsong/liu-agent-skills)
 
-| 技能 | 能解决什么问题 | 当前版本 |
-| --- | --- | --- |
-| [Computer Cleaner](skills/computer-cleaner/) | 查明 Windows 磁盘空间用在哪，估算能释放多少，生成 Orbit 离线驾驶舱。清理前可预览，选定的候选文件可隔离和恢复。 | [v0.1.0](https://github.com/liuliangsong/liu-agent-skills/tree/computer-cleaner-v0.1.0) · [使用指南](docs/computer-cleaner.md) |
+## 技能目录
 
-首款技能已在 Windows 上用测试目录验证扫描、隔离、恢复和审计流程。Orbit 驾驶舱支持全屏、按路径筛选和调整释放空间目标。想先看看效果，可以用模拟数据生成一份报告。 [驾驶舱预览与体验步骤](docs/computer-cleaner.md#在两分钟内体验)
+### Computer Cleaner · Windows 磁盘诊断与清理
 
-## 接下来准备做什么
+> C 盘快满了，帮我看看空间都用在哪。先只扫描，给我一份报告。
 
-- **完善 Computer Cleaner。** 根据真实使用反馈改进磁盘占用分类和报告，在有明确识别依据与测试样例时增加清理规则。
-- **尝试开发者日常维护技能。** 优先考虑项目目录盘点、构建产物和依赖缓存检查。每款技能聚焦一个能独立使用的工作流程。
-- **统一新技能的发布方式。** 为每款技能补齐独立说明、运行条件和最小验证样例，并继续使用各自的版本标签。
+这是集合里已发布的第一款技能。它把扫描结果整理成 **Orbit 离线驾驶舱**，在浏览器中查看磁盘占用、筛选文件和估算可释放空间。
 
-## 安装第一款技能
+![Orbit 离线磁盘驾驶舱，使用模拟数据](docs/dashboard.png)
 
-可以从仓库根目录安装指定技能。需要 Node.js 22.20 或更新版本。Windows 扫描和清理另需 Python 3.10 或更新版本。手动安装、运行命令和恢复流程见使用指南。 [Computer Cleaner 使用指南](docs/computer-cleaner.md#安装到-agent)
+- **看空间用在哪**。按类别查看占用，设定释放目标，看看现有候选还差多少空间。
+- **预览后再处理**。先列出具体候选文件和影响。确认后可隔离符合规则的文件，必要时恢复。永久清除需另行确认。
+- **查操作结果**。保留逐项记录，可查看已处理的文件、跳过原因和磁盘可用空间的实际变化。
+
+**当前版本 v0.1.0**。扫描、隔离、恢复和审计流程已在 Windows 测试目录中验证。 [技能说明](skills/computer-cleaner/SKILL.md) · [使用指南与演示](docs/computer-cleaner.md) · [版本源码](https://github.com/liuliangsong/liu-agent-skills/tree/computer-cleaner-v0.1.0)
+
+## 快速安装
+
+下载或克隆仓库后，在仓库根目录运行下面的命令。安装命令需要 Node.js 22.20 或更新版本，运行 Computer Cleaner 需要 Python 3.10 或更新版本。 [手动安装方法](docs/computer-cleaner.md#安装到-agent)
 
 ```sh
 npx skills add ./ --skill computer-cleaner
 ```
 
-装好后，你可以对 Agent 说：“使用 computer-cleaner，先看看本机已知缓存占了多少空间，生成中文磁盘报告。这次只扫描。”
+安装后，把上面那句示例发给 Agent，就可以从一次只读扫描开始。
+
+## 后续计划
+
+- **完善 Computer Cleaner**。根据使用反馈改进占用分类和报告，增加有明确识别依据和测试样例的清理规则。
+- **尝试新的维护技能**。候选方向包括项目目录盘点、构建产物检查和依赖缓存分析。
+- **保持技能可独立使用**。为新技能提供使用示例、运行条件和独立版本，方便只安装其中一款。
 
 ## 参与项目
 
-有想交给 Agent 反复做的本地任务，可以在 GitHub 提 Issue，说明你现在怎么做、哪些步骤耗时、预期得到什么结果。GitHub 用于维护代码和收集反馈，Gitee 提供同名仓库。 [提交 Issue](https://github.com/liuliangsong/liu-agent-skills/issues) · [Gitee 仓库](https://gitee.com/liu-liangsong/liu-agent-skills)
+有想交给 Agent 反复做的本地任务，可以写下你现在怎么做、哪一步最费时、想得到什么结果。 [在 GitHub 提交建议](https://github.com/liuliangsong/liu-agent-skills/issues)
 
 原创代码采用 MIT 许可证。 [LICENSE](LICENSE)
