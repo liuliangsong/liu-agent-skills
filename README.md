@@ -1,4 +1,4 @@
-# Orbit Skills
+# Liu Agent Skills
 
 为本地 AI Agent 提供可单独安装的工具。第一款 **Computer Cleaner** 帮你回答“空间用在哪、哪些文件可以隔离、离释放目标还差多少”，并生成能全屏查看的 Vue 3 离线驾驶舱。
 
@@ -67,7 +67,7 @@ Windows 回归测试在临时夹具内运行，覆盖重复内容、过期计划
 
 ## GitHub、Gitee 与后续 skills
 
-建议使用同名 `orbit-skills` 仓库，GitHub 维护代码、测试和 PR，Gitee 作为国内分发入口。首次发布时把本目录作为仓库根，填入你自己的远端地址。先在 GitHub 推送 main，再从 Gitee 导入该项目，或推送到自己的第二个空远端。以后在 `skills/<新技能名>/SKILL.md` 增加新技能，补齐测试并更新上方目录。
+[GitHub 主仓库](https://github.com/liuliangsong/liu-agent-skills) 维护代码、测试和 PR。[Gitee 镜像](https://gitee.com/liu-liangsong/liu-agent-skills) 提供国内分发入口。以后在 `skills/<新技能名>/SKILL.md` 增加新技能，补齐测试并更新上方目录。
 
 每款技能使用独立发布标签，例如 `computer-cleaner-v0.1.0`。发版时在 GitHub 和 Gitee 核对同一标签指向的提交，并分别上传面向下载用户的 ZIP。Git 镜像同步分支和标签，平台 Release 附件需要另行维护。[Gitee 镜像文档](https://help.gitee.com/repository/settings/sync-between-gitee-github)
 
