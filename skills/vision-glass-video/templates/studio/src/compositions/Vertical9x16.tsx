@@ -1,12 +1,14 @@
 import React from 'react';
 import { AbsoluteFill, Audio, staticFile } from 'remotion';
 import { StoryboardData } from '../types/storyboard';
+import { ThemeProvider, useTheme } from '../theme/ThemeContext';
 import { SpatialBackground } from '../components/SpatialBackground';
 import { SubtitleBar } from '../components/SubtitleBar';
 import { VISION_GLASS } from '../theme/visionGlass';
 import { Master16x9 } from './Master16x9';
 
-export const Vertical9x16: React.FC<{ data: StoryboardData }> = ({ data }) => {
+const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
+  const theme = useTheme();
   const stageWidth = 976;
   const stageHeight = 549;
   const scale = stageWidth / 1920;
@@ -25,7 +27,6 @@ export const Vertical9x16: React.FC<{ data: StoryboardData }> = ({ data }) => {
         />
       )}
 
-      {/* Upper Safe Zone (top 22% with breathing margin above) */}
       <div
         style={{
           position: 'absolute',
@@ -44,12 +45,12 @@ export const Vertical9x16: React.FC<{ data: StoryboardData }> = ({ data }) => {
           style={{
             padding: '7px 20px',
             borderRadius: VISION_GLASS.radii.pill,
-            background: 'rgba(255,255,255,0.72)',
-            border: VISION_GLASS.colors.specularRim,
-            boxShadow: '0 8px 20px rgba(31,45,76,0.06)',
+            background: theme.cardFillStrong,
+            border: theme.border,
+            boxShadow: theme.shadowFloating,
             fontSize: 22,
             fontWeight: 700,
-            color: VISION_GLASS.colors.accentSapphire,
+            color: theme.accent,
             letterSpacing: '0.04em',
           }}
         >
@@ -61,7 +62,7 @@ export const Vertical9x16: React.FC<{ data: StoryboardData }> = ({ data }) => {
             fontSize: 64,
             fontWeight: 800,
             lineHeight: 1.18,
-            color: VISION_GLASS.colors.inkPrimary,
+            color: theme.inkPrimary,
             letterSpacing: '-0.01em',
           }}
         >
@@ -73,14 +74,13 @@ export const Vertical9x16: React.FC<{ data: StoryboardData }> = ({ data }) => {
             fontSize: 54,
             fontWeight: 800,
             lineHeight: 1.2,
-            color: VISION_GLASS.colors.accentSapphire,
+            color: theme.accent,
           }}
         >
           {data.meta.verticalHookLine2}
         </div>
       </div>
 
-      {/* Centered 16:9 Liquid-Glass Stage Frame */}
       <div
         style={{
           position: 'absolute',
@@ -88,10 +88,10 @@ export const Vertical9x16: React.FC<{ data: StoryboardData }> = ({ data }) => {
           left: (1080 - stageWidth) / 2,
           width: stageWidth,
           height: stageHeight,
-          borderRadius: VISION_GLASS.radii.stage,
+          borderRadius: theme.panelRadius + 6,
           overflow: 'hidden',
-          border: '2px solid rgba(255,255,255,0.95)',
-          boxShadow: VISION_GLASS.colors.shadowSpatial,
+          border: theme.border,
+          boxShadow: theme.shadowSpatial,
           zIndex: 15,
         }}
       >
@@ -103,11 +103,14 @@ export const Vertical9x16: React.FC<{ data: StoryboardData }> = ({ data }) => {
             transformOrigin: 'top left',
           }}
         >
-          <Master16x9 data={{ ...data, meta: { ...data.meta, audioSrc: undefined } }} showSubtitle={false} compactChrome />
+          <Master16x9
+            data={{ ...data, meta: { ...data.meta, audioSrc: undefined } }}
+            showSubtitle={false}
+            compactChrome
+          />
         </div>
       </div>
 
-      {/* Subtitle Pill cleanly below 16:9 stage & above bottom 18% platform UI safe zone */}
       <div
         style={{
           position: 'absolute',
@@ -122,3 +125,9 @@ export const Vertical9x16: React.FC<{ data: StoryboardData }> = ({ data }) => {
     </AbsoluteFill>
   );
 };
+
+export const Vertical9x16: React.FC<{ data: StoryboardData }> = ({ data }) => (
+  <ThemeProvider themeId={data.meta.theme}>
+    <Vertical9x16Inner data={data} />
+  </ThemeProvider>
+);

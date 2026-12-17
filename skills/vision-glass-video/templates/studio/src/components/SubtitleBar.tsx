@@ -2,13 +2,18 @@ import React from 'react';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { CaptionItem } from '../types/storyboard';
 import { VISION_GLASS } from '../theme/visionGlass';
+import { useTheme } from '../theme/ThemeContext';
 
 interface SubtitleBarProps {
   captions: CaptionItem[];
   variant?: 'master' | 'vertical';
 }
 
-function renderHighlightedText(text: string, highlights: string[] = []): React.ReactNode {
+function renderHighlightedText(
+  text: string,
+  highlights: string[] = [],
+  accentColor: string,
+): React.ReactNode {
   if (!highlights.length) return text;
   const escaped = highlights.map((h) => h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const regex = new RegExp(`(${escaped.join('|')})`, 'g');
@@ -23,7 +28,7 @@ function renderHighlightedText(text: string, highlights: string[] = []): React.R
       <span
         key={idx}
         style={{
-          color: VISION_GLASS.colors.accentSapphire,
+          color: accentColor,
           fontWeight: 800,
         }}
       >
@@ -36,6 +41,7 @@ function renderHighlightedText(text: string, highlights: string[] = []): React.R
 export const SubtitleBar: React.FC<SubtitleBarProps> = ({ captions, variant = 'master' }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const theme = useTheme();
   const currentSec = frame / fps;
 
   const active = captions.find((c) => currentSec >= c.startSec && currentSec <= c.endSec);
@@ -49,6 +55,8 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({ captions, variant = 'm
   });
 
   const isVertical = variant === 'vertical';
+  const backdrop = theme.blurPx > 0 ? `blur(${Math.min(theme.blurPx, 26)}px) saturate(165%)` : undefined;
+  const radius = theme.id === 'monochrome-vercel' ? 10 : VISION_GLASS.radii.pill;
 
   return (
     <div
@@ -64,24 +72,24 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({ captions, variant = 'm
         style={{
           maxWidth: isVertical ? 960 : 1480,
           padding: isVertical ? '16px 34px' : '16px 40px',
-          borderRadius: VISION_GLASS.radii.pill,
-          background: VISION_GLASS.colors.glassSubtitleFill,
-          backdropFilter: 'blur(26px) saturate(165%)',
-          WebkitBackdropFilter: 'blur(26px) saturate(165%)',
-          border: VISION_GLASS.colors.specularRim,
-          boxShadow: VISION_GLASS.colors.shadowFloating,
+          borderRadius: radius,
+          background: theme.subtitleBg,
+          backdropFilter: backdrop,
+          WebkitBackdropFilter: backdrop,
+          border: theme.subtitleBorder,
+          boxShadow: theme.shadowFloating,
           fontFamily: VISION_GLASS.fonts.sans,
           fontSize: isVertical ? 34 : 36,
           fontWeight: 700,
           lineHeight: 1.35,
           letterSpacing: '0.02em',
-          color: VISION_GLASS.colors.inkPrimary,
+          color: theme.subtitleInk,
           textAlign: 'center',
           transform: `translateY(${interpolate(pop, [0, 1], [8, 0])}px) scale(${interpolate(pop, [0, 1], [0.97, 1])})`,
           opacity: interpolate(pop, [0, 1], [0.4, 1]),
         }}
       >
-        {renderHighlightedText(active.text, active.highlight)}
+        {renderHighlightedText(active.text, active.highlight, theme.subtitleAccent)}
       </div>
     </div>
   );

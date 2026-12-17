@@ -4,38 +4,55 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SKILL_ROOT = REPO_ROOT / "skills" / "vision-glass-video"
-SCRIPTS_DIR = SKILL_ROOT / "scripts"
+SKILLS_ROOT = REPO_ROOT / "skills"
+SCRIPTS_DIR = SKILLS_ROOT / "vision-glass-video" / "scripts"
 DOCS_IMG_DIR = REPO_ROOT / "docs" / "vision-glass-video"
 
 sys.path.insert(0, str(SCRIPTS_DIR))
 import cut_audio  # noqa: E402
 
+VIDEO_SKILLS = {
+    "linear-dark-video": "linear-dark",
+    "apple-light-video": "apple-light",
+    "warm-graphite-video": "warm-graphite",
+    "ivory-editorial-video": "ivory-editorial",
+    "monochrome-vercel-video": "monochrome-vercel",
+    "vision-glass-video": "vision-glass",
+    "emerald-lab-video": "emerald-lab",
+}
+
 
 class VisionGlassSkillTests(unittest.TestCase):
-    def test_skill_frontmatter_and_required_files(self) -> None:
-        skill_md = SKILL_ROOT / "SKILL.md"
-        self.assertTrue(skill_md.is_file(), "SKILL.md must exist")
-        text = skill_md.read_text(encoding="utf-8")
-        self.assertTrue(text.startswith("---\n"), "SKILL.md must start with YAML frontmatter")
-        self.assertIn("name: vision-glass-video", text)
-        self.assertIn("description:", text)
+    def test_all_seven_video_skills_and_frontmatter(self) -> None:
+        for slug, theme_id in VIDEO_SKILLS.items():
+            s_dir = SKILLS_ROOT / slug
+            skill_md = s_dir / "SKILL.md"
+            self.assertTrue(skill_md.is_file(), f"SKILL.md must exist for {slug}")
+            text = skill_md.read_text(encoding="utf-8")
+            self.assertTrue(text.startswith("---\n"), f"YAML frontmatter missing in {slug}")
+            self.assertIn(f"name: {slug}", text)
+            self.assertIn("description:", text)
+            self.assertIn(theme_id, text)
 
-        for rel in [
-            "references/design-tokens.md",
-            "references/storyboard-schema.md",
-            "resources/skin_7_vision_glass.png",
-            "scripts/transcribe.py",
-            "scripts/cut_audio.py",
-            "scripts/requirements.txt",
-            "templates/studio/package.json",
-            "templates/studio/src/Root.tsx",
-        ]:
-            target = SKILL_ROOT / rel
-            self.assertTrue(target.is_file(), f"Missing required skill file: {rel}")
-            self.assertGreater(target.stat().st_size, 0, f"Empty skill file: {rel}")
+            for rel in [
+                "references/design-tokens.md",
+                "references/storyboard-schema.md",
+                "scripts/transcribe.py",
+                "scripts/cut_audio.py",
+                "scripts/requirements.txt",
+            ]:
+                target = s_dir / rel
+                self.assertTrue(target.is_file(), f"Missing required skill file in {slug}: {rel}")
+                self.assertGreater(target.stat().st_size, 0)
 
-    def test_showcase_images_exist(self) -> None:
+        studio_root = SKILLS_ROOT / "vision-glass-video" / "templates" / "studio"
+        self.assertTrue((studio_root / "package.json").is_file())
+        self.assertTrue((studio_root / "src" / "Root.tsx").is_file())
+        themes_ts = (studio_root / "src" / "theme" / "themes.ts").read_text(encoding="utf-8")
+        for theme_id in VIDEO_SKILLS.values():
+            self.assertIn(f"'{theme_id}'", themes_ts)
+
+    def test_showcase_and_render_images_exist(self) -> None:
         expected = [
             DOCS_IMG_DIR / "render_16x9.png",
             DOCS_IMG_DIR / "render_9x16.png",
@@ -48,13 +65,31 @@ class VisionGlassSkillTests(unittest.TestCase):
             DOCS_IMG_DIR / "themes" / "skin_5_ivory_editorial.png",
             DOCS_IMG_DIR / "themes" / "skin_6_monochrome_vercel.png",
             DOCS_IMG_DIR / "themes" / "skin_8_emerald_lab.png",
+            DOCS_IMG_DIR / "renders" / "render_1_linear_dark.png",
+            DOCS_IMG_DIR / "renders" / "render_2_apple_light.png",
+            DOCS_IMG_DIR / "renders" / "render_3_warm_graphite.png",
+            DOCS_IMG_DIR / "renders" / "render_5_ivory_editorial.png",
+            DOCS_IMG_DIR / "renders" / "render_6_monochrome_vercel.png",
+            DOCS_IMG_DIR / "renders" / "render_7_vision_glass.png",
+            DOCS_IMG_DIR / "renders" / "render_8_emerald_lab.png",
+            DOCS_IMG_DIR / "renders" / "render_vertical_9x16.png",
+            DOCS_IMG_DIR / "renders" / "render_vertical_dark_9x16.png",
+            DOCS_IMG_DIR / "renders" / "render_cover_3x4.png",
         ]
         for img in expected:
             self.assertTrue(img.is_file(), f"Missing showcase image: {img}")
             self.assertGreater(img.stat().st_size, 1024, f"Unexpectedly small image: {img}")
 
     def test_demo_storyboard_schema_valid(self) -> None:
-        sb_path = SKILL_ROOT / "templates" / "studio" / "src" / "data" / "demo-storyboard.json"
+        sb_path = (
+            SKILLS_ROOT
+            / "vision-glass-video"
+            / "templates"
+            / "studio"
+            / "src"
+            / "data"
+            / "demo-storyboard.json"
+        )
         data = json.loads(sb_path.read_text(encoding="utf-8"))
         self.assertIn("meta", data)
         self.assertIn("chapters", data)

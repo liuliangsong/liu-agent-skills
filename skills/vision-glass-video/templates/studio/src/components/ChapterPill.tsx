@@ -2,6 +2,7 @@ import React from 'react';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { ChapterItem } from '../types/storyboard';
 import { VISION_GLASS } from '../theme/visionGlass';
+import { useTheme } from '../theme/ThemeContext';
 
 interface ChapterPillProps {
   chapters: ChapterItem[];
@@ -11,6 +12,7 @@ interface ChapterPillProps {
 export const ChapterPill: React.FC<ChapterPillProps> = ({ chapters, compact = false }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
+  const theme = useTheme();
   const currentSec = frame / fps;
 
   const activeChapter =
@@ -28,9 +30,11 @@ export const ChapterPill: React.FC<ChapterPillProps> = ({ chapters, compact = fa
 
   if (!activeChapter) return null;
 
+  const backdrop = theme.blurPx > 0 ? `blur(${Math.min(theme.blurPx, 24)}px) saturate(160%)` : undefined;
+  const badgeRadius = theme.id === 'monochrome-vercel' ? 8 : VISION_GLASS.radii.pill;
+
   return (
     <>
-      {/* Ultra-thin top progress line */}
       <div
         style={{
           position: 'absolute',
@@ -38,7 +42,7 @@ export const ChapterPill: React.FC<ChapterPillProps> = ({ chapters, compact = fa
           left: 0,
           right: 0,
           height: compact ? 3 : 4,
-          backgroundColor: VISION_GLASS.colors.progressTrack,
+          backgroundColor: theme.progressTrack,
           zIndex: 40,
         }}
       >
@@ -46,14 +50,13 @@ export const ChapterPill: React.FC<ChapterPillProps> = ({ chapters, compact = fa
           style={{
             height: '100%',
             width: `${overallProgress * 100}%`,
-            background: `linear-gradient(90deg, ${VISION_GLASS.colors.accentSapphire} 0%, ${VISION_GLASS.colors.accentSapphireLight} 100%)`,
-            boxShadow: `0 0 12px ${VISION_GLASS.colors.accentGlow}`,
+            background: `linear-gradient(90deg, ${theme.accent} 0%, ${theme.accentSecondary} 100%)`,
+            boxShadow: `0 0 12px ${theme.accentGlow}`,
             borderRadius: '0 4px 4px 0',
           }}
         />
       </div>
 
-      {/* Top-left floating spatial glass chapter pill */}
       <div
         style={{
           position: 'absolute',
@@ -64,12 +67,12 @@ export const ChapterPill: React.FC<ChapterPillProps> = ({ chapters, compact = fa
           alignItems: 'center',
           gap: compact ? 10 : 12,
           padding: compact ? '8px 18px 8px 10px' : '10px 22px 10px 12px',
-          borderRadius: VISION_GLASS.radii.pill,
-          background: VISION_GLASS.colors.glassFillStrong,
-          backdropFilter: 'blur(24px) saturate(160%)',
-          WebkitBackdropFilter: 'blur(24px) saturate(160%)',
-          border: VISION_GLASS.colors.specularRim,
-          boxShadow: VISION_GLASS.colors.shadowFloating,
+          borderRadius: badgeRadius,
+          background: theme.cardFillStrong,
+          backdropFilter: backdrop,
+          WebkitBackdropFilter: backdrop,
+          border: theme.border,
+          boxShadow: theme.shadowFloating,
           fontFamily: VISION_GLASS.fonts.sans,
           transform: `translateY(${interpolate(pop, [0, 1], [-10, 0])}px) scale(${interpolate(pop, [0, 1], [0.95, 1])})`,
           opacity: interpolate(pop, [0, 1], [0.5, 1]),
@@ -82,9 +85,9 @@ export const ChapterPill: React.FC<ChapterPillProps> = ({ chapters, compact = fa
             justifyContent: 'center',
             width: compact ? 28 : 34,
             height: compact ? 28 : 34,
-            borderRadius: '50%',
-            background: 'rgba(37, 99, 235, 0.12)',
-            color: VISION_GLASS.colors.accentSapphire,
+            borderRadius: theme.id === 'monochrome-vercel' ? 6 : '50%',
+            background: theme.accentSoft,
+            color: theme.accent,
             fontWeight: 700,
             fontSize: compact ? 14 : 16,
             letterSpacing: '0.02em',
@@ -94,7 +97,7 @@ export const ChapterPill: React.FC<ChapterPillProps> = ({ chapters, compact = fa
         </span>
         <span
           style={{
-            color: VISION_GLASS.colors.inkPrimary,
+            color: theme.inkPrimary,
             fontWeight: 700,
             fontSize: compact ? 18 : 22,
             letterSpacing: '0.02em',

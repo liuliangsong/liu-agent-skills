@@ -1,9 +1,12 @@
+import { ThemeId } from '../theme/themes';
+
 export interface StoryboardMeta {
   title: string;
   verticalHookLine1: string;
   verticalHookLine2: string;
   episodeTag: string;
   fps: number;
+  theme?: ThemeId;
   audioSrc?: string;
 }
 

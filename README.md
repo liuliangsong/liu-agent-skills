@@ -2,9 +2,9 @@
 
 **把经常交给 AI 的本地任务，做成可以单独安装的 Skill。**
 
-Liu Agent Skills 面向 Codex、Claude Code、Cursor、Antigravity 等支持 `SKILL.md` 的客户端。涵盖 **系统诊断与维护** 与 **AI 自媒体与视频剪辑模板** 两大栏目，每款技能有自己的使用说明、配套脚本、模板源码和版本，可以按需安装。
+Liu Agent Skills 面向 Codex、Claude Code、Cursor、Antigravity 等支持 `SKILL.md` 的客户端。目前分为 **系统诊断与维护** 与 **AI 自媒体与视频剪辑模板** 两大栏目——每款技能都有自己的使用说明、配套脚本、模板源码和实机验证，可以按需单独安装。
 
-[系统诊断与维护](#系统诊断与维护) · [AI 自媒体与视频剪辑模板](#ai-自媒体与视频剪辑模板) · [快速安装](#快速安装) · [后续计划](#后续计划) · [Gitee](https://gitee.com/liu-liangsong/liu-agent-skills)
+[系统诊断与维护](#系统诊断与维护) · [AI 自媒体与视频剪辑模板](#ai-自媒体与视频剪辑模板) · [快速安装](#快速安装) · [独立视频模板仓库](https://github.com/liuliangsong/ai-video-templates) · [Gitee](https://gitee.com/liu-liangsong/liu-agent-skills)
 
 ## 技能目录
 
@@ -28,42 +28,58 @@ Liu Agent Skills 面向 Codex、Claude Code、Cursor、Antigravity 等支持 `SK
 
 ### AI 自媒体与视频剪辑模板
 
-#### VisionGlass Video · Apple VisionOS 液态玻璃视频模板引擎
+> 我录好了一段带重说和卡顿的口播录音，帮我自动删掉废话并对齐截图，按固定高级模板直接导出 B站 16:9、抖音 9:16 和小红书 3:4 封面。
 
-> 我录好了一段带重说和卡顿的口播录音，帮我自动剪辑干净，并按方案 7 液态玻璃模板生成 16:9 和 9:16 动画视频。
+解决纯 AI 视频“画风漂移、一眼廉价感”与口播“反复重说剪到崩溃”的两大痛点：**Python RTX GPU 语音精剪管线 + Remotion 4 代码化视频引擎**，一套分镜数据同时内置 **7 套可切换的高级视觉皮肤**，并拆分为 **7 款可单独安装的 Agent Skill**：
 
-面向 AI 科技自媒体的端到端自动剪辑与固定风格动画模板，采用 **方案 7（Apple VisionOS 空间液态玻璃）** 设计体系，内置 Python GPU 口播精剪管线与 Remotion 4 代码化视频工程。
+![VisionGlass 方案 7 实机渲染效果](docs/vision-glass-video/renders/render_7_vision_glass.png)
 
-![VisionGlass 16:9 横屏母版实机渲染效果](docs/vision-glass-video/render_16x9.png)
+#### 7 套固定视觉皮肤（均为 Remotion 实机渲染）
 
-| 9:16 竖屏套壳（抖音 / 小红书 / 视频号） | 3:4 自动生成封面（小红书 / 抖音） |
-| :---: | :---: |
-| ![9:16 竖屏套壳实机渲染](docs/vision-glass-video/render_9x16.png) | ![3:4 封面实机渲染](docs/vision-glass-video/render_cover_3x4.png) |
+| 方案 | Skill 名称（点击看说明） | 风格定位与核心视觉 | 推荐平台 | 实机渲染预览 |
+| :---: | :--- | :--- | :--- | :---: |
+| **方案 1** | [`linear-dark-video`](skills/linear-dark-video/SKILL.md) | 深空渐变 `#0A0B0F` + 点阵 + 电光青 `#38BDF8` | B站 / YouTube / X | ![Linear 深空渲染](docs/vision-glass-video/renders/render_1_linear_dark.png) |
+| **方案 2** | [`apple-light-video`](skills/apple-light-video/SKILL.md) | Apple 暖瓷白 `#F5F5F7` + 纯白 Bento + 克莱因蓝 | 小红书 / 视频号 / 抖音 | ![Apple 暖瓷渲染](docs/vision-glass-video/renders/render_2_apple_light.png) |
+| **方案 3** | [`warm-graphite-video`](skills/warm-graphite-video/SKILL.md) | 暖哑光石墨 `#141413` + 象牙白 + 香槟琥珀金 | B站 / YouTube 深度长评 | ![暖炭琥珀渲染](docs/vision-glass-video/renders/render_3_warm_graphite.png) |
+| **方案 5** | [`ivory-editorial-video`](skills/ivory-editorial-video/SKILL.md) | 瑞士米白方格纸 `#FAF8F3` + 1px 黑框 + 朱砂红 | 小红书图文 + 方法论拆解 | ![瑞士纸感渲染](docs/vision-glass-video/renders/render_5_ivory_editorial.png) |
+| **方案 6** | [`monochrome-vercel-video`](skills/monochrome-vercel-video/SKILL.md) | 纯黑 `#000000` + 十字准星 `+` + 极简信号红 | 抖音 / X 强对比短平快 | ![Vercel 黑白渲染](docs/vision-glass-video/renders/render_6_monochrome_vercel.png) |
+| **方案 7** | [`vision-glass-video`](skills/vision-glass-video/SKILL.md) *(旗舰默认)* | 雾感柔光渐变 + 28px 液态毛玻璃 + 宝石蓝 `#2563EB` | **全平台通吃（强烈推荐）** | ![VisionGlass 渲染](docs/vision-glass-video/renders/render_7_vision_glass.png) |
+| **方案 8** | [`emerald-lab-video`](skills/emerald-lab-video/SKILL.md) | 深墨绿工程蓝图 `#080D0B` + 薄荷翡翠绿 `#34D399` | Agent 实战 / 硬核开发教程 | ![翡翠实验室渲染](docs/vision-glass-video/renders/render_8_emerald_lab.png) |
 
-- **口播自动精剪**。基于 RTX GPU `faster-whisper` 毫秒级转写，自动识别并删掉重复重说、口癖与长气口，经 FFmpeg 交叉淡化拼接与 `-14 LUFS` 响度标准化后重映射字幕时间轴。
-- **固定液态玻璃模板**。固化柔光渐变背景、3D 悬浮毛玻璃卡片、高光白边、聚光灯局部放大（Spotlight）与宝石蓝关键词高亮字幕，告别廉价 AI 随机画面。
-- **一套母版多端出片**。基于同一份 `storyboard.json` 自动渲染 **16:9 横屏（B站 / YouTube / X）**、**9:16 竖屏安全套壳（避开平台 UI 遮挡）** 与 **3:4 封面**，并在文档中附带 7 套视觉风格参考图集。
+#### 一套母版，全平台输出（方案 4 竖屏安全套壳 + 3:4 封面）
 
-**v0.1.0** 包含 `transcribe.py`、`cut_audio.py` 音频管线、完整 Remotion 4 模板工程与多风格参考图集。 [技能说明](skills/vision-glass-video/SKILL.md) · [使用指南与展示图集](docs/vision-glass-video.md)
+| 方案 7 · 9:16 竖屏套壳 | 方案 1 · 9:16 暗黑竖屏套壳 | 方案 7 · 3:4 小红书封面 |
+| :---: | :---: | :---: |
+| ![9:16 浅色竖屏渲染](docs/vision-glass-video/renders/render_vertical_9x16.png) | ![9:16 暗黑竖屏渲染](docs/vision-glass-video/renders/render_vertical_dark_9x16.png) | ![3:4 封面渲染](docs/vision-glass-video/renders/render_cover_3x4.png) |
+
+- **口播自动去重精剪**。录错不用暂停直接重说，GPU `faster-whisper` 毫秒级转写后自动保留最佳一遍，FFmpeg 降噪 + `-14 LUFS` 标准化 + 交叉淡化拼接并重映射字幕时间轴。
+- **7 套固定高级模板**。在 `storyboard.json` 中切换 `theme` 即可全局换肤，自带 3D 悬浮卡片、聚光灯局部放大（Spotlight）与关键词高亮字幕条。
+- **独立工程仓库**。完整 Remotion 源码、全部渲染图集与独立教程也同步沉淀在 👉 [ai-video-templates](https://github.com/liuliangsong/ai-video-templates) | [详细图鉴与使用指南](docs/vision-glass-video.md)。
 
 ## 快速安装
 
 下载或克隆仓库后，在仓库根目录运行下面的命令（安装命令需要 Node.js 22.20 或更新版本）：
 
 ```sh
-# 系统诊断与清理
+# 1. 系统诊断与清理
 npx skills add ./ --skill computer-cleaner
 
-# AI 自媒体剪辑与方案 7 液态玻璃视频模板
-npx skills add ./ --skill vision-glass-video
+# 2. AI 自媒体视频模板（7 套皮肤按需单选或全装）
+npx skills add ./ --skill vision-glass-video      # 方案 7：Apple VisionOS 液态玻璃（推荐）
+npx skills add ./ --skill linear-dark-video       # 方案 1：Linear 深空微光
+npx skills add ./ --skill apple-light-video       # 方案 2：Apple 暖瓷极简
+npx skills add ./ --skill warm-graphite-video     # 方案 3：暖炭编辑部琥珀
+npx skills add ./ --skill ivory-editorial-video   # 方案 5：瑞士纸感杂志
+npx skills add ./ --skill monochrome-vercel-video # 方案 6：Vercel 极致黑白
+npx skills add ./ --skill emerald-lab-video       # 方案 8：现代翡翠极客实验室
 ```
 
-也可直接把 `skills/<skill-name>` 目录复制到你的 Agent 技能目录（如 `.agents/skills/` 或 `~/.gemini/config/skills/`）。安装后把上面的示例发给 Agent 即可开始。
+也可直接把 `skills/<skill-name>` 目录复制到你的 Agent 技能目录（如 `.agents/skills/` 或 `~/.gemini/config/skills/`）。
 
 ## 后续计划
 
 - **完善 Computer Cleaner**。根据使用反馈改进占用分类和报告，增加有明确识别依据和测试样例的清理规则。
-- **扩展 VisionGlass 视频模板**。补充更多可复用数据图表与代码演示组件，支持多主题一键切换。
+- **扩展 AI 视频模板组件库**。增加动态数据图表、代码块打字机演示与多语言配音自动对齐。
 - **保持技能可独立使用**。为每款技能提供使用示例、运行条件和独立版本，方便只安装其中一款。
 
 ## 参与项目

@@ -2,6 +2,7 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { MetricCompareProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
+import { useTheme } from '../../theme/ThemeContext';
 import { GlassPanel } from '../GlassPanel';
 
 export const MetricCompareScene: React.FC<MetricCompareProps> = ({
@@ -10,13 +11,15 @@ export const MetricCompareScene: React.FC<MetricCompareProps> = ({
   right,
   bottomBadge,
 }) => {
+  const theme = useTheme();
+
   const renderCard = (item: MetricCompareProps['left'], delay: number, tiltY: number) => (
     <GlassPanel
       delayFrames={delay}
       strong={Boolean(item.accent)}
       highlighted={Boolean(item.accent)}
       tiltDeg={{ x: 1.5, y: tiltY }}
-      borderRadius={30}
+      borderRadius={theme.panelRadius + 4}
       style={{
         flex: 1,
         padding: '54px 48px',
@@ -31,7 +34,7 @@ export const MetricCompareScene: React.FC<MetricCompareProps> = ({
         style={{
           fontSize: 28,
           fontWeight: 700,
-          color: item.accent ? VISION_GLASS.colors.accentSapphire : VISION_GLASS.colors.inkSecondary,
+          color: item.accent ? theme.accent : theme.inkSecondary,
         }}
       >
         {item.label}
@@ -43,7 +46,7 @@ export const MetricCompareScene: React.FC<MetricCompareProps> = ({
           fontWeight: 800,
           lineHeight: 1.05,
           letterSpacing: '-0.02em',
-          color: item.accent ? VISION_GLASS.colors.accentSapphire : VISION_GLASS.colors.inkPrimary,
+          color: item.accent ? theme.accent : theme.inkPrimary,
         }}
       >
         {item.value}
@@ -54,7 +57,7 @@ export const MetricCompareScene: React.FC<MetricCompareProps> = ({
           style={{
             fontSize: 24,
             fontWeight: 500,
-            color: VISION_GLASS.colors.inkSecondary,
+            color: theme.inkSecondary,
             lineHeight: 1.4,
           }}
         >
@@ -78,7 +81,7 @@ export const MetricCompareScene: React.FC<MetricCompareProps> = ({
         style={{
           fontSize: 48,
           fontWeight: 800,
-          color: VISION_GLASS.colors.inkPrimary,
+          color: theme.inkPrimary,
           textAlign: 'center',
         }}
       >
@@ -95,9 +98,9 @@ export const MetricCompareScene: React.FC<MetricCompareProps> = ({
           style={{
             padding: '10px 26px',
             borderRadius: VISION_GLASS.radii.pill,
-            background: 'rgba(37, 99, 235, 0.10)',
-            border: '1px solid rgba(37, 99, 235, 0.25)',
-            color: VISION_GLASS.colors.accentSapphire,
+            background: theme.accentSoft,
+            border: `1px solid ${theme.accentBorder}`,
+            color: theme.accent,
             fontSize: 22,
             fontWeight: 700,
           }}

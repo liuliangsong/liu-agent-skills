@@ -2,6 +2,7 @@ import React from 'react';
 import { AbsoluteFill, Img, Video, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { AssetShowcaseProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
+import { useTheme } from '../../theme/ThemeContext';
 import { GlassPanel } from '../GlassPanel';
 
 export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
@@ -14,11 +15,12 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
   mockupLines = [
     '00:01.20  原始口播：今天我们来聊聊怎么用AI...',
     '00:04.80  [已自动删除重说段落] 重复卡顿片段',
-    '00:08.15  自动对齐字幕与液态玻璃场景动画',
+    '00:08.15  自动对齐字幕与固定风格场景动画',
   ],
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const theme = useTheme();
 
   const focusAnim = spring({
     frame: Math.max(0, frame - 12),
@@ -46,7 +48,6 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
       );
     }
 
-    // Built-in VisionOS spatial glass timeline/UI mockup when no external screenshot is attached
     return (
       <div
         style={{
@@ -56,18 +57,18 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          background: 'linear-gradient(155deg, rgba(255,255,255,0.75) 0%, rgba(235,242,255,0.58) 100%)',
+          background: theme.cardFill,
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontSize: 24, fontWeight: 700, color: VISION_GLASS.colors.inkPrimary }}>
+          <div style={{ fontSize: 24, fontWeight: 700, color: theme.inkPrimary }}>
             AI 音频时间轴 & 画面同步轨道
           </div>
           <div
             style={{
               fontFamily: VISION_GLASS.fonts.mono,
               fontSize: 18,
-              color: VISION_GLASS.colors.accentSapphire,
+              color: theme.accent,
               fontWeight: 700,
             }}
           >
@@ -75,7 +76,6 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
           </div>
         </div>
 
-        {/* Clean spatial waveform bars */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, height: 84, padding: '0 8px' }}>
           {Array.from({ length: 44 }).map((_, i) => {
             const h = 18 + Math.abs(Math.sin(i * 0.65)) * 56;
@@ -88,15 +88,16 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                   height: h,
                   borderRadius: 99,
                   background: isHighlighted
-                    ? VISION_GLASS.colors.accentSapphire
-                    : 'rgba(82, 91, 112, 0.25)',
+                    ? theme.accent
+                    : theme.isDark
+                      ? 'rgba(255,255,255,0.22)'
+                      : 'rgba(82, 91, 112, 0.25)',
                 }}
               />
             );
           })}
         </div>
 
-        {/* Structured caption rows */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {mockupLines.map((line, i) => {
             const isFocusedRow = i === 2;
@@ -106,15 +107,11 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                 style={{
                   padding: '14px 20px',
                   borderRadius: 14,
-                  background: isFocusedRow ? 'rgba(37, 99, 235, 0.12)' : 'rgba(255,255,255,0.68)',
-                  border: isFocusedRow
-                    ? `1.5px solid ${VISION_GLASS.colors.accentBorder}`
-                    : '1px solid rgba(255,255,255,0.9)',
+                  background: isFocusedRow ? theme.accentSoft : theme.cardSubtleSurface,
+                  border: isFocusedRow ? `1.5px solid ${theme.accentBorder}` : theme.border,
                   fontSize: 21,
                   fontWeight: isFocusedRow ? 700 : 500,
-                  color: isFocusedRow
-                    ? VISION_GLASS.colors.accentSapphire
-                    : VISION_GLASS.colors.inkPrimary,
+                  color: isFocusedRow ? theme.accent : theme.inkPrimary,
                 }}
               >
                 {line}
@@ -138,7 +135,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
       <GlassPanel
         strong
         tiltDeg={{ x: 1.8, y: -2.2 }}
-        borderRadius={30}
+        borderRadius={theme.panelRadius + 4}
         style={{
           width: 1420,
           height: 760,
@@ -147,7 +144,6 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
           flexDirection: 'column',
         }}
       >
-        {/* Minimal macOS / VisionOS window header */}
         <div
           style={{
             height: 58,
@@ -155,8 +151,8 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderBottom: '1px solid rgba(255,255,255,0.75)',
-            background: 'rgba(255,255,255,0.52)',
+            borderBottom: theme.border,
+            background: theme.cardSubtleSurface,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -168,7 +164,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                 marginLeft: 14,
                 fontSize: 20,
                 fontWeight: 700,
-                color: VISION_GLASS.colors.inkPrimary,
+                color: theme.inkPrimary,
               }}
             >
               {windowTitle}
@@ -180,8 +176,8 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
               style={{
                 padding: '6px 16px',
                 borderRadius: VISION_GLASS.radii.pill,
-                background: 'rgba(37, 99, 235, 0.12)',
-                color: VISION_GLASS.colors.accentSapphire,
+                background: theme.accentSoft,
+                color: theme.accent,
                 fontSize: 17,
                 fontWeight: 700,
               }}
@@ -191,7 +187,6 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
           )}
         </div>
 
-        {/* Media stage with optional spotlight focus box */}
         <div style={{ position: 'relative', flex: 1, overflow: 'hidden' }}>
           <div
             style={{
@@ -212,7 +207,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                 style={{
                   position: 'absolute',
                   inset: 0,
-                  backgroundColor: VISION_GLASS.colors.dimMask,
+                  backgroundColor: theme.dimMask,
                   opacity: interpolate(focusAnim, [0, 1], [0, 0.45]),
                   pointerEvents: 'none',
                 }}
@@ -225,8 +220,8 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                   width: `${focusBox.wPct}%`,
                   height: `${focusBox.hPct}%`,
                   borderRadius: 18,
-                  border: `2.5px solid ${VISION_GLASS.colors.accentSapphire}`,
-                  boxShadow: `0 0 0 9999px rgba(18, 24, 38, ${interpolate(focusAnim, [0, 1], [0, 0.28])}), 0 0 36px ${VISION_GLASS.colors.accentGlow}`,
+                  border: `2.5px solid ${theme.accent}`,
+                  boxShadow: `0 0 0 9999px rgba(18, 24, 38, ${interpolate(focusAnim, [0, 1], [0, 0.28])}), 0 0 36px ${theme.accentGlow}`,
                   opacity: interpolate(focusAnim, [0, 1], [0, 1]),
                   pointerEvents: 'none',
                 }}
@@ -239,12 +234,12 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                       left: 0,
                       padding: '6px 16px',
                       borderRadius: VISION_GLASS.radii.pill,
-                      background: VISION_GLASS.colors.accentSapphire,
-                      color: '#FFFFFF',
+                      background: theme.accent,
+                      color: theme.isDark ? '#0B0C10' : '#FFFFFF',
                       fontSize: 18,
                       fontWeight: 700,
                       whiteSpace: 'nowrap',
-                      boxShadow: '0 8px 20px rgba(37, 99, 235, 0.32)',
+                      boxShadow: `0 8px 20px ${theme.accentGlow}`,
                     }}
                   >
                     {focusBox.label}

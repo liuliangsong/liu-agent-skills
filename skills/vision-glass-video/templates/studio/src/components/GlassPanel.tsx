@@ -1,6 +1,7 @@
 import React from 'react';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { VISION_GLASS } from '../theme/visionGlass';
+import { useTheme } from '../theme/ThemeContext';
 
 interface GlassPanelProps {
   children: React.ReactNode;
@@ -19,12 +20,13 @@ export const GlassPanel: React.FC<GlassPanelProps> = ({
   animate = true,
   strong = false,
   tiltDeg,
-  borderRadius = VISION_GLASS.radii.panel,
+  borderRadius,
   style,
   highlighted = false,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const theme = useTheme();
 
   const enter = animate
     ? spring({
@@ -42,19 +44,17 @@ export const GlassPanel: React.FC<GlassPanelProps> = ({
   const ry = tiltDeg?.y ?? 0;
   const transform = `perspective(1400px) translateY(${translateY}px) scale(${scale}) rotateX(${rx}deg) rotateY(${ry}deg)`;
 
+  const backdrop = theme.blurPx > 0 ? `blur(${theme.blurPx}px) saturate(165%)` : undefined;
+
   return (
     <div
       style={{
-        background: strong ? VISION_GLASS.colors.glassFillStrong : VISION_GLASS.colors.glassFill,
-        backdropFilter: 'blur(28px) saturate(165%)',
-        WebkitBackdropFilter: 'blur(28px) saturate(165%)',
-        border: highlighted
-          ? `1.5px solid ${VISION_GLASS.colors.accentBorder}`
-          : VISION_GLASS.colors.specularRim,
-        boxShadow: highlighted
-          ? `0 24px 56px ${VISION_GLASS.colors.accentGlow}, ${VISION_GLASS.colors.shadowFloating}`
-          : VISION_GLASS.colors.shadowSpatial,
-        borderRadius,
+        background: strong ? theme.cardFillStrong : theme.cardFill,
+        backdropFilter: backdrop,
+        WebkitBackdropFilter: backdrop,
+        border: highlighted ? `1.5px solid ${theme.accentBorder}` : theme.border,
+        boxShadow: highlighted ? theme.shadowFloating : theme.shadowSpatial,
+        borderRadius: borderRadius ?? theme.panelRadius,
         transform,
         opacity,
         position: 'relative',

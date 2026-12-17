@@ -1,11 +1,14 @@
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { StoryboardData } from '../types/storyboard';
+import { ThemeProvider, useTheme } from '../theme/ThemeContext';
 import { SpatialBackground } from '../components/SpatialBackground';
 import { GlassPanel } from '../components/GlassPanel';
 import { VISION_GLASS } from '../theme/visionGlass';
 
-export const Cover3x4: React.FC<{ data: StoryboardData }> = ({ data }) => {
+const Cover3x4Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
+  const theme = useTheme();
+
   return (
     <AbsoluteFill
       style={{
@@ -24,12 +27,12 @@ export const Cover3x4: React.FC<{ data: StoryboardData }> = ({ data }) => {
             alignSelf: 'flex-start',
             padding: '12px 26px',
             borderRadius: VISION_GLASS.radii.pill,
-            background: VISION_GLASS.colors.glassFillStrong,
-            border: VISION_GLASS.colors.specularRim,
-            boxShadow: VISION_GLASS.colors.shadowFloating,
+            background: theme.cardFillStrong,
+            border: theme.border,
+            boxShadow: theme.shadowFloating,
             fontSize: 28,
             fontWeight: 700,
-            color: VISION_GLASS.colors.accentSapphire,
+            color: theme.accent,
           }}
         >
           {data.meta.episodeTag}
@@ -40,7 +43,7 @@ export const Cover3x4: React.FC<{ data: StoryboardData }> = ({ data }) => {
             fontSize: 88,
             fontWeight: 800,
             lineHeight: 1.15,
-            color: VISION_GLASS.colors.inkPrimary,
+            color: theme.inkPrimary,
           }}
         >
           {data.meta.verticalHookLine1}
@@ -51,7 +54,7 @@ export const Cover3x4: React.FC<{ data: StoryboardData }> = ({ data }) => {
             fontSize: 72,
             fontWeight: 800,
             lineHeight: 1.2,
-            color: VISION_GLASS.colors.accentSapphire,
+            color: theme.accent,
           }}
         >
           {data.meta.verticalHookLine2}
@@ -63,7 +66,7 @@ export const Cover3x4: React.FC<{ data: StoryboardData }> = ({ data }) => {
         strong
         highlighted
         tiltDeg={{ x: 2, y: -2 }}
-        borderRadius={34}
+        borderRadius={theme.panelRadius + 6}
         style={{
           padding: '48px 52px',
           display: 'flex',
@@ -72,7 +75,7 @@ export const Cover3x4: React.FC<{ data: StoryboardData }> = ({ data }) => {
           zIndex: 10,
         }}
       >
-        <div style={{ fontSize: 32, fontWeight: 800, color: VISION_GLASS.colors.inkPrimary }}>
+        <div style={{ fontSize: 32, fontWeight: 800, color: theme.inkPrimary }}>
           本期核心拆解
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -84,9 +87,9 @@ export const Cover3x4: React.FC<{ data: StoryboardData }> = ({ data }) => {
                 alignItems: 'center',
                 gap: 18,
                 padding: '18px 24px',
-                borderRadius: 20,
-                background: 'rgba(255,255,255,0.72)',
-                border: '1px solid rgba(255,255,255,0.9)',
+                borderRadius: theme.cardRadius,
+                background: theme.cardSubtleSurface,
+                border: theme.border,
               }}
             >
               <span
@@ -94,8 +97,8 @@ export const Cover3x4: React.FC<{ data: StoryboardData }> = ({ data }) => {
                   width: 44,
                   height: 44,
                   borderRadius: '50%',
-                  background: 'rgba(37, 99, 235, 0.14)',
-                  color: VISION_GLASS.colors.accentSapphire,
+                  background: theme.accentSoft,
+                  color: theme.accent,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -105,7 +108,7 @@ export const Cover3x4: React.FC<{ data: StoryboardData }> = ({ data }) => {
               >
                 {ch.number}
               </span>
-              <span style={{ fontSize: 30, fontWeight: 700, color: VISION_GLASS.colors.inkPrimary }}>
+              <span style={{ fontSize: 30, fontWeight: 700, color: theme.inkPrimary }}>
                 {ch.title}
               </span>
             </div>
@@ -115,3 +118,9 @@ export const Cover3x4: React.FC<{ data: StoryboardData }> = ({ data }) => {
     </AbsoluteFill>
   );
 };
+
+export const Cover3x4: React.FC<{ data: StoryboardData }> = ({ data }) => (
+  <ThemeProvider themeId={data.meta.theme}>
+    <Cover3x4Inner data={data} />
+  </ThemeProvider>
+);

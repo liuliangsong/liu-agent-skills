@@ -1,84 +1,103 @@
-# VisionGlass Video 使用指南与模板图集
+# AI 自媒体视频模板使用指南与 7 套风格图鉴
 
-[返回技能集合](../README.md)
+[返回技能集合](../README.md) · [独立模板仓库 (ai-video-templates)](https://github.com/liuliangsong/ai-video-templates)
 
-本技能面向 AI 科技科普、工具实测与口播自媒体创作者，将**「磕绊口播自动精剪」**与**「Apple VisionOS 空间液态玻璃（方案 7）Remotion 固定模板」**打包为一条自动化流水线。只需要丢入原始录音和手头素材，即可一套母版同时输出 **16:9 横屏（B站 / YouTube / X）**、**9:16 竖屏安全套壳（抖音 / 小红书 / 视频号 / Shorts）** 与 **3:4 封面图**。
+本系列技能专为 **AI 科技科普、效率工具测评、方法论口播自媒体** 设计，彻底打通「**磕绊口播录音自动精剪 → 个人真实素材智能装裱 → 固定高级风格多端出片**」全链路。
 
 ---
 
-## 实机渲染效果展示（Remotion 4 输出）
+## 一、 7 套固定视觉模板：设计概念图 vs Remotion 实机渲染
 
-以下三张图均由技能内置的 `templates/studio` Remotion 工程直接渲染导出（非概念稿）：
+所有模板均已通过 `skills/vision-glass-video/templates/studio` 中的 **Remotion 4 多主题引擎** 代码化实现——只需修改 `storyboard.json` 中一行 `meta.theme`，即可让整条视频的 16:9 横屏、9:16 竖屏套壳与 3:4 封面全部切换风格：
 
-### 1. 16:9 横屏母版（B站 / YouTube / X）
+### 方案 1 · `linear-dark`（Linear 深空微光风）
+* **独立 Skill**：[`skills/linear-dark-video`](../skills/linear-dark-video/SKILL.md)
+* **适合场景**：AI 工作流拆解、SaaS 工具链评测、B站 / YouTube / X 科技向视频
 
-![VisionGlass 16:9 横屏母版实机渲染](vision-glass-video/render_16x9.png)
-
-### 2. 9:16 竖屏套壳版 & 3:4 小红书封面
-
-| 9:16 竖屏安全区套壳（抖音 / 小红书 / 视频号） | 3:4 自动生成封面（小红书 / 抖音） |
+| 设计概念参考 | Remotion 代码实机渲染 |
 | :---: | :---: |
-| ![9:16 竖屏套壳渲染效果](vision-glass-video/render_9x16.png) | ![3:4 封面渲染效果](vision-glass-video/render_cover_3x4.png) |
+| ![Linear 深空概念](vision-glass-video/themes/skin_1_linear_dark.png) | ![Linear 深空渲染](vision-glass-video/renders/render_1_linear_dark.png) |
 
-### 3. 方案 7（VisionOS 液态玻璃）原始设计参考图
+### 方案 2 · `apple-light`（Apple 暖瓷极简风）
+* **独立 Skill**：[`skills/apple-light-video`](../skills/apple-light-video/SKILL.md)
+* **适合场景**：软件教程、效率对比实测、小红书 / 视频号大众科普
 
-![方案 7 Apple VisionOS 空间液态玻璃风格参考](vision-glass-video/skin_7_vision_glass.png)
+| 设计概念参考 | Remotion 代码实机渲染 |
+| :---: | :---: |
+| ![Apple 暖瓷概念](vision-glass-video/themes/skin_2_apple_light.png) | ![Apple 暖瓷渲染](vision-glass-video/renders/render_2_apple_light.png) |
+
+### 方案 3 · `warm-graphite`（暖炭编辑部琥珀风）
+* **独立 Skill**：[`skills/warm-graphite-video`](../skills/warm-graphite-video/SKILL.md)
+* **适合场景**：深度商业观察、AI 行业长评、硬件质感解说
+
+| 设计概念参考 | Remotion 代码实机渲染 |
+| :---: | :---: |
+| ![暖炭琥珀概念](vision-glass-video/themes/skin_3_warm_graphite.png) | ![暖炭琥珀渲染](vision-glass-video/renders/render_3_warm_graphite.png) |
+
+### 方案 5 · `ivory-editorial`（瑞士纸感杂志风）
+* **独立 Skill**：[`skills/ivory-editorial-video`](../skills/ivory-editorial-video/SKILL.md)
+* **适合场景**：方法论拆解、知识笔记、小红书干货图文双发
+
+| 设计概念参考 | Remotion 代码实机渲染 |
+| :---: | :---: |
+| ![瑞士纸感概念](vision-glass-video/themes/skin_5_ivory_editorial.png) | ![瑞士纸感渲染](vision-glass-video/renders/render_5_ivory_editorial.png) |
+
+### 方案 6 · `monochrome-vercel`（Vercel / Nothing 极致黑白风）
+* **独立 Skill**：[`skills/monochrome-vercel-video`](../skills/monochrome-vercel-video/SKILL.md)
+* **适合场景**：强对比结论、短平快观点冲击（半秒建立强烈频道记忆）
+
+| 设计概念参考 | Remotion 代码实机渲染 |
+| :---: | :---: |
+| ![极致黑白概念](vision-glass-video/themes/skin_6_monochrome_vercel.png) | ![极致黑白渲染](vision-glass-video/renders/render_6_monochrome_vercel.png) |
+
+### 方案 7 · `vision-glass`（Apple VisionOS 空间液态玻璃 · 旗舰推荐）
+* **独立 Skill**：[`skills/vision-glass-video`](../skills/vision-glass-video/SKILL.md)
+* **适合场景**：全平台通吃主力风格，柔光渐变背景 + 28px 空间毛玻璃 + 宝石蓝关键词高亮
+
+| 设计概念参考 | Remotion 代码实机渲染 |
+| :---: | :---: |
+| ![液态玻璃概念](vision-glass-video/skin_7_vision_glass.png) | ![液态玻璃渲染](vision-glass-video/renders/render_7_vision_glass.png) |
+
+### 方案 8 · `emerald-lab`（现代翡翠极客实验室风）
+* **独立 Skill**：[`skills/emerald-lab-video`](../skills/emerald-lab-video/SKILL.md)
+* **适合场景**：Agent 自动化实战、开源项目精读、技术专家向科普
+
+| 设计概念参考 | Remotion 代码实机渲染 |
+| :---: | :---: |
+| ![翡翠实验室概念](vision-glass-video/themes/skin_8_emerald_lab.png) | ![翡翠实验室渲染](vision-glass-video/renders/render_8_emerald_lab.png) |
 
 ---
 
-## 多风格视觉模板参考图集（选型对比）
+## 二、 方案 4：一套母版自动出 9:16 竖屏 & 3:4 封面
 
-在定型为「方案 7｜VisionOS 液态玻璃」之前，配套整理了多套自媒体常见高级审美皮肤，方便按账号调性参考或做扩展主题：
+只需编写一份 16:9 横屏分镜，`Vertical9x16` 与 `Cover3x4` 会自动完成竖屏套壳安全区适配（顶部双行钩子、居中 16:9 舞台、下方独立毛玻璃字幕、避让右侧按钮与底部简介区）：
 
-| 方案名称 | 适用平台与气质 | 预览图 |
-| :--- | :--- | :---: |
-| **方案 1：Linear 深空微光** | B站 / YouTube / X（极客、SaaS 发布会质感） | ![Linear 深空微光](vision-glass-video/themes/skin_1_linear_dark.png) |
-| **方案 2：Apple 暖瓷极简** | 小红书 / 视频号 / 抖音（干净通透、效率对比） | ![Apple 暖瓷极简](vision-glass-video/themes/skin_2_apple_light.png) |
-| **方案 3：暖炭编辑部琥珀** | 深度商业观察、硬件评测、评论类长视频 | ![暖炭编辑部琥珀](vision-glass-video/themes/skin_3_warm_graphite.png) |
-| **方案 4：9:16 竖屏套壳规范** | 一套 16:9 母版自动嵌框避让平台 UI 遮挡 | ![9:16 竖屏套壳规范](vision-glass-video/themes/skin_4_vertical_9x16.png) |
-| **方案 5：瑞士纸感杂志风** | 知识方法论拆解、小红书图文同步 | ![瑞士纸感杂志风](vision-glass-video/themes/skin_5_ivory_editorial.png) |
-| **方案 6：Vercel 极致黑白** | 强对比结论、短平快观点冲击 | ![Vercel 极致黑白](vision-glass-video/themes/skin_6_monochrome_vercel.png) |
-| **方案 8：现代翡翠极客实验室** | Agent 实战、开发者工作流与技术教程 | ![现代翡翠极客实验室](vision-glass-video/themes/skin_8_emerald_lab.png) |
+| 9:16 安全区设计规范 | 方案 7 · 9:16 浅色实机渲染 | 方案 1 · 9:16 暗黑实机渲染 | 方案 7 · 3:4 封面渲染 |
+| :---: | :---: | :---: | :---: |
+| ![竖屏安全区](vision-glass-video/themes/skin_4_vertical_9x16.png) | ![浅色竖屏渲染](vision-glass-video/renders/render_vertical_9x16.png) | ![暗黑竖屏渲染](vision-glass-video/renders/render_vertical_dark_9x16.png) | ![3:4 封面渲染](vision-glass-video/renders/render_cover_3x4.png) |
 
 ---
 
-## 安装到 Agent
+## 三、 安装与本地运行
 
-在仓库根目录执行以下命令，按提示选择你的 Agent 客户端；也可直接把 `skills/vision-glass-video` 整个目录复制到项目的 `.agents/skills/` 或全局 `~/.gemini/config/skills/`。
+### 1. 安装 Skill 到你的 Agent 客户端
 
 ```sh
 npx skills add ./ --skill vision-glass-video
+# 或按需安装任意指定风格：linear-dark-video / apple-light-video / warm-graphite-video / ivory-editorial-video / monochrome-vercel-video / emerald-lab-video
 ```
 
----
-
-## 本地运行环境准备
-
-1. **FFmpeg & Python 3.10+**（Windows 可通过 `winget install Gyan.FFmpeg` 与 `winget install Python.Python.3.11` 安装）。
-2. **音频转写依赖**（有 NVIDIA 显卡推荐先装 PyTorch CUDA 12.4，再装 `requirements.txt`）：
+### 2. 配置音频精剪与 Remotion 环境
+* 安装 **FFmpeg** 与 **Python 3.10+**（Windows 可运行 `winget install Gyan.FFmpeg` 与 `winget install Python.Python.3.11`）。
+* 在本地虚拟环境中安装 `torch`（NVIDIA 显卡推荐 CUDA 12.4）与 `skills/vision-glass-video/scripts/requirements.txt`。
+* 将 `skills/vision-glass-video/templates/studio/` 复制到本地工作目录后执行：
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu124
-.\.venv\Scripts\python.exe -m pip install -r ./skills/vision-glass-video/scripts/requirements.txt
-```
-
-3. **Remotion 视频工程**（Node.js 20+ 与 `pnpm`）：
-
-```powershell
-Copy-Item -Recurse ./skills/vision-glass-video/templates/studio ./studio
-cd ./studio
+cd studio
 pnpm install
 pnpm run typecheck
-pnpm dev
+pnpm dev          # 打开本地可视化时间轴预览
+pnpm render:16x9  # 导出 B站/YouTube 16:9 母版
+pnpm render:9x16  # 导出 抖音/小红书/视频号 9:16 竖屏
+pnpm render:cover # 导出 3:4 封面
 ```
-
----
-
-## 5 步标准生产流程
-
-1. **准备素材**：原始口播录音放入 `episodes/<slug>/raw/`（录错不用暂停，停顿 1 秒重说即可），截图/录屏放入 `episodes/<slug>/assets/`。
-2. **GPU 毫秒级转写**：运行 `scripts/transcribe.py` 输出带字级时间戳的 `transcript.json` 与可读稿 `transcript.txt`。
-3. **自动去重与精剪**：由 Agent 分析 `transcript.txt` 剔除前面卡壳/重说段落与长气口生成 `edl.json`，确认后运行 `scripts/cut_audio.py` 输出 `-14 LUFS` 干净人声 `clean.wav` 与重映射字幕 `aligned_captions.json`。
-4. **编排分镜**：依据 [设计 Token](../skills/vision-glass-video/references/design-tokens.md) 与 [JSON 协议](../skills/vision-glass-video/references/storyboard-schema.md) 编写 `storyboard.json`（每 3~8 秒一次视觉切换）。
-5. **一键多规格出片**：调用 Remotion 分别渲染 `Master16x9`、`Vertical9x16` 与 `Cover3x4`。

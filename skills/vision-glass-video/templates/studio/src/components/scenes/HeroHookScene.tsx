@@ -2,6 +2,7 @@ import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { HeroHookProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
+import { useTheme } from '../../theme/ThemeContext';
 import { GlassPanel } from '../GlassPanel';
 
 export const HeroHookScene: React.FC<HeroHookProps> = ({
@@ -13,6 +14,7 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const theme = useTheme();
 
   const ringScale = spring({
     frame,
@@ -26,7 +28,7 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
     return (
       <>
         {parts[0]}
-        <span style={{ color: VISION_GLASS.colors.accentSapphire }}>{highlight}</span>
+        <span style={{ color: theme.accent }}>{highlight}</span>
         {parts.slice(1).join(highlight)}
       </>
     );
@@ -41,15 +43,14 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
         fontFamily: VISION_GLASS.fonts.sans,
       }}
     >
-      {/* Luminous VisionOS spatial light ring behind hero panel */}
       <div
         style={{
           position: 'absolute',
           width: 680,
           height: 680,
           borderRadius: '50%',
-          border: '2px solid rgba(255,255,255,0.72)',
-          boxShadow: `0 0 80px rgba(37, 99, 235, 0.14), inset 0 0 60px rgba(255,255,255,0.6)`,
+          border: `2px solid ${theme.isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.72)'}`,
+          boxShadow: `0 0 80px ${theme.accentGlow}`,
           transform: `scale(${interpolate(ringScale, [0, 1], [0.82, 1])})`,
           opacity: interpolate(ringScale, [0, 1], [0, 0.65]),
         }}
@@ -58,7 +59,7 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
       <GlassPanel
         strong
         tiltDeg={{ x: 1.5, y: -1.5 }}
-        borderRadius={36}
+        borderRadius={theme.panelRadius + 8}
         style={{
           width: 1240,
           padding: '64px 76px',
@@ -74,9 +75,9 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
             style={{
               padding: '8px 22px',
               borderRadius: VISION_GLASS.radii.pill,
-              background: 'rgba(37, 99, 235, 0.10)',
-              border: '1px solid rgba(37, 99, 235, 0.22)',
-              color: VISION_GLASS.colors.accentSapphire,
+              background: theme.accentSoft,
+              border: `1px solid ${theme.accentBorder}`,
+              color: theme.accent,
               fontSize: 22,
               fontWeight: 700,
               letterSpacing: '0.04em',
@@ -91,7 +92,7 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
             fontSize: 80,
             fontWeight: 800,
             lineHeight: 1.18,
-            color: VISION_GLASS.colors.inkPrimary,
+            color: theme.inkPrimary,
             letterSpacing: '-0.01em',
           }}
         >
@@ -102,7 +103,7 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
           style={{
             fontSize: 32,
             fontWeight: 500,
-            color: VISION_GLASS.colors.inkSecondary,
+            color: theme.inkSecondary,
             maxWidth: 920,
             lineHeight: 1.45,
           }}
@@ -118,12 +119,11 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
                 style={{
                   padding: '10px 22px',
                   borderRadius: VISION_GLASS.radii.pill,
-                  background: 'rgba(255,255,255,0.68)',
-                  border: '1px solid rgba(255,255,255,0.9)',
-                  color: VISION_GLASS.colors.inkPrimary,
+                  background: theme.cardSubtleSurface,
+                  border: theme.border,
+                  color: theme.inkPrimary,
                   fontSize: 22,
                   fontWeight: 600,
-                  boxShadow: '0 8px 20px rgba(31,45,76,0.06)',
                 }}
               >
                 {pill}

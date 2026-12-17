@@ -2,11 +2,13 @@ import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { ChapterCardProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
+import { useTheme } from '../../theme/ThemeContext';
 import { GlassPanel } from '../GlassPanel';
 
 export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, subtitle }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const theme = useTheme();
 
   const ring = spring({
     frame,
@@ -36,15 +38,15 @@ export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, su
             width: 520,
             height: 520,
             borderRadius: '50%',
-            border: '2px solid rgba(37, 99, 235, 0.22)',
+            border: `2px solid ${theme.accentBorder}`,
             transform: `scale(${interpolate(ring, [0, 1], [0.75, 1.05])})`,
-            opacity: interpolate(ring, [0, 1], [0, 0.8]),
+            opacity: interpolate(ring, [0, 1], [0, 0.55]),
           }}
         />
         <GlassPanel
           strong
           highlighted
-          borderRadius={36}
+          borderRadius={theme.panelRadius + 8}
           style={{
             padding: '58px 92px',
             display: 'flex',
@@ -58,7 +60,7 @@ export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, su
             style={{
               fontSize: 88,
               fontWeight: 800,
-              color: VISION_GLASS.colors.accentSapphire,
+              color: theme.accent,
               lineHeight: 1,
             }}
           >
@@ -68,7 +70,7 @@ export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, su
             style={{
               fontSize: 52,
               fontWeight: 800,
-              color: VISION_GLASS.colors.inkPrimary,
+              color: theme.inkPrimary,
             }}
           >
             {title}
@@ -78,7 +80,7 @@ export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, su
               style={{
                 fontSize: 26,
                 fontWeight: 500,
-                color: VISION_GLASS.colors.inkSecondary,
+                color: theme.inkSecondary,
               }}
             >
               {subtitle}
