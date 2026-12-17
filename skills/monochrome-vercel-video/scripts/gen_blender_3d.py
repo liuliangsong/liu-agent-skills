@@ -1,12 +1,11 @@
-"""RTX 4060 Cycles OptiX Ray-Traced Pure-Light 3D Asset Generator for VisionGlass 8.0.
+"""RTX 4060 Cycles OptiX Ray-Traced Pure-Light 3D Sculpture Generator for VisionGlass 8.1.
 
-Dual-mode script:
-- When executed by regular Python, discovers `blender.exe` and re-invokes itself via
-  `blender --background --factory-startup --python gen_blender_3d.py -- ...`.
-- When executed inside Blender (`import bpy` works), builds one of three pure-light
-  VisionOS glass presets (`prism-orbit`, `glass-cards-wave`, `floating-core`), renders a
-  deterministic PNG sequence on OptiX/CUDA/CPU Cycles with OpenImageDenoise, and muxes
-  into an H.264 MP4 via ffmpeg.
+Commercial Apple VisionOS product-grade Cycles renderer featuring:
+- True 3-channel RGB prismatic dispersion crystal glass (IOR 1.45 / 1.48 / 1.52)
+- Anodized brushed-titanium precision hardware bezels & collar rings
+- Camera-invisible studio contrast flags + colored light-box strips (visible_camera=False)
+- Seamless glossy pearl cyclorama sweep floor casting soft caustics & contact shadows
+- Three sculpted presets: prism-orbit, glass-cards-wave, floating-core
 """
 
 from __future__ import annotations
@@ -37,13 +36,14 @@ def find_blender_executable(explicit_path: str | None = None) -> Path | None:
     if local_tools.is_dir():
         candidates.extend(sorted(local_tools.rglob("blender.exe" if os.name == "nt" else "blender"), reverse=True))
     if os.name == "nt":
-        for root in [Path("C:/Program Files/Blender Foundation"), Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Blender Foundation"]:
+        for root in [
+            Path("C:/Program Files/Blender Foundation"),
+            Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Blender Foundation",
+            Path("D:/Program Files/Blender Foundation"),
+            Path("E:/Program Files/Blender Foundation"),
+        ]:
             if root.is_dir():
                 candidates.extend(sorted(root.glob("Blender*/blender.exe"), reverse=True))
-        # Check common direct folders as well
-        for extra in [Path("D:/Program Files/Blender Foundation"), Path("E:/Program Files/Blender Foundation")]:
-            if extra.is_dir():
-                candidates.extend(sorted(extra.glob("Blender*/blender.exe"), reverse=True))
     else:
         for cand in [
             Path("/Applications/Blender.app/Contents/MacOS/Blender"),
@@ -81,17 +81,17 @@ def find_ffmpeg_executable(explicit_ffmpeg: str | None = None) -> Path | None:
 
 
 def parse_cli_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Render pure-light ray-traced 3D glass plates via Blender Cycles.")
+    parser = argparse.ArgumentParser(description="Render pure-light ray-traced 3D prismatic sculptures via Blender Cycles.")
     parser.add_argument(
         "--preset",
         choices=["prism-orbit", "glass-cards-wave", "floating-core"],
         default="prism-orbit",
-        help="3D architectural glass preset",
+        help="3D architectural glass sculpture preset",
     )
     parser.add_argument("--out", required=True, help="Output MP4 path")
     parser.add_argument("--width", type=int, default=1080)
     parser.add_argument("--height", type=int, default=1920)
-    parser.add_argument("--frames", type=int, default=90)
+    parser.add_argument("--frames", type=int, default=75)
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--samples", type=int, default=24)
     parser.add_argument("--blender", default=None, help="Optional path to blender executable")
@@ -104,8 +104,7 @@ def run_outside_blender(args: argparse.Namespace) -> None:
     blender_exe = find_blender_executable(args.blender)
     if not blender_exe:
         raise FileNotFoundError(
-            "Could not locate blender.exe. Install Blender via `winget install --id BlenderFoundation.Blender` "
-            "or pass --blender <path>."
+            "Could not locate blender.exe. Install Blender 4.x/5.x or pass --blender <path>."
         )
 
     ffmpeg_exe = find_ffmpeg_executable(args.ffmpeg)
@@ -143,7 +142,6 @@ def run_outside_blender(args: argparse.Namespace) -> None:
 def run_inside_blender(args: argparse.Namespace) -> None:
     import bpy  # type: ignore
 
-    # Clear factory startup objects
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
 
@@ -172,27 +170,28 @@ def run_inside_blender(args: argparse.Namespace) -> None:
 
     print(f"[gen_blender_3d] Cycles device initialized: {compute_mode} ({scene.cycles.device})")
 
-    scene.cycles.samples = max(8, int(args.samples))
+    scene.cycles.samples = max(12, int(args.samples))
     scene.cycles.use_adaptive_sampling = True
-    scene.cycles.adaptive_threshold = 0.04
+    scene.cycles.adaptive_threshold = 0.03
     scene.cycles.use_denoising = True
     try:
         scene.cycles.denoiser = "OPTIX" if compute_mode == "OPTIX" else "OPENIMAGEDENOISE"
     except Exception:
         pass
-    scene.cycles.max_bounces = 6
+    scene.cycles.max_bounces = 8
     scene.cycles.diffuse_bounces = 2
-    scene.cycles.glossy_bounces = 4
-    scene.cycles.transmission_bounces = 6
+    scene.cycles.glossy_bounces = 5
+    scene.cycles.transmission_bounces = 8
     scene.cycles.transparent_max_bounces = 4
-    scene.cycles.sample_clamp_indirect = 8.0
+    scene.cycles.sample_clamp_indirect = 10.0
 
     scene.render.resolution_x = int(args.width)
     scene.render.resolution_y = int(args.height)
     scene.render.resolution_percentage = 100
     scene.render.fps = int(args.fps)
     scene.frame_start = 1
-    scene.frame_end = max(2, int(args.frames))
+    frames = max(2, int(args.frames))
+    scene.frame_end = frames
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
 
@@ -204,9 +203,9 @@ def run_inside_blender(args: argparse.Namespace) -> None:
             scene.view_settings.view_transform = "Filmic"
         except Exception:
             pass
-    scene.view_settings.exposure = 0.45
+    scene.view_settings.exposure = 0.12
 
-    # Luminous Pure-Light Apple Pearl-Mist World Lighting (never flat grey)
+    # Luminous Pure-Light Apple Pearl-Mist World Gradient
     world = bpy.data.worlds.new("VisionGlassPureLightWorld")
     scene.world = world
     world.use_nodes = True
@@ -218,57 +217,104 @@ def run_inside_blender(args: argparse.Namespace) -> None:
     tex_coord = wnodes.new("ShaderNodeTexCoord")
     sep_xyz = wnodes.new("ShaderNodeSeparateXYZ")
     ramp = wnodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.10
-    ramp.color_ramp.elements[0].color = (0.82, 0.89, 1.0, 1.0)
+    ramp.color_ramp.elements[0].position = 0.12
+    ramp.color_ramp.elements[0].color = (0.86, 0.91, 1.0, 1.0)
     ramp.color_ramp.elements[1].position = 0.85
     ramp.color_ramp.elements[1].color = (0.985, 0.992, 1.0, 1.0)
-    bg_node.inputs["Strength"].default_value = 1.65
+    bg_node.inputs["Strength"].default_value = 1.45
     wlinks.new(tex_coord.outputs["Generated"], sep_xyz.inputs["Vector"])
     wlinks.new(sep_xyz.outputs["Z"], ramp.inputs["Fac"])
     wlinks.new(ramp.outputs["Color"], bg_node.inputs["Color"])
     wlinks.new(bg_node.outputs["Background"], out_node.inputs["Surface"])
 
-    # Helper to safely set Principled BSDF socket defaults across Blender 4/5
     def set_bsdf(bsdf, name: str, value) -> None:
         if name in bsdf.inputs:
             bsdf.inputs[name].default_value = value
 
-    def make_crystal_glass_mat(name: str, tint=(0.93, 0.96, 1.0, 1.0), rough: float = 0.05, trans: float = 0.94):
+    def make_prismatic_glass_mat(name: str, rough: float = 0.024):
+        """True 3-channel RGB dispersion crystal glass shader."""
         mat = bpy.data.materials.new(name)
         mat.use_nodes = True
-        bsdf = mat.node_tree.nodes.get("Principled BSDF")
-        set_bsdf(bsdf, "Base Color", tint)
-        set_bsdf(bsdf, "Roughness", rough)
-        set_bsdf(bsdf, "IOR", 1.48)
-        set_bsdf(bsdf, "Transmission Weight", trans)
-        set_bsdf(bsdf, "Coat Weight", 1.0)
-        set_bsdf(bsdf, "Coat Roughness", 0.03)
-        set_bsdf(bsdf, "Specular IOR Level", 0.72)
+        nodes = mat.node_tree.nodes
+        links = mat.node_tree.links
+        nodes.clear()
+
+        out = nodes.new("ShaderNodeOutputMaterial")
+        g_r = nodes.new("ShaderNodeBsdfGlass")
+        g_g = nodes.new("ShaderNodeBsdfGlass")
+        g_b = nodes.new("ShaderNodeBsdfGlass")
+        g_r.inputs["Color"].default_value = (0.45, 0.04, 0.06, 1.0)
+        g_g.inputs["Color"].default_value = (0.04, 0.45, 0.12, 1.0)
+        g_b.inputs["Color"].default_value = (0.06, 0.18, 0.54, 1.0)
+        g_r.inputs["IOR"].default_value = 1.445
+        g_g.inputs["IOR"].default_value = 1.482
+        g_b.inputs["IOR"].default_value = 1.522
+        for g in (g_r, g_g, g_b):
+            g.inputs["Roughness"].default_value = rough
+
+        add1 = nodes.new("ShaderNodeAddShader")
+        add2 = nodes.new("ShaderNodeAddShader")
+        coat = nodes.new("ShaderNodeBsdfGlossy")
+        coat.inputs["Color"].default_value = (0.96, 0.985, 1.0, 1.0)
+        coat.inputs["Roughness"].default_value = 0.018
+
+        mix = nodes.new("ShaderNodeMixShader")
+        mix.inputs["Fac"].default_value = 0.14
+
+        links.new(g_r.outputs["BSDF"], add1.inputs[0])
+        links.new(g_g.outputs["BSDF"], add1.inputs[1])
+        links.new(add1.outputs["Shader"], add2.inputs[0])
+        links.new(g_b.outputs["BSDF"], add2.inputs[1])
+        links.new(add2.outputs["Shader"], mix.inputs[1])
+        links.new(coat.outputs["BSDF"], mix.inputs[2])
+        links.new(mix.outputs["Shader"], out.inputs["Surface"])
         return mat
 
     def make_frosted_slab_mat(name: str):
         mat = bpy.data.materials.new(name)
         mat.use_nodes = True
         bsdf = mat.node_tree.nodes.get("Principled BSDF")
-        set_bsdf(bsdf, "Base Color", (0.96, 0.98, 1.0, 1.0))
-        set_bsdf(bsdf, "Roughness", 0.22)
-        set_bsdf(bsdf, "IOR", 1.45)
-        set_bsdf(bsdf, "Transmission Weight", 0.72)
-        set_bsdf(bsdf, "Coat Weight", 0.85)
-        set_bsdf(bsdf, "Coat Roughness", 0.06)
+        set_bsdf(bsdf, "Base Color", (0.93, 0.96, 1.0, 1.0))
+        set_bsdf(bsdf, "Roughness", 0.18)
+        set_bsdf(bsdf, "IOR", 1.46)
+        set_bsdf(bsdf, "Transmission Weight", 0.78)
+        set_bsdf(bsdf, "Coat Weight", 1.0)
+        set_bsdf(bsdf, "Coat Roughness", 0.025)
+        set_bsdf(bsdf, "Specular IOR Level", 0.85)
         return mat
 
-    def make_sapphire_glow_mat(name: str, color=(0.18, 0.44, 0.98, 1.0), strength: float = 3.2):
+    def make_brushed_titanium_mat(name: str, color=(0.76, 0.82, 0.91, 1.0), rough: float = 0.18):
         mat = bpy.data.materials.new(name)
         mat.use_nodes = True
         bsdf = mat.node_tree.nodes.get("Principled BSDF")
         set_bsdf(bsdf, "Base Color", color)
-        set_bsdf(bsdf, "Roughness", 0.14)
+        set_bsdf(bsdf, "Metallic", 0.95)
+        set_bsdf(bsdf, "Roughness", rough)
+        set_bsdf(bsdf, "Coat Weight", 0.35)
+        return mat
+
+    def make_emission_mat(name: str, color, strength: float):
+        mat = bpy.data.materials.new(name)
+        mat.use_nodes = True
+        bsdf = mat.node_tree.nodes.get("Principled BSDF")
+        set_bsdf(bsdf, "Base Color", color)
         set_bsdf(bsdf, "Emission Color", color)
         set_bsdf(bsdf, "Emission Strength", strength)
         return mat
 
-    def add_bevel_and_smooth(obj, width: float = 0.06, segments: int = 4) -> None:
+    def make_contrast_flag_mat(name: str, color=(0.06, 0.12, 0.28, 1.0)):
+        mat = bpy.data.materials.new(name)
+        mat.use_nodes = True
+        bsdf = mat.node_tree.nodes.get("Principled BSDF")
+        set_bsdf(bsdf, "Base Color", color)
+        set_bsdf(bsdf, "Roughness", 0.85)
+        return mat
+
+    def add_bevel_smooth(obj, width: float = 0.045, segments: int = 4, subsurf_levels: int = 0) -> None:
+        if subsurf_levels > 0:
+            sub = obj.modifiers.new(name="Subsurf", type="SUBSURF")
+            sub.levels = subsurf_levels
+            sub.render_levels = subsurf_levels
         bev = obj.modifiers.new(name="Bevel", type="BEVEL")
         bev.width = width
         bev.segments = segments
@@ -288,132 +334,244 @@ def run_inside_blender(args: argparse.Namespace) -> None:
         lobj.rotation_euler = tuple(math.radians(a) for a in rot_deg)
         return lobj
 
-    # High-Contrast Softbox + Iridescent Specular Strip Studio Rig
-    add_area_light("KeySoftbox", (5.2, -5.8, 5.2), (54, 12, 38), energy=1500, size=5.5, color=(1.0, 0.99, 0.97))
-    add_area_light("SapphireRim", (-5.6, 3.8, 2.8), (108, -16, -46), energy=1450, size=3.2, color=(0.24, 0.56, 1.0))
-    add_area_light("VioletAccentRim", (4.8, 4.6, 2.2), (102, 18, 138), energy=950, size=3.0, color=(0.68, 0.52, 1.0))
-    add_area_light("TopSkyFill", (0.0, 0.5, 7.6), (4, 0, 0), energy=650, size=10.0, color=(0.95, 0.975, 1.0))
+    def add_invisible_reflector(name: str, loc, rot_deg, scale, mat) -> None:
+        """Camera-invisible reflector strip or contrast flag for jewel-like glass edges."""
+        bpy.ops.mesh.primitive_plane_add(size=1.0, location=loc)
+        p = bpy.context.active_object
+        p.name = name
+        p.rotation_euler = tuple(math.radians(a) for a in rot_deg)
+        p.scale = scale
+        p.data.materials.append(mat)
+        p.visible_camera = False
+        p.visible_shadow = False
 
-    # Empty target at origin for smooth orbital camera tracking
+    # Seamless Glossy Pearl Cyclorama Floor (soft shadows & colored caustics)
+    bpy.ops.mesh.primitive_plane_add(size=36.0, location=(0.0, 0.0, -2.55))
+    floor = bpy.context.active_object
+    floor.name = "PearlCycloramaFloor"
+    floor_mat = bpy.data.materials.new("PearlFloorMat")
+    floor_mat.use_nodes = True
+    f_bsdf = floor_mat.node_tree.nodes.get("Principled BSDF")
+    set_bsdf(f_bsdf, "Base Color", (0.94, 0.965, 1.0, 1.0))
+    set_bsdf(f_bsdf, "Roughness", 0.16)
+    set_bsdf(f_bsdf, "Specular IOR Level", 0.65)
+    set_bsdf(f_bsdf, "Coat Weight", 0.45)
+    set_bsdf(f_bsdf, "Coat Roughness", 0.08)
+    floor.data.materials.append(floor_mat)
+
+    # Studio Lighting + Invisible Contrast Flags + Colorful Specular Ribbons
+    add_area_light("KeySoftbox", (5.5, -6.2, 5.8), (52, 14, 38), energy=1850, size=4.8, color=(1.0, 0.985, 0.96))
+    add_area_light("CoolOverhead", (0.0, -0.5, 8.2), (8, 0, 0), energy=920, size=9.5, color=(0.94, 0.97, 1.0))
+    add_area_light("RimSapphire", (-6.2, 4.2, 2.5), (102, -12, -48), energy=1350, size=3.4, color=(0.30, 0.60, 1.0))
+
+    sapphire_strip = make_emission_mat("StripSapphire", (0.14, 0.42, 1.0, 1.0), 8.5)
+    cyan_strip = make_emission_mat("StripCyan", (0.06, 0.78, 0.96, 1.0), 7.2)
+    amethyst_strip = make_emission_mat("StripAmethyst", (0.58, 0.34, 0.98, 1.0), 6.8)
+    champagne_strip = make_emission_mat("StripChampagne", (1.0, 0.90, 0.76, 1.0), 5.5)
+    navy_flag = make_contrast_flag_mat("NavyContrastFlag", (0.04, 0.09, 0.24, 1.0))
+
+    # Surround hero sculpt off-camera so edges refract saturated Apple-keynote colors
+    add_invisible_reflector("ReflectSapphireL", (-4.8, -1.2, 1.2), (76, 0, 68), (1.4, 7.5, 1.0), sapphire_strip)
+    add_invisible_reflector("ReflectCyanR", (4.9, 1.8, 1.4), (78, 0, -112), (1.2, 7.0, 1.0), cyan_strip)
+    add_invisible_reflector("ReflectAmethystB", (-1.8, 5.4, 2.2), (68, 0, 165), (1.6, 7.5, 1.0), amethyst_strip)
+    add_invisible_reflector("ReflectChampagneTop", (2.6, -4.4, 4.2), (48, 0, -35), (1.2, 6.0, 1.0), champagne_strip)
+    add_invisible_reflector("ContrastFlagL", (-5.4, -3.5, 0.5), (84, 0, 48), (3.8, 7.0, 1.0), navy_flag)
+    add_invisible_reflector("ContrastFlagR", (5.6, -2.8, 0.6), (82, 0, -52), (3.6, 7.0, 1.0), navy_flag)
+
     target = bpy.data.objects.new("HeroTarget", None)
     scene.collection.objects.link(target)
-    target.location = (0.0, 0.0, 0.0)
+    target.location = (0.0, 0.0, 0.15)
 
-    glass_mat = make_crystal_glass_mat("OpticalGlass", tint=(0.92, 0.96, 1.0, 1.0), rough=0.04, trans=0.95)
-    frost_mat = make_frosted_slab_mat("FrostedVisionSlab")
-    glow_mat = make_sapphire_glow_mat("SapphireEnergy", color=(0.18, 0.46, 0.98, 1.0), strength=3.4)
-    coral_mat = make_sapphire_glow_mat("IridescentSky", color=(0.45, 0.72, 1.0, 1.0), strength=2.2)
-
-    frames = max(2, int(args.frames))
+    prismatic_mat = make_prismatic_glass_mat("PrismaticCrystalGlass", rough=0.024)
+    frosted_mat = make_frosted_slab_mat("FrostedGlassDeck")
+    titanium_mat = make_brushed_titanium_mat("BrushedTitanium", color=(0.76, 0.82, 0.92, 1.0), rough=0.18)
+    sapphire_glow = make_emission_mat("SapphireOpticGlow", (0.16, 0.48, 1.0, 1.0), 4.6)
+    cyan_glow = make_emission_mat("CyanOpticGlow", (0.12, 0.82, 0.98, 1.0), 3.4)
 
     if args.preset == "prism-orbit":
-        # Hero beveled crystal prism at center
-        bpy.ops.mesh.primitive_cube_add(size=1.95, location=(0.0, 0.0, 0.0))
+        # 1. Precision Faceted Octagonal Crystal Optical Monolith
+        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=1.28, depth=2.15, location=(0.0, 0.0, 0.18))
         hero = bpy.context.active_object
-        hero.name = "CrystalHeroCube"
-        hero.rotation_euler = (math.radians(24), math.radians(32), math.radians(15))
-        add_bevel_and_smooth(hero, width=0.11, segments=5)
-        hero.data.materials.append(glass_mat)
+        hero.name = "OpticalFacetMonolith"
+        hero.rotation_euler = (math.radians(22), math.radians(-18), math.radians(12))
+        add_bevel_smooth(hero, width=0.075, segments=5)
+        hero.data.materials.append(prismatic_mat)
 
-        # Inner luminous pearl core
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.52, segments=36, ring_count=20, location=(0.0, 0.0, 0.0))
-        core = bpy.context.active_object
-        core.name = "InnerCore"
-        bpy.ops.object.shade_smooth()
-        core.data.materials.append(coral_mat)
-
-        # 4 orbiting VisionOS frosted glass UI panels
-        for idx in range(4):
-            angle0 = idx * (math.pi / 2.0) + math.pi / 4.0
-            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(math.cos(angle0) * 2.2, math.sin(angle0) * 2.2, (idx - 1.5) * 0.28))
-            slab = bpy.context.active_object
-            slab.name = f"OrbitSlab_{idx}"
-            slab.scale = (0.07, 1.05, 0.72)
-            add_bevel_and_smooth(slab, width=0.035, segments=3)
-            slab.data.materials.append(frost_mat)
-            for f in range(1, frames + 1):
-                u = (f - 1) / max(1, frames - 1)
-                ang = angle0 + u * math.pi * 0.48
-                slab.location = (math.cos(ang) * 2.18, math.sin(ang) * 2.18, (idx - 1.5) * 0.25 + math.sin(u * math.pi * 2 + idx) * 0.16)
-                slab.rotation_euler = (math.radians(6), math.radians(8), ang)
-                slab.keyframe_insert(data_path="location", frame=f)
-                slab.keyframe_insert(data_path="rotation_euler", frame=f)
-
-        # Glowing sapphire orbital ring
+        # 2. Inner Brushed-Titanium Gimbal Collar + Faceted Diamond Core
         bpy.ops.mesh.primitive_torus_add(
-            major_radius=1.82,
-            minor_radius=0.026,
-            major_segments=96,
-            minor_segments=16,
-            location=(0.0, 0.0, 0.0),
+            major_radius=1.52, minor_radius=0.045, major_segments=128, minor_segments=24, location=(0.0, 0.0, 0.18)
         )
-        ring = bpy.context.active_object
+        collar = bpy.context.active_object
+        collar.name = "TitaniumCollar"
         bpy.ops.object.shade_smooth()
-        ring.data.materials.append(glow_mat)
+        collar.data.materials.append(titanium_mat)
+
+        # Metallic deep-sapphire core so prismatic glass reveals crisp internal contrast facets
+        deep_core_mat = make_brushed_titanium_mat("SapphireCoreMetal", color=(0.14, 0.28, 0.68, 1.0), rough=0.14)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.46, location=(0.0, 0.0, 0.18))
+        diamond = bpy.context.active_object
+        diamond.name = "FacetedDiamondCore"
+        add_bevel_smooth(diamond, width=0.015, segments=2)
+        diamond.data.materials.append(deep_core_mat)
+
+        # 3. Thin Concentric Luminous Optical Rings
+        bpy.ops.mesh.primitive_torus_add(
+            major_radius=1.84, minor_radius=0.016, major_segments=128, minor_segments=16, location=(0.0, 0.0, 0.18)
+        )
+        ring_outer = bpy.context.active_object
+        bpy.ops.object.shade_smooth()
+        ring_outer.data.materials.append(sapphire_glow)
+
+        bpy.ops.mesh.primitive_torus_add(
+            major_radius=1.18, minor_radius=0.014, major_segments=128, minor_segments=16, location=(0.0, 0.0, 0.18)
+        )
+        ring_inner = bpy.context.active_object
+        bpy.ops.object.shade_smooth()
+        ring_inner.data.materials.append(cyan_glow)
+
+        # 4. 3 Sleek Rounded Frosted VisionOS Glass Cards + Titanium Bezels
+        cards = []
+        card_frames = []
+        for idx in range(3):
+            ang0 = idx * (math.pi * 2.0 / 3.0) + 0.45
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(math.cos(ang0) * 2.35, math.sin(ang0) * 2.35, 0.2 + (idx - 1) * 0.42))
+            c = bpy.context.active_object
+            c.name = f"GlassDeck_{idx}"
+            c.scale = (0.045, 0.92, 0.62)
+            add_bevel_smooth(c, width=0.04, segments=4)
+            c.data.materials.append(frosted_mat)
+            cards.append((c, ang0, idx))
+
+            # Glowing accent indicator pill inside/on top of each frosted deck
+            bpy.ops.mesh.primitive_cube_add(size=1.0)
+            bar = bpy.context.active_object
+            bar.scale = (0.02, 0.34, 0.035)
+            bar.parent = c
+            bar.location = (0.55, 0.0, 0.32)
+            bar.data.materials.append(sapphire_glow if idx % 2 == 0 else cyan_glow)
+            card_frames.append(bar)
+
+        # 5. 10 Micro Refractive Crystal Pearls orbiting gracefully
+        pearls = []
+        for p_idx in range(10):
+            ang_p = p_idx * (math.pi * 2.0 / 10.0)
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.075 + (p_idx % 3) * 0.02, segments=24, ring_count=16)
+            prl = bpy.context.active_object
+            bpy.ops.object.shade_smooth()
+            prl.data.materials.append(prismatic_mat if p_idx % 2 == 0 else titanium_mat)
+            pearls.append((prl, ang_p, p_idx))
+
         for f in range(1, frames + 1):
             u = (f - 1) / max(1, frames - 1)
             hero.rotation_euler = (
-                math.radians(22 + math.sin(u * math.pi * 2) * 8),
-                math.radians(30 + u * 55),
-                math.radians(12 + u * 40),
+                math.radians(20 + math.sin(u * math.pi * 2) * 8),
+                math.radians(-16 + u * 45),
+                math.radians(10 + u * 55),
             )
             hero.keyframe_insert(data_path="rotation_euler", frame=f)
-            ring.rotation_euler = (
-                math.radians(64 + math.sin(u * math.pi * 2) * 10),
-                math.radians(-18 + u * 30),
-                u * math.pi * 0.8,
-            )
-            ring.keyframe_insert(data_path="rotation_euler", frame=f)
+            diamond.rotation_euler = (u * math.pi * 0.6, -u * math.pi * 0.8, 0.0)
+            diamond.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            collar.rotation_euler = (math.radians(62 + math.sin(u * math.pi * 2) * 7), math.radians(-14 + u * 28), u * math.pi * 0.65)
+            collar.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            ring_outer.rotation_euler = (math.radians(68 - math.sin(u * math.pi * 2) * 9), math.radians(22), -u * math.pi * 0.9)
+            ring_outer.keyframe_insert(data_path="rotation_euler", frame=f)
+            ring_inner.rotation_euler = (math.radians(108), math.radians(-24 + u * 45), u * math.pi * 1.1)
+            ring_inner.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            for c, ang0, idx in cards:
+                ang = ang0 + u * math.pi * 0.42
+                z_off = 0.2 + (idx - 1) * 0.38 + math.sin(u * math.pi * 2 + idx * 1.3) * 0.14
+                c.location = (math.cos(ang) * 1.92, math.sin(ang) * 1.92, z_off)
+                c.rotation_euler = (math.radians(5), math.radians(-8), ang + math.radians(8))
+                c.keyframe_insert(data_path="location", frame=f)
+                c.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            for prl, ang_p, p_idx in pearls:
+                a = ang_p + u * math.pi * 0.75
+                rad = 2.15 + math.sin(u * math.pi * 2 + p_idx) * 0.14
+                prl.location = (math.cos(a) * rad, math.sin(a) * rad, 0.15 + math.sin(a * 2 + p_idx) * 0.65)
+                prl.keyframe_insert(data_path="location", frame=f)
 
     elif args.preset == "glass-cards-wave":
+        decks = []
         for idx in range(5):
-            bpy.ops.mesh.primitive_cube_add(size=1.0, location=((idx - 2) * 0.85, (idx - 2) * 0.32, 0.0))
+            bpy.ops.mesh.primitive_cube_add(size=1.0)
             card = bpy.context.active_object
-            card.scale = (0.06, 1.45, 2.05)
-            add_bevel_and_smooth(card, width=0.03, segments=3)
-            card.data.materials.append(glass_mat if idx == 2 else frost_mat)
-            for f in range(1, frames + 1):
-                u = (f - 1) / max(1, frames - 1)
-                phase = u * math.pi * 2 + idx * 0.65
-                card.location = ((idx - 2) * 0.82, (idx - 2) * 0.34 + math.sin(phase) * 0.14, math.cos(phase) * 0.24)
-                card.rotation_euler = (math.radians(8), math.radians(-16 + math.sin(phase) * 7), math.radians(24 + u * 18))
+            card.scale = (0.05, 1.35, 1.95)
+            add_bevel_smooth(card, width=0.035, segments=4)
+            card.data.materials.append(prismatic_mat if idx == 2 else frosted_mat)
+            decks.append((card, idx))
+
+            bpy.ops.mesh.primitive_cube_add(size=1.0)
+            trim = bpy.context.active_object
+            trim.scale = (0.055, 0.06, 1.96)
+            trim.parent = card
+            trim.location = (0.0, -0.52, 0.0)
+            trim.data.materials.append(titanium_mat if idx != 2 else sapphire_glow)
+
+        for f in range(1, frames + 1):
+            u = (f - 1) / max(1, frames - 1)
+            for card, idx in decks:
+                phase = u * math.pi * 2 + idx * 0.7
+                card.location = ((idx - 2) * 0.92, (idx - 2) * 0.36 + math.sin(phase) * 0.14, 0.25 + math.cos(phase) * 0.22)
+                card.rotation_euler = (math.radians(8), math.radians(-16 + math.sin(phase) * 7), math.radians(26 + u * 16))
                 card.keyframe_insert(data_path="location", frame=f)
                 card.keyframe_insert(data_path="rotation_euler", frame=f)
 
     else:  # floating-core
-        bpy.ops.mesh.primitive_torus_add(major_radius=1.32, minor_radius=0.34, major_segments=96, minor_segments=32)
+        bpy.ops.mesh.primitive_torus_add(
+            major_radius=1.35, minor_radius=0.36, major_segments=128, minor_segments=40, location=(0.0, 0.0, 0.18)
+        )
         torus = bpy.context.active_object
-        add_bevel_and_smooth(torus, width=0.02, segments=2)
-        torus.data.materials.append(glass_mat)
+        tex = bpy.data.textures.new("LiquidRipple", type="CLOUDS")
+        tex.noise_scale = 0.85
+        disp = torus.modifiers.new(name="LiquidDisp", type="DISPLACE")
+        disp.texture = tex
+        disp.strength = 0.11
+        add_bevel_smooth(torus, width=0.015, segments=2, subsurf_levels=1)
+        torus.data.materials.append(prismatic_mat)
 
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.58, segments=48, ring_count=24)
+        bpy.ops.mesh.primitive_torus_add(
+            major_radius=0.92, minor_radius=0.04, major_segments=128, minor_segments=20, location=(0.0, 0.0, 0.18)
+        )
+        gimbal = bpy.context.active_object
+        bpy.ops.object.shade_smooth()
+        gimbal.data.materials.append(titanium_mat)
+
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.45, segments=48, ring_count=24, location=(0.0, 0.0, 0.18))
         inner = bpy.context.active_object
         bpy.ops.object.shade_smooth()
-        inner.data.materials.append(glow_mat)
+        inner.data.materials.append(sapphire_glow)
 
-        for idx in range(8):
-            ang0 = idx * (math.pi * 2 / 8)
-            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.14 + (idx % 3) * 0.04, segments=24, ring_count=16)
+        sats = []
+        for idx in range(10):
+            ang0 = idx * (math.pi * 2 / 10)
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.11 + (idx % 3) * 0.03, segments=24, ring_count=16)
             sat = bpy.context.active_object
-            sat.data.materials.append(frost_mat if idx % 2 else coral_mat)
-            for f in range(1, frames + 1):
-                u = (f - 1) / max(1, frames - 1)
-                a = ang0 + u * math.pi * 0.9
-                r = 1.95 + math.sin(u * math.pi * 2 + idx) * 0.18
-                sat.location = (math.cos(a) * r, math.sin(a) * r, math.sin(a * 2.0 + idx) * 0.55)
-                sat.keyframe_insert(data_path="location", frame=f)
+            bpy.ops.object.shade_smooth()
+            sat.data.materials.append(prismatic_mat if idx % 2 == 0 else titanium_mat)
+            sats.append((sat, ang0, idx))
 
         for f in range(1, frames + 1):
             u = (f - 1) / max(1, frames - 1)
-            torus.rotation_euler = (math.radians(52 + math.sin(u * math.pi * 2) * 14), math.radians(18 + u * 70), u * math.pi * 0.5)
+            torus.rotation_euler = (math.radians(52 + math.sin(u * math.pi * 2) * 14), math.radians(18 + u * 65), u * math.pi * 0.5)
             torus.keyframe_insert(data_path="rotation_euler", frame=f)
+            gimbal.rotation_euler = (-math.radians(40), math.radians(-22 + u * 90), -u * math.pi * 0.7)
+            gimbal.keyframe_insert(data_path="rotation_euler", frame=f)
+            for sat, ang0, idx in sats:
+                a = ang0 + u * math.pi * 0.85
+                r = 2.05 + math.sin(u * math.pi * 2 + idx) * 0.18
+                sat.location = (math.cos(a) * r, math.sin(a) * r, 0.18 + math.sin(a * 2.0 + idx) * 0.55)
+                sat.keyframe_insert(data_path="location", frame=f)
 
-    # Smooth Cinema Camera with real shallow Depth-of-Field (wider portrait framing)
+    # Cinema Camera with smooth f/2.4 shallow Depth-of-Field
     cam_data = bpy.data.cameras.new("CinemaCam")
-    cam_data.lens = 50.0
+    cam_data.lens = 52.0
     cam_data.dof.use_dof = True
     cam_data.dof.focus_object = target
-    cam_data.dof.aperture_fstop = 2.8
+    cam_data.dof.aperture_fstop = 2.4
     cam = bpy.data.objects.new("CinemaCam", cam_data)
     scene.collection.objects.link(cam)
     scene.camera = cam
@@ -425,9 +583,9 @@ def run_inside_blender(args: argparse.Namespace) -> None:
 
     for f in range(1, frames + 1):
         u = (f - 1) / max(1, frames - 1)
-        cam_angle = math.radians(-52 + math.sin(u * math.pi) * 24)
-        radius = 9.4 - math.sin(u * math.pi) * 0.65
-        cam.location = (math.cos(cam_angle) * radius, math.sin(cam_angle) * radius, 2.3 + math.sin(u * math.pi * 2) * 0.35)
+        cam_angle = math.radians(-50 + math.sin(u * math.pi) * 26)
+        radius = 8.9 - math.sin(u * math.pi) * 0.55
+        cam.location = (math.cos(cam_angle) * radius, math.sin(cam_angle) * radius, 2.05 + math.sin(u * math.pi * 2) * 0.32)
         cam.keyframe_insert(data_path="location", frame=f)
 
     out_mp4 = Path(args.out).resolve()

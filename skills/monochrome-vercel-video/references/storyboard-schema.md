@@ -112,8 +112,8 @@
 }
 ```
 
-## 3. VisionGlass 7.0 + 8.0 Studio Pro Capabilities Reference
-- **8.0 RTX 4060 Ray-Traced 3D (`scripts/gen_blender_3d.py`)**: renders headless Blender Cycles OptiX physical glass plates (`prism-orbit`, `glass-cards-wave`, `floating-core`) for `VisualStoryScene` `mediaType: "video"`.
+## 3. VisionGlass 7.0 + 8.1 Studio Pro Capabilities Reference
+- **8.1 RTX 4060 Ray-Traced Prismatic 3D (`scripts/gen_blender_3d.py`)**: renders headless Blender Cycles OptiX 3-channel chromatic-dispersion crystal glass, brushed-titanium hardware bezels, camera-invisible colored reflector ribbons, and pearl cyclorama floors (`prism-orbit`, `glass-cards-wave`, `floating-core`) for `VisualStoryScene` `mediaType: "video"`, paired with 4-uniform iridescent `LiquidSilkShader`, clear-center scrim, depth-layered `InfiniteStage` parallax shards, and micro-pop `SubtitleBar` keywords.
 - **8.0 `infinite-stage` Continuous 3D Space (`InfiniteStageScene`)**: flies smoothly across world-space stations (`x`, `y`, `z`, `rotateY`, `focusAtSec`) with AE anticipation/overshoot curves, velocity directional SVG blur, and animated connector paths.
 - **8.0 Cinema Transitions & Motion Blur**: `"whip-pan"`, `"match-zoom"`, and `"anticipation": true` on `cameraCues` with automatic velocity-coupled SVG directional blur.
 - **8.0 Cinema Audio Emotion Engine (`CinematicAudioLayer`)**: `"dramaticDrop": true` on punchline scenes (or `meta.audioBeats`) triggers `0.40s` BGM silence drop + `riser.wav` + `sub_drop.wav` + `shimmer_glass.wav`.

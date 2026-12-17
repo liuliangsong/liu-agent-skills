@@ -34,6 +34,7 @@ function renderCleanHighlights(
   accentColor: string,
   underlineProgress: number,
   minimalMode: boolean,
+  popScale = 1,
 ): React.ReactNode {
   if (!highlights.length) return text;
   const escaped = highlights.map((h) => h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -71,6 +72,8 @@ function renderCleanHighlights(
           display: 'inline-block',
           color: accentColor,
           fontWeight: 800,
+          transform: `scale(${popScale.toFixed(4)})`,
+          transformOrigin: 'center bottom',
         }}
       >
         {part}
@@ -115,6 +118,9 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
+  const kwPopScale = localFrame <= 10
+    ? interpolate(localFrame, [0, 4, 10], [1, 1.06, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+    : 1;
 
   const isVertical = variant === 'vertical';
   const radius = theme.id === 'monochrome-vercel' ? 10 : VISION_GLASS.radii.pill;
@@ -172,29 +178,44 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
         pointerEvents: 'none',
       }}
     >
-      <div
-        style={{
-          maxWidth: isVertical ? 960 : 1480,
-          padding: isVertical ? '16px 36px' : '16px 42px',
-          borderRadius: radius,
-          background: boxBg,
-          backdropFilter: 'blur(22px) saturate(160%)',
-          WebkitBackdropFilter: 'blur(22px) saturate(160%)',
-          border: boxBorder,
-          boxShadow,
-          fontFamily: VISION_GLASS.fonts.sans,
-          fontSize: isVertical ? 34 : 36,
-          fontWeight: 700,
-          lineHeight: 1.38,
-          letterSpacing: '0.02em',
-          color: boxInk,
-          textAlign: 'center',
-          transform: `translateY(${interpolate(enter, [0, 1], [7, 0])}px)`,
-          opacity: interpolate(enter, [0, 1], [0, 1]),
-        }}
-      >
-        {renderCleanHighlights(active.text, active.highlight, highlightColor, underlineProgress, false)}
-      </div>
+        <div
+          style={{
+            position: 'relative',
+            maxWidth: isVertical ? 960 : 1480,
+            padding: isVertical ? '16px 36px' : '16px 42px',
+            borderRadius: radius,
+            background: boxBg,
+            backdropFilter: 'blur(22px) saturate(160%)',
+            WebkitBackdropFilter: 'blur(22px) saturate(160%)',
+            border: boxBorder,
+            boxShadow,
+            fontFamily: VISION_GLASS.fonts.sans,
+            fontSize: isVertical ? 34 : 36,
+            fontWeight: 700,
+            lineHeight: 1.38,
+            letterSpacing: '0.02em',
+            color: boxInk,
+            textAlign: 'center',
+            transform: `translateY(${interpolate(enter, [0, 1], [7, 0])}px)`,
+            opacity: interpolate(enter, [0, 1], [0, 1]),
+            overflow: 'hidden',
+          }}
+        >
+          {isDarkPill && (
+            <div
+              style={{
+                position: 'absolute',
+                left: 28,
+                right: 28,
+                top: 0,
+                height: 1.5,
+                background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.45) 50%, transparent 100%)',
+                pointerEvents: 'none',
+              }}
+            />
+          )}
+          {renderCleanHighlights(active.text, active.highlight, highlightColor, underlineProgress, false, kwPopScale)}
+        </div>
     </div>
   );
 };

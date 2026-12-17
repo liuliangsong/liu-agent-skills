@@ -21,6 +21,7 @@ uniform vec2 uResolution;
 uniform vec3 uColorA;
 uniform vec3 uColorB;
 uniform vec3 uColorC;
+uniform vec3 uColorD;
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -70,10 +71,12 @@ void main() {
 
   vec3 col = mix(uColorA, uColorB, rib);
   col = mix(col, uColorC, crest * 0.72);
+  float pearlBand = smoothstep(0.35, 0.88, f + 0.16 * sin(st.x * 3.8 + st.y * 2.4 - t * 1.4));
+  col = mix(col, uColorD, pearlBand * 0.24);
 
   // Airy specular highlight wave
   float sheen = smoothstep(0.62, 0.96, f + 0.12 * sin(st.y * 4.5 - t * 2.0));
-  col += vec3(0.045, 0.055, 0.075) * sheen;
+  col += vec3(0.05, 0.06, 0.08) * sheen;
 
   gl_FragColor = vec4(col, 1.0);
 }
@@ -88,12 +91,14 @@ export const LiquidSilkShader: React.FC = () => {
     const colorA = theme.isDark ? '#0B1020' : '#F6F9FE';
     const colorB = theme.isDark ? '#141E3A' : '#DCEBFE';
     const colorC = theme.isDark ? '#1C294E' : '#EAE6FE';
+    const colorD = theme.isDark ? '#1E1B4B' : '#FCE7F3';
     return {
       uTime: { value: 0 },
       uResolution: { value: new THREE.Vector2(width, height) },
       uColorA: { value: new THREE.Color(colorA) },
       uColorB: { value: new THREE.Color(colorB) },
       uColorC: { value: new THREE.Color(colorC) },
+      uColorD: { value: new THREE.Color(colorD) },
     };
   }, [theme.isDark, width, height]);
 

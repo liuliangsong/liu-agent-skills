@@ -96,11 +96,11 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
       {/* Visual Backing Layer (2.5D RTX Depth Parallax / AI Video B-Roll / Ken Burns Plate) */}
       <AbsoluteFill>{renderVisualBackdrop()}</AbsoluteFill>
 
-      {/* Pure-Light Airy Pearl-Mist Directional Scrim for High Legibility */}
+      {/* Clear-Center Pure-Light Pearl-Mist Directional Scrim (keeps center 3D sculpt 100% vivid) */}
       <AbsoluteFill
         style={{
           background:
-            'linear-gradient(180deg, rgba(242,246,253,0.92) 0%, rgba(242,246,253,0.16) 44%, rgba(238,242,249,0.78) 76%, rgba(238,242,249,0.96) 100%)',
+            'linear-gradient(180deg, rgba(242,246,253,0.92) 0%, rgba(242,246,253,0.48) 24%, rgba(242,246,253,0.0) 36%, rgba(238,242,249,0.0) 68%, rgba(238,242,249,0.78) 82%, rgba(238,242,249,0.96) 100%)',
         }}
       />
 

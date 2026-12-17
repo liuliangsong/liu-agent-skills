@@ -202,7 +202,13 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
       return (
         <Img
           src={assetSrc.startsWith('http') ? assetSrc : staticFile(assetSrc)}
-          style={{ width: '100%', height: '100%', objectFit: isPortrait ? 'contain' : 'cover', background: '#EEF2F9' }}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: isPortrait ? 'contain' : 'cover',
+            background: '#EEF2F9',
+            filter: 'contrast(1.06) saturate(1.10) brightness(1.03)',
+          }}
         />
       );
     }
@@ -211,7 +217,13 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
         <Video
           muted
           src={assetSrc.startsWith('http') ? assetSrc : staticFile(assetSrc)}
-          style={{ width: '100%', height: '100%', objectFit: isPortrait ? 'contain' : 'cover', background: '#F8FAFC' }}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: isPortrait ? 'contain' : 'cover',
+            background: '#F8FAFC',
+            filter: 'contrast(1.06) saturate(1.10) brightness(1.03)',
+          }}
         />
       );
     }
@@ -610,7 +622,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                 height: loupeH,
                 overflow: 'hidden',
                 border: `2.5px solid ${theme.accent}`,
-                boxShadow: `0 28px 64px rgba(15, 23, 42, 0.22), 0 0 36px ${theme.accentGlow}`,
+                boxShadow: `0 28px 64px rgba(15, 23, 42, 0.22), 0 0 44px ${theme.accentGlow}, 0 0 0 5px ${theme.accentSoft}`,
               }}
             >
               <div

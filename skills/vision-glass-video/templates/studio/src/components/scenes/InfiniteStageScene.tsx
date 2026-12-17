@@ -250,6 +250,32 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
             </svg>
           )}
 
+          {/* Depth-Layered Floating Translucent Glass Shards (parallax foreground/midground) */}
+          {[
+            { x: -480, y: -260, z: -180, w: 180, h: 110, rot: -12 },
+            { x: 430, y: -290, z: 110, w: 140, h: 86, rot: 14 },
+            { x: -120, y: 310, z: 110, w: 160, h: 92, rot: 8 },
+            { x: 960, y: 240, z: -180, w: 210, h: 120, rot: -9 },
+          ].map((sh, sIdx) => (
+            <div
+              key={`shard-${sIdx}`}
+              style={{
+                position: 'absolute',
+                left: sh.x,
+                top: sh.y,
+                width: sh.w,
+                height: sh.h,
+                borderRadius: 24,
+                background: 'linear-gradient(135deg, rgba(255,255,255,0.62) 0%, rgba(219,234,254,0.28) 100%)',
+                border: '1px solid rgba(255,255,255,0.75)',
+                boxShadow: '0 16px 38px rgba(37,99,235,0.10)',
+                transform: `translate3d(-50%, -50%, ${sh.z}px) rotate(${sh.rot + Math.sin(frame * 0.04 + sIdx) * 3}deg)`,
+                opacity: sh.z < 0 ? 0.55 : 0.72,
+                filter: sh.z < 0 ? 'blur(2.5px)' : 'blur(1px)',
+              }}
+            />
+          ))}
+
           {/* Spatial World Stations */}
           {nodes.map((node, idx) => {
             const isActive = idx === cur.activeIdx;
@@ -272,6 +298,17 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
                   filter: dofBlur > 0 ? `blur(${dofBlur}px)` : 'none',
                 }}
               >
+                {isActive && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: -38,
+                      borderRadius: 48,
+                      background: `radial-gradient(circle, ${node.tone === 'alert' ? 'rgba(244,63,94,0.16)' : theme.accentGlow} 0%, transparent 72%)`,
+                      pointerEvents: 'none',
+                    }}
+                  />
+                )}
                 <GlassPanel
                   strong={isActive}
                   highlighted={isActive}
@@ -363,19 +400,34 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
                     {node.body}
                   </div>
 
-                  {/* Stepper indicator inside card */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                    {nodes.map((n, sIdx) => (
-                      <div
-                        key={n.id}
-                        style={{
-                          height: 6,
-                          width: sIdx === idx ? 40 : 14,
-                          borderRadius: 99,
-                          background: sIdx === idx ? toneColor : 'rgba(15, 23, 42, 0.14)',
-                        }}
-                      />
-                    ))}
+                  {/* Stepper indicator + Station Counter inside card */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      {nodes.map((n, sIdx) => (
+                        <div
+                          key={n.id}
+                          style={{
+                            height: 6,
+                            width: sIdx === idx ? 40 : 14,
+                            borderRadius: 99,
+                            background: sIdx === idx ? toneColor : 'rgba(15, 23, 42, 0.14)',
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <div
+                      style={{
+                        padding: '4px 14px',
+                        borderRadius: VISION_GLASS.radii.pill,
+                        background: node.tone === 'alert' ? 'rgba(225,29,72,0.10)' : theme.accentSoft,
+                        color: toneColor,
+                        fontFamily: VISION_GLASS.fonts.mono,
+                        fontSize: 18,
+                        fontWeight: 800,
+                      }}
+                    >
+                      {String(idx + 1).padStart(2, '0')} / {String(nodes.length).padStart(2, '0')}
+                    </div>
                   </div>
                 </GlassPanel>
               </div>
