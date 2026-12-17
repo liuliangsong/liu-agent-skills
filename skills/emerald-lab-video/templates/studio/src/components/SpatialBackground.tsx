@@ -40,6 +40,8 @@ export const SpatialBackground: React.FC<{ subtle?: boolean; enableShader?: bool
         backgroundColor: theme.backdropBase,
         backgroundImage: `linear-gradient(160deg, ${theme.backdropBase} 0%, ${theme.backdropSecondary} 100%)`,
         overflow: 'hidden',
+        zIndex: 0,
+        isolation: 'isolate',
       }}
     >
       {/* 7.0 Frame-Deterministic GLSL Liquid Silk Background */}

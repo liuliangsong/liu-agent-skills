@@ -111,7 +111,7 @@ export const SceneRenderer: React.FC<{ scenes: SceneItem[] }> = ({ scenes }) => 
   }
 
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ zIndex: 10 }}>
       {whooshFrames.map((wf, idx) => (
         <SfxAudio key={`w-${idx}`} name="whoosh.wav" fromFrame={wf} durationFrames={14} volume={0.2} />
       ))}
