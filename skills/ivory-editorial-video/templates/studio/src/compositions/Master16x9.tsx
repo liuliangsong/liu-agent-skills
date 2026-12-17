@@ -7,6 +7,7 @@ import { ChapterPill } from '../components/ChapterPill';
 import { SceneRenderer } from '../components/SceneRenderer';
 import { SubtitleBar } from '../components/SubtitleBar';
 import { FilmOverlay } from '../components/FilmOverlay';
+import { VoiceVisualizer } from '../components/VoiceVisualizer';
 
 export type CompositionProps = {
   data: StoryboardData;
@@ -21,6 +22,7 @@ export const Master16x9: React.FC<CompositionProps> = ({
 }) => {
   const enableSfx = data.meta.enableSfx ?? true;
   const bgmVolume = data.meta.bgmVolume ?? 0.12;
+  const vizAudioSrc = data.meta.voiceAudioSrc ?? data.meta.audioSrc;
 
   return (
     <ThemeProvider themeId={data.meta.theme} enableSfx={enableSfx}>
@@ -39,6 +41,11 @@ export const Master16x9: React.FC<CompositionProps> = ({
           <Audio src={staticFile('sfx/bgm_ambient.mp3')} loop volume={bgmVolume} />
         )}
         <ChapterPill chapters={data.chapters} compact={compactChrome} />
+        {showSubtitle && vizAudioSrc && (
+          <div style={{ position: 'absolute', top: 42, right: 48, zIndex: 45 }}>
+            <VoiceVisualizer audioSrc={vizAudioSrc} variant="master-pill" />
+          </div>
+        )}
         <SceneRenderer scenes={data.scenes} />
         {showSubtitle && <FilmOverlay />}
         {showSubtitle && (

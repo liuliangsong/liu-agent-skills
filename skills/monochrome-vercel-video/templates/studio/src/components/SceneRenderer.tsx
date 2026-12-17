@@ -4,8 +4,10 @@ import { TransitionSeries, springTiming } from '@remotion/transitions';
 import { slide } from '@remotion/transitions/slide';
 import { fade } from '@remotion/transitions/fade';
 import { SceneItem } from '../types/storyboard';
+import { SceneTimingProvider } from './SceneTimingContext';
 import { CameraRig } from './CameraRig';
 import { SfxAudio } from './SfxAudio';
+import { VoiceCalloutOverlay } from './VoiceCalloutOverlay';
 import { HeroHookScene } from './scenes/HeroHookScene';
 import { WorkflowFlowScene } from './scenes/WorkflowFlowScene';
 import { AssetShowcaseScene } from './scenes/AssetShowcaseScene';
@@ -14,6 +16,7 @@ import { ChapterCardScene } from './scenes/ChapterCardScene';
 import { KineticTypoScene } from './scenes/KineticTypoScene';
 import { ChatTypingScene } from './scenes/ChatTypingScene';
 import { DesktopTidyScene } from './scenes/DesktopTidyScene';
+import { CardCarouselScene } from './scenes/CardCarouselScene';
 
 const TRANSITION_FRAMES = 10;
 
@@ -35,6 +38,8 @@ function renderSceneBody(scene: SceneItem): React.ReactNode {
       return <ChatTypingScene {...scene.props} />;
     case 'desktop-tidy':
       return <DesktopTidyScene {...scene.props} />;
+    case 'card-carousel':
+      return <CardCarouselScene {...scene.props} />;
   }
 }
 
@@ -78,9 +83,20 @@ export const SceneRenderer: React.FC<{ scenes: SceneItem[] }> = ({ scenes }) => 
           return (
             <React.Fragment key={scene.id}>
               <TransitionSeries.Sequence durationInFrames={seqDuration}>
-                <CameraRig seed={idx} impact={scene.type === 'kinetic-typo'}>
-                  {renderSceneBody(scene)}
-                </CameraRig>
+                <SceneTimingProvider startSec={scene.startSec} endSec={scene.endSec}>
+                  <CameraRig
+                    seed={idx}
+                    impact={scene.type === 'kinetic-typo'}
+                    cameraCues={scene.cameraCues}
+                    sceneStartSec={scene.startSec}
+                  >
+                    {renderSceneBody(scene)}
+                  </CameraRig>
+                  <VoiceCalloutOverlay
+                    callouts={scene.callouts}
+                    sceneStartSec={scene.startSec}
+                  />
+                </SceneTimingProvider>
               </TransitionSeries.Sequence>
               {!isLast && (
                 <TransitionSeries.Transition presentation={presentation} timing={timing} />

@@ -5,6 +5,7 @@ import { ThemeProvider, useTheme } from '../theme/ThemeContext';
 import { SpatialBackground } from '../components/SpatialBackground';
 import { SubtitleBar } from '../components/SubtitleBar';
 import { FilmOverlay } from '../components/FilmOverlay';
+import { VoiceVisualizer } from '../components/VoiceVisualizer';
 import { VISION_GLASS } from '../theme/visionGlass';
 import { Master16x9 } from './Master16x9';
 
@@ -13,6 +14,7 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
   const stageWidth = 976;
   const stageHeight = 549;
   const scale = stageWidth / 1920;
+  const vizAudioSrc = data.meta.voiceAudioSrc ?? data.meta.audioSrc;
 
   return (
     <AbsoluteFill style={{ fontFamily: VISION_GLASS.fonts.sans }}>
@@ -99,12 +101,28 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
         </div>
       </div>
 
+      {vizAudioSrc && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 1154,
+            left: 0,
+            right: 0,
+            display: 'flex',
+            justifyContent: 'center',
+            zIndex: 35,
+          }}
+        >
+          <VoiceVisualizer audioSrc={vizAudioSrc} variant="vertical-bar" />
+        </div>
+      )}
+
       <FilmOverlay />
 
       <div
         style={{
           position: 'absolute',
-          top: 1205,
+          top: 1218,
           left: 0,
           right: 0,
           zIndex: 50,

@@ -4,27 +4,33 @@ import { CheckCircle2, Send, Sparkles } from 'lucide-react';
 import { ChatTypingProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
+import { useCueFrame } from '../SceneTimingContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
+import { LottieBadge } from '../LottieBadge';
 
 export const ChatTypingScene: React.FC<ChatTypingProps> = ({
   appTitle,
   promptText,
   aiSteps,
   statusDone = '已自动开始执行 ✓',
+  clickInputAtSec,
+  typeStartSec,
+  typeEndSec,
+  sendAtSec,
+  replyAtSec,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const theme = useTheme();
 
   const total = Math.max(durationInFrames, 60);
-  const fClickInput = Math.round(total * 0.16);
-  const fTypeStart = Math.round(total * 0.22);
-  const fTypeEnd = Math.round(total * 0.56);
-  const fClickSend = Math.round(total * 0.62);
-  const fReplyStart = Math.round(total * 0.68);
+  const fClickInput = useCueFrame(clickInputAtSec, Math.round(total * 0.16));
+  const fTypeStart = Math.max(fClickInput + 4, useCueFrame(typeStartSec, Math.round(total * 0.22)));
+  const fTypeEnd = Math.max(fTypeStart + 18, useCueFrame(typeEndSec, Math.round(total * 0.56)));
+  const fClickSend = Math.max(fTypeEnd + 4, useCueFrame(sendAtSec, Math.round(total * 0.62)));
+  const fReplyStart = Math.max(fClickSend + 4, useCueFrame(replyAtSec, Math.round(total * 0.68)));
 
-  // Typed characters
   const typeProgress = interpolate(frame, [fTypeStart, fTypeEnd], [0, promptText.length], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -34,7 +40,6 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
   const showCaret = frame >= fClickInput && frame < fClickSend && Math.floor(frame / 10) % 2 === 0;
   const sent = frame >= fClickSend;
 
-  // Cursor path: bottom-right -> input box -> send button
   const curX = interpolate(
     frame,
     [0, fClickInput - 3, fClickInput + 4, fClickSend - 4],
@@ -52,7 +57,6 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
     extrapolateRight: 'clamp',
   });
 
-  // Ripple on click
   const inputRipple =
     frame >= fClickInput && frame <= fClickInput + 16
       ? interpolate(frame, [fClickInput, fClickInput + 16], [0.3, 1.5])
@@ -62,7 +66,6 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
       ? interpolate(frame, [fClickSend, fClickSend + 16], [0.3, 1.5])
       : 0;
 
-  // Keystroke sound frames
   const keyFrames: number[] = [];
   const keyCount = Math.min(6, Math.max(2, Math.floor(promptText.length / 2)));
   for (let k = 0; k < keyCount; k++) {
@@ -83,7 +86,7 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
         <SfxAudio key={idx} name="key.wav" fromFrame={kf} durationFrames={6} volume={0.22} />
       ))}
       <SfxAudio name="click.wav" fromFrame={fClickSend} durationFrames={8} volume={0.35} />
-      <SfxAudio name="chime.wav" fromFrame={fReplyStart + 8} durationFrames={26} volume={0.28} />
+      <SfxAudio name="chime.wav" fromFrame={fReplyStart + 6} durationFrames={26} volume={0.28} />
 
       <GlassPanel
         strong
@@ -98,7 +101,6 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
           position: 'relative',
         }}
       >
-        {/* Window Titlebar */}
         <div
           style={{
             height: 62,
@@ -126,13 +128,16 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
               color: theme.accent,
               fontSize: 18,
               fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
             }}
           >
-            {sent ? statusDone : '等待输入大白话指令'}
+            {sent && <LottieBadge name="check-circle" size={22} color={theme.accent} from={fClickSend} loop={false} />}
+            <span>{sent ? statusDone : '等待输入大白话指令'}</span>
           </div>
         </div>
 
-        {/* Chat conversation body */}
         <div
           style={{
             flex: 1,
@@ -143,7 +148,6 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
             justifyContent: 'flex-start',
           }}
         >
-          {/* User bubble after send */}
           {sent && (
             <div
               style={{
@@ -162,7 +166,6 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
             </div>
           )}
 
-          {/* AI response card */}
           {frame >= fReplyStart && (
             <div
               style={{
@@ -214,7 +217,6 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
           )}
         </div>
 
-        {/* Bottom prompt input bar */}
         <div style={{ padding: '0 44px 38px' }}>
           <div
             style={{
@@ -262,7 +264,6 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
           </div>
         </div>
 
-        {/* Click ripple rings */}
         {inputRipple > 0 && (
           <div
             style={{
@@ -296,7 +297,6 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
           />
         )}
 
-        {/* Oversized macOS pointer cursor */}
         {cursorOpacity > 0 && (
           <svg
             width="44"

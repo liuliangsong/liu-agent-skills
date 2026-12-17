@@ -4,8 +4,10 @@ import { CheckCircle2, FileText, FolderOpen, Image as ImageIcon, Package } from 
 import { DesktopTidyProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
+import { useCueFrame } from '../SceneTimingContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
+import { LottieBadge } from '../LottieBadge';
 
 const SCATTER_SLOTS = [
   { x: 110, y: 120, rot: -9 },
@@ -33,27 +35,30 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
   files,
   folders,
   doneBadge,
+  scanStartSec,
+  flyStartSec,
+  doneAtSec,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const theme = useTheme();
 
   const total = Math.max(durationInFrames, 75);
-  const fFlyStart = Math.round(total * 0.24);
-  const fFlySpan = Math.round(total * 0.44);
-  const fDone = Math.round(total * 0.72);
+  const fScanStart = useCueFrame(scanStartSec, Math.round(total * 0.14));
+  const fFlyStart = Math.max(fScanStart + 6, useCueFrame(flyStartSec, Math.round(total * 0.24)));
+  const fDone = Math.max(fFlyStart + 24, useCueFrame(doneAtSec, Math.round(total * 0.72)));
+  const fFlySpan = Math.max(24, fDone - fFlyStart - 6);
 
   const items = files.slice(0, SCATTER_SLOTS.length);
   const popFrames = items.map((_, idx) => Math.round(fFlyStart + (fFlySpan * idx) / Math.max(items.length, 1)));
 
-  // Scan beam sweeps across desktop right before files fly
-  const scanX = interpolate(frame, [Math.round(total * 0.14), Math.round(total * 0.34)], [-120, 1560], {
+  const fScanEnd = Math.max(fScanStart + 24, fFlyStart + 16);
+  const scanX = interpolate(frame, [fScanStart, fScanEnd], [-120, 1560], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const scanOpacity = frame >= Math.round(total * 0.14) && frame <= Math.round(total * 0.36) ? 0.85 : 0;
+  const scanOpacity = frame >= fScanStart && frame <= fScanEnd + 4 ? 0.85 : 0;
 
-  // Live folder file counts
   const folderCounts: [number, number, number] = [0, 0, 0];
   items.forEach((f, idx) => {
     if (frame >= popFrames[idx] + 10) {
@@ -97,7 +102,6 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
           position: 'relative',
         }}
       >
-        {/* Scattered messy files flying into organized folders */}
         {items.map((file, idx) => {
           const slot = SCATTER_SLOTS[idx];
           const startF = popFrames[idx];
@@ -157,7 +161,6 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
           );
         })}
 
-        {/* Luminous scan sweep */}
         {scanOpacity > 0 && (
           <div
             style={{
@@ -175,7 +178,6 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
           />
         )}
 
-        {/* 3 Organized Folders at bottom */}
         <div
           style={{
             position: 'absolute',
@@ -222,7 +224,6 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
           })}
         </div>
 
-        {/* Completion pill banner in upper-center once tidy */}
         {frame >= fDone && (
           <div
             style={{
@@ -230,7 +231,7 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
               top: 175,
               left: '50%',
               transform: `translate(-50%, 0) scale(${donePop})`,
-              padding: '22px 44px',
+              padding: '20px 40px',
               borderRadius: VISION_GLASS.radii.pill,
               background: theme.accent,
               color: '#FFFFFF',
@@ -240,9 +241,13 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
               opacity: donePop,
               zIndex: 25,
               whiteSpace: 'nowrap',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 14,
             }}
           >
-            {doneBadge}
+            <LottieBadge name="checkmark" size={40} color="#FFFFFF" from={fDone} playbackRate={2.2} loop={false} />
+            <span>{doneBadge}</span>
           </div>
         )}
       </GlassPanel>

@@ -55,6 +55,19 @@ class VisionGlassSkillTests(unittest.TestCase):
         for theme_id in VIDEO_SKILLS.values():
             self.assertIn(f"'{theme_id}'", themes_ts)
 
+        pkg = json.loads((studio_root / "package.json").read_text(encoding="utf-8"))
+        self.assertIn("@remotion/lottie", pkg.get("dependencies", {}))
+        for rel_v4 in [
+            "src/components/LottieBadge.tsx",
+            "src/components/VoiceVisualizer.tsx",
+            "src/components/VoiceCalloutOverlay.tsx",
+            "src/components/SceneTimingContext.tsx",
+            "src/components/scenes/CardCarouselScene.tsx",
+            "src/assets/lottie/checkmark.json",
+            "src/assets/lottie/alert-triangle.json",
+        ]:
+            self.assertTrue((studio_root / rel_v4).is_file(), f"Missing 4.0 artifact: {rel_v4}")
+
     def test_setup_env_device_routing(self) -> None:
         cuda_plan = setup_env.resolve_device_plan({"present": True, "name": "RTX 4060"}, "auto")
         self.assertEqual(cuda_plan["device"], "cuda")

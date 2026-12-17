@@ -54,7 +54,7 @@ Liu Agent Skills 面向 Codex、Claude Code、Cursor、Antigravity 等支持 `SK
 
 - **开箱自动配环境**。7 款视频 Skill 全部内置 `setup_env.py`（Step 0 自动体检）与完整 Remotion 模板源码——有 NVIDIA 显卡自动提示装 CUDA 加速版，无独显 / Mac 自动切换轻量 CPU 模式并一键初始化工程，单装任意一款都能独立跑通。
 - **口播自动去重精剪**。录错不用暂停直接重说，GPU `faster-whisper` 毫秒级转写后自动保留最佳一遍，FFmpeg 降噪 + `-14 LUFS` 标准化 + 交叉淡化拼接并重映射字幕时间轴。
-- **2.0 影视动效与声效设计**。内置 `@remotion/transitions` 丝滑转场、`CameraRig` 呼吸推拉运镜、6 类程序化 UI 音效（Whoosh / Pop / Click / Typing / Hit / Chime）+ 极简科技感环境 BGM、逐词卡拉 OK 字幕，以及 **大字报冲击 (`KineticTypo`)**、**仿真打字机对话 (`ChatTyping`)**、**桌面文件飞入整理 (`DesktopTidy`)** 等高表现力交互组件。
+- **4.0 语音锁帧动效引擎（`@remotion/lottie` + 声波联动）**。在 `@remotion/transitions` 转场与 `CameraRig` 关键帧推拉之上，新增 **MIT `react-useanimations` + `@remotion/lottie` 矢量微动效**、基于 `@remotion/media-utils` 的 **FFT 实时人声波形条 (`VoiceVisualizer`)**、**3D 景深焦点轮播 (`CardCarousel`)**、**语音关键节点准星同步 (`triggerSec`)**、**弹窗贴纸/手绘红圈批注 (`VoiceCalloutOverlay`)**，搭配高质量采样 UI 音效、极简氛围 BGM 与高对比 `dark-pill` 字体排版字幕，以及 **大字报冲击 (`KineticTypo`)**、**仿真打字机对话 (`ChatTyping`)**、**桌面文件飞入整理 (`DesktopTidy`)** 等 9 大场景组件。
 - **7 套固定高级模板**。在 `storyboard.json` 中切换 `theme` 即可全局换肤，自带 3D 悬浮卡片、聚光灯局部放大（Spotlight）与关键词高亮字幕条。
 - **独立工程仓库**。完整 Remotion 源码、全部渲染图集与独立教程也同步沉淀在 👉 [ai-video-templates](https://github.com/liuliangsong/ai-video-templates) | [详细图鉴与使用指南](docs/vision-glass-video.md)。
 

@@ -3,23 +3,38 @@ import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from 'remotion'
 import { MetricCompareProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
+import { useCueFrame } from '../SceneTimingContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
+import { LottieBadge } from '../LottieBadge';
 
 export const MetricCompareScene: React.FC<MetricCompareProps> = ({
   heading,
   left,
   right,
   bottomBadge,
+  leftTriggerSec,
+  rightTriggerSec,
+  badgeTriggerSec,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const theme = useTheme();
 
+  const fLeft = useCueFrame(leftTriggerSec, 0);
+  const fRight = useCueFrame(rightTriggerSec, 20);
+  const fVs = Math.max(4, Math.min(fRight, fLeft + 14));
+  const fBadge = useCueFrame(badgeTriggerSec, fRight + 10);
+
   const vsPop = spring({
-    frame: Math.max(0, frame - 12),
+    frame: Math.max(0, frame - fVs),
     fps,
     config: VISION_GLASS.spring.snappy,
+  });
+  const badgePop = spring({
+    frame: Math.max(0, frame - fBadge),
+    fps,
+    config: VISION_GLASS.spring.smooth,
   });
 
   const renderCard = (item: MetricCompareProps['left'], delay: number, tiltY: number) => (
@@ -39,14 +54,25 @@ export const MetricCompareScene: React.FC<MetricCompareProps> = ({
         minHeight: 380,
       }}
     >
-      <div
-        style={{
-          fontSize: 28,
-          fontWeight: 700,
-          color: item.accent ? theme.accent : theme.inkSecondary,
-        }}
-      >
-        {item.label}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <div
+          style={{
+            fontSize: 28,
+            fontWeight: 700,
+            color: item.accent ? theme.accent : theme.inkSecondary,
+          }}
+        >
+          {item.label}
+        </div>
+        {item.lottie && (
+          <LottieBadge
+            name={item.lottie}
+            size={40}
+            color={item.accent ? theme.accent : theme.inkSecondary}
+            from={delay}
+            loop
+          />
+        )}
       </div>
 
       <div
@@ -86,8 +112,8 @@ export const MetricCompareScene: React.FC<MetricCompareProps> = ({
         gap: 34,
       }}
     >
-      <SfxAudio name="pop.wav" fromFrame={2} durationFrames={8} volume={0.22} />
-      <SfxAudio name="pop.wav" fromFrame={22} durationFrames={10} volume={0.26} />
+      <SfxAudio name="pop.wav" fromFrame={fLeft + 2} durationFrames={8} volume={0.22} />
+      <SfxAudio name="pop.wav" fromFrame={fRight + 2} durationFrames={10} volume={0.28} />
 
       <div
         style={{
@@ -101,7 +127,7 @@ export const MetricCompareScene: React.FC<MetricCompareProps> = ({
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 26, width: '100%', maxWidth: 1460 }}>
-        {renderCard(left, 0, 3)}
+        {renderCard(left, fLeft, 3)}
         <div
           style={{
             width: 72,
@@ -123,7 +149,7 @@ export const MetricCompareScene: React.FC<MetricCompareProps> = ({
         >
           VS
         </div>
-        {renderCard(right, 20, -3)}
+        {renderCard(right, fRight, -3)}
       </div>
 
       {bottomBadge && (
@@ -136,6 +162,8 @@ export const MetricCompareScene: React.FC<MetricCompareProps> = ({
             color: theme.accent,
             fontSize: 22,
             fontWeight: 700,
+            opacity: badgePop,
+            transform: `scale(${0.92 + 0.08 * badgePop})`,
           }}
         >
           {bottomBadge}

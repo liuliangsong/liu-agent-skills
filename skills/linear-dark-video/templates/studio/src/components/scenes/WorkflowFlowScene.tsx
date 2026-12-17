@@ -5,8 +5,10 @@ import { Cpu, Film, Layers, Mic, Scissors, Sparkles } from 'lucide-react';
 import { WorkflowFlowProps, WorkflowNode } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
+import { cueSecToFrame, useSceneTiming } from '../SceneTimingContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
+import { LottieBadge } from '../LottieBadge';
 
 function renderNodeIcon(icon: WorkflowNode['icon'] | undefined, color: string) {
   const props = { size: 38, strokeWidth: 2, color };
@@ -35,8 +37,10 @@ export const WorkflowFlowScene: React.FC<WorkflowFlowProps> = ({
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const theme = useTheme();
+  const { startSec } = useSceneTiming();
 
   const stepFrames = Math.max(12, Math.min(24, Math.floor((durationInFrames * 0.45) / Math.max(nodes.length, 1))));
+  const delays = nodes.map((n, idx) => cueSecToFrame(n.triggerSec, startSec, fps, idx * stepFrames));
   const connectorPath = 'M 4 22 Q 40 6 76 22';
   const totalLen = getLength(connectorPath);
   const dotPos = getPointAtLength(connectorPath, ((frame % 45) / 45) * totalLen);
@@ -51,8 +55,8 @@ export const WorkflowFlowScene: React.FC<WorkflowFlowProps> = ({
         gap: 36,
       }}
     >
-      {nodes.map((_, idx) => (
-        <SfxAudio key={idx} name="pop.wav" fromFrame={idx * stepFrames + 2} durationFrames={8} volume={0.22} />
+      {delays.map((delay, idx) => (
+        <SfxAudio key={idx} name="pop.wav" fromFrame={delay + 1} durationFrames={8} volume={0.22} />
       ))}
 
       {heading && (
@@ -83,9 +87,11 @@ export const WorkflowFlowScene: React.FC<WorkflowFlowProps> = ({
           const isLast = idx === nodes.length - 1;
           const tiltY = idx === 0 ? 4 : isLast ? -4 : 0;
           const iconColor = node.active ? theme.accent : theme.inkPrimary;
-          const delay = idx * stepFrames;
+          const delay = delays[idx];
+          const nextDelay = !isLast ? delays[idx + 1] : delay + 10;
+          const arrowStart = Math.max(delay + 4, nextDelay - 10);
           const lineProgress = spring({
-            frame: Math.max(0, frame - (delay + 6)),
+            frame: Math.max(0, frame - arrowStart),
             fps,
             config: VISION_GLASS.spring.smooth,
           });
@@ -124,7 +130,11 @@ export const WorkflowFlowScene: React.FC<WorkflowFlowProps> = ({
                     boxShadow: node.active ? `0 10px 28px ${theme.accentGlow}` : 'none',
                   }}
                 >
-                  {renderNodeIcon(node.icon, iconColor)}
+                  {node.lottie ? (
+                    <LottieBadge name={node.lottie} size={46} color={iconColor} from={delay} loop />
+                  ) : (
+                    renderNodeIcon(node.icon, iconColor)
+                  )}
                 </div>
 
                 <div

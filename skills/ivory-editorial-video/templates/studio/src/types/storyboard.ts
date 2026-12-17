@@ -1,4 +1,5 @@
 import { ThemeId } from '../theme/themes';
+import { LottieIconName } from '../utils/lottie';
 
 export type SubtitleStyleMode = 'dark-pill' | 'light-glass' | 'minimal';
 
@@ -10,6 +11,8 @@ export interface StoryboardMeta {
   fps: number;
   theme?: ThemeId;
   audioSrc?: string;
+  /** Pure voice track (without BGM) used for clean FFT voice-waveform visuals */
+  voiceAudioSrc?: string;
   bgmVolume?: number;
   enableSfx?: boolean;
   subtitleStyle?: SubtitleStyleMode;
@@ -21,6 +24,27 @@ export interface ChapterItem {
   title: string;
   startSec: number;
   endSec: number;
+}
+
+export interface CameraCue {
+  atSec: number;
+  scale: number;
+  /** Target horizontal focus center in percentage (0-100, default 50) */
+  xPct?: number;
+  /** Target vertical focus center in percentage (0-100, default 50) */
+  yPct?: number;
+}
+
+export interface VoiceCallout {
+  atSec: number;
+  durationSec?: number;
+  kind: 'stamp' | 'pill' | 'circle';
+  text: string;
+  tone?: 'accent' | 'alert';
+  xPct?: number;
+  yPct?: number;
+  lottie?: LottieIconName;
+  sfx?: 'pop.wav' | 'hit.wav' | 'chime.wav' | 'click.wav';
 }
 
 export interface HeroHookProps {
@@ -36,7 +60,9 @@ export interface WorkflowNode {
   label: string;
   sublabel?: string;
   icon?: 'mic' | 'sparkles' | 'scissors' | 'film' | 'layers' | 'cpu';
+  lottie?: LottieIconName;
   active?: boolean;
+  triggerSec?: number;
 }
 
 export interface WorkflowFlowProps {
@@ -53,14 +79,23 @@ export interface FocusBox {
   label?: string;
 }
 
+export interface FocusCue extends FocusBox {
+  atSec: number;
+  zoomScale?: number;
+}
+
 export interface AssetShowcaseProps {
   windowTitle: string;
   assetSrc?: string;
   mediaType?: 'image' | 'video' | 'mockup';
   captionTag?: string;
   focusBox?: FocusBox;
+  focusCues?: FocusCue[];
+  focusTriggerSec?: number;
+  highlightRowIndex?: number;
   zoomScale?: number;
   mockupLines?: string[];
+  lineTriggerSecs?: number[];
   mockupHeader?: string;
   mockupStatus?: string;
   mockupStyle?: 'timeline' | 'cards';
@@ -71,6 +106,7 @@ export interface MetricItem {
   value: string;
   note?: string;
   accent?: boolean;
+  lottie?: LottieIconName;
 }
 
 export interface MetricCompareProps {
@@ -78,6 +114,9 @@ export interface MetricCompareProps {
   left: MetricItem;
   right: MetricItem;
   bottomBadge?: string;
+  leftTriggerSec?: number;
+  rightTriggerSec?: number;
+  badgeTriggerSec?: number;
 }
 
 export interface ChapterCardProps {
@@ -99,6 +138,11 @@ export interface ChatTypingProps {
   promptText: string;
   aiSteps: string[];
   statusDone?: string;
+  clickInputAtSec?: number;
+  typeStartSec?: number;
+  typeEndSec?: number;
+  sendAtSec?: number;
+  replyAtSec?: number;
 }
 
 export interface TidyFileItem {
@@ -112,6 +156,25 @@ export interface DesktopTidyProps {
   files: TidyFileItem[];
   folders: [string, string, string];
   doneBadge: string;
+  scanStartSec?: number;
+  flyStartSec?: number;
+  doneAtSec?: number;
+}
+
+export interface CardCarouselItem {
+  id: string;
+  tag?: string;
+  title: string;
+  body: string;
+  tone?: 'accent' | 'alert' | 'neutral';
+  lottie?: LottieIconName;
+  focusAtSec?: number;
+}
+
+export interface CardCarouselProps {
+  heading: string;
+  cards: CardCarouselItem[];
+  footerNote?: string;
 }
 
 export type SceneType =
@@ -122,13 +185,16 @@ export type SceneType =
   | { type: 'chapter-card'; props: ChapterCardProps }
   | { type: 'kinetic-typo'; props: KineticTypoProps }
   | { type: 'chat-typing'; props: ChatTypingProps }
-  | { type: 'desktop-tidy'; props: DesktopTidyProps };
+  | { type: 'desktop-tidy'; props: DesktopTidyProps }
+  | { type: 'card-carousel'; props: CardCarouselProps };
 
 export type SceneItem = SceneType & {
   id: string;
   chapterId: string;
   startSec: number;
   endSec: number;
+  cameraCues?: CameraCue[];
+  callouts?: VoiceCallout[];
 };
 
 export interface WordTiming {

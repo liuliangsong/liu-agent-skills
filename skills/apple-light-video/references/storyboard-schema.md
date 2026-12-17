@@ -1,4 +1,4 @@
-# Storyboard & EDL JSON Schemas (2.0 Motion + Sound Edition)
+# Storyboard & EDL JSON Schemas (4.0 Voice-Locked Motion + Lottie Edition)
 
 ## 1. `edl.json` (Input to `pipeline/cut_audio.py`)
 ```json
@@ -29,8 +29,9 @@ Remotion expects `{ "data": StoryboardData }`:
       "episodeTag": "EP.01 · VisionGlass",
       "fps": 30,
       "theme": "vision-glass",
-      "audioSrc": "episodes/ep01/clean.wav",
-      "bgmVolume": 0.12,
+      "audioSrc": "episodes/ep01/mixed_master.wav",
+      "voiceAudioSrc": "episodes/ep01/clean.wav",
+      "bgmVolume": 0,
       "enableSfx": true,
       "subtitleStyle": "dark-pill"
     },
@@ -42,7 +43,7 @@ Remotion expects `{ "data": StoryboardData }`:
         "id": "s1",
         "chapterId": "ch1",
         "startSec": 0,
-        "endSec": 3.5,
+        "endSec": 4.0,
         "type": "hero-hook",
         "props": {
           "badge": "Apple VisionOS 空间液态玻璃",
@@ -50,51 +51,69 @@ Remotion expects `{ "data": StoryboardData }`:
           "highlight": "自动对齐",
           "subtitle": "一句话副标题",
           "pills": ["标签1", "标签2"]
-        }
+        },
+        "callouts": [
+          {
+            "atSec": 2.1,
+            "durationSec": 2.0,
+            "kind": "stamp",
+            "text": "核心亮点",
+            "tone": "accent",
+            "xPct": 78,
+            "yPct": 18,
+            "lottie": "star",
+            "sfx": "pop.wav"
+          }
+        ]
       },
       {
         "id": "s2",
         "chapterId": "ch1",
-        "startSec": 3.5,
-        "endSec": 7.0,
-        "type": "kinetic-typo",
+        "startSec": 4.0,
+        "endSec": 9.5,
+        "type": "card-carousel",
         "props": {
-          "kicker": "重点提醒",
-          "lines": ["安装软件时", "千万别装到 C 盘！"],
-          "emphasisWord": "C 盘",
-          "subnote": "避免系统盘爆满卡顿",
-          "mood": "alert"
+          "heading": "3 步避坑指南",
+          "cards": [
+            {
+              "id": "c1",
+              "tag": "01 · 官网渠道",
+              "title": "认准官方安装包",
+              "body": "核对对应系统版本",
+              "tone": "accent",
+              "lottie": "check-circle",
+              "focusAtSec": 4.1
+            },
+            {
+              "id": "c2",
+              "tag": "02 · 安全警告",
+              "title": "谨防第三方捆绑软件",
+              "body": "切勿从陌生下载站获取",
+              "tone": "alert",
+              "lottie": "alert-triangle",
+              "focusAtSec": 6.8
+            }
+          ]
         }
       },
       {
         "id": "s3",
         "chapterId": "ch1",
-        "startSec": 7.0,
-        "endSec": 11.5,
-        "type": "chat-typing",
+        "startSec": 9.5,
+        "endSec": 15.0,
+        "type": "asset-showcase",
         "props": {
-          "appTitle": "WorkBuddy",
-          "promptText": "帮我整理电脑桌面",
-          "aiSteps": ["扫描桌面文件", "按类型自动归档"],
-          "statusDone": "已自动执行 ✓"
-        }
-      },
-      {
-        "id": "s4",
-        "chapterId": "ch1",
-        "startSec": 11.5,
-        "endSec": 16.0,
-        "type": "desktop-tidy",
-        "props": {
-          "heading": "凌乱桌面自动归类演示",
-          "files": [
-            { "name": "工作汇报", "category": 0, "ext": "DOCX" },
-            { "name": "桌面截图", "category": 1, "ext": "PNG" },
-            { "name": "安装包", "category": 2, "ext": "EXE" }
-          ],
-          "folders": ["文档资料", "图片截图", "安装包工具"],
-          "doneBadge": "桌面已整理完成 ✓"
-        }
+          "windowTitle": "WorkBuddy 实机导览",
+          "mediaType": "image",
+          "assetSrc": "episodes/ep01/workbuddy_main.png",
+          "focusCues": [
+            { "atSec": 10.2, "xPct": 10, "yPct": 10, "wPct": 18.5, "hPct": 29, "label": "功能菜单", "zoomScale": 1.15 },
+            { "atSec": 12.6, "xPct": 31, "yPct": 76.5, "wPct": 57, "hPct": 18.5, "label": "主对话输入框", "zoomScale": 1.24 }
+          ]
+        },
+        "cameraCues": [
+          { "atSec": 12.6, "scale": 1.08, "xPct": 55, "yPct": 68 }
+        ]
       }
     ],
     "captions": [
@@ -111,5 +130,22 @@ Remotion expects `{ "data": StoryboardData }`:
   }
 }
 ```
-All 8 scene types supported in `studio/src/types/storyboard.ts`:
-`hero-hook`, `workflow-flow`, `asset-showcase` (`mediaType: "image" | "video" | "mockup"`, `mockupStyle: "timeline" | "cards"`), `metric-compare`, `chapter-card`, `kinetic-typo`, `chat-typing`, `desktop-tidy`.
+
+## 3. Supported 4.0 Scene Types & Capabilities
+All 9 scene types in `studio/src/types/storyboard.ts`:
+- `hero-hook`
+- `workflow-flow` (supports `node.triggerSec` & `node.lottie`)
+- `asset-showcase` (`mediaType: "image" | "video" | "mockup"`, `mockupStyle: "timeline" | "cards"`, `lineTriggerSecs[]`, `focusCues[]`)
+- `metric-compare` (supports `leftTriggerSec`, `rightTriggerSec`, `badgeTriggerSec`, `left.lottie`, `right.lottie`)
+- `chapter-card`
+- `kinetic-typo` (`@remotion/motion-blur` `<Trail>` + `@remotion/paths` underline)
+- `chat-typing` (supports `clickInputAtSec`, `typeStartSec`, `typeEndSec`, `sendAtSec`, `replyAtSec`)
+- `desktop-tidy` (supports `scanStartSec`, `flyStartSec`, `doneAtSec` + Lottie checkmark)
+- `card-carousel` (3D tilted frosted glass cards with depth-of-field blur & `focusAtSec` voice sync)
+
+Scene-level modifiers on any `SceneItem`:
+- `cameraCues`: `[{ atSec, scale, xPct, yPct }]`
+- `callouts`: `[{ atSec, durationSec, kind: "stamp" | "pill" | "circle", text, tone: "accent" | "alert", xPct, yPct, lottie, sfx }]`
+
+Bundled MIT `LottieIconName` icons (`src/assets/lottie/`):
+`activity`, `alert-circle`, `alert-triangle`, `check-circle`, `checkmark`, `download`, `explore`, `folder`, `star`, `thumb-up`.

@@ -1,10 +1,13 @@
 import React from 'react';
-import { AbsoluteFill, Img, Video, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import { AssetShowcaseProps } from '../../types/storyboard';
+import { AbsoluteFill, Easing, Img, Video, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AssetShowcaseProps, FocusCue } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
+import { cueSecToFrame, useCueFrame, useSceneTiming } from '../SceneTimingContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
+
+const FOCUS_SWITCH_FRAMES = 14;
 
 export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
   windowTitle,
@@ -12,12 +15,16 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
   mediaType = 'mockup',
   captionTag,
   focusBox,
+  focusCues,
+  focusTriggerSec,
+  highlightRowIndex,
   zoomScale = 1.08,
   mockupLines = [
     '00:01.20  原始口播：今天我们来聊聊怎么用AI...',
     '00:04.80  [已自动删除重说段落] 重复卡顿片段',
     '00:08.15  自动对齐字幕与固定风格场景动画',
   ],
+  lineTriggerSecs,
   mockupHeader = 'AI 音频时间轴 & 画面同步轨道',
   mockupStatus = '00:00:24 / 00:01:30',
   mockupStyle = 'timeline',
@@ -25,20 +32,86 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const theme = useTheme();
+  const { startSec } = useSceneTiming();
 
-  const focusAnim = spring({
-    frame: Math.max(0, frame - 14),
-    fps,
-    config: VISION_GLASS.spring.smooth,
-  });
-
-  const activeScale = focusBox && mockupStyle !== 'cards' ? interpolate(focusAnim, [0, 1], [1, zoomScale]) : 1;
   const rowDelay = Math.max(8, Math.min(18, Math.floor((durationInFrames * 0.36) / Math.max(mockupLines.length, 1))));
+  const rowFrames = mockupLines.map((_, i) => cueSecToFrame(lineTriggerSecs?.[i], startSec, fps, 4 + i * rowDelay));
+  const cardsFocusFrame = useCueFrame(focusTriggerSec, 28);
+
+  // Multi-step dynamic focusCues (for real WorkBuddy / screen recording walkthroughs)
+  const sortedCues = React.useMemo(
+    () => (focusCues && focusCues.length > 0 ? [...focusCues].sort((a, b) => a.atSec - b.atSec) : []),
+    [focusCues],
+  );
+  const cueSwitchFrames = sortedCues.map((c) => Math.max(0, Math.round((c.atSec - startSec) * fps)));
+
+  let resolvedBox: (FocusCue | undefined) = focusBox ? { ...focusBox, atSec: startSec, zoomScale } : undefined;
+  let activeZoom = zoomScale;
+  let focusOpacity = 0;
+
+  if (sortedCues.length > 0) {
+    const firstFrame = cueSwitchFrames[0];
+    if (frame >= firstFrame) {
+      focusOpacity = interpolate(frame, [firstFrame, firstFrame + 10], [0, 1], {
+        extrapolateLeft: 'clamp',
+        extrapolateRight: 'clamp',
+      });
+      let box = { ...sortedCues[0] };
+      let zScale = sortedCues[0].zoomScale ?? zoomScale;
+
+      for (let i = 1; i < sortedCues.length; i++) {
+        const sf = cueSwitchFrames[i];
+        const target = sortedCues[i];
+        if (frame >= sf) {
+          const p = interpolate(frame, [sf, sf + FOCUS_SWITCH_FRAMES], [0, 1], {
+            easing: Easing.inOut(Easing.cubic),
+            extrapolateLeft: 'clamp',
+            extrapolateRight: 'clamp',
+          });
+          box = {
+            ...target,
+            xPct: interpolate(p, [0, 1], [box.xPct, target.xPct]),
+            yPct: interpolate(p, [0, 1], [box.yPct, target.yPct]),
+            wPct: interpolate(p, [0, 1], [box.wPct, target.wPct]),
+            hPct: interpolate(p, [0, 1], [box.hPct, target.hPct]),
+            label: p >= 0.45 ? target.label : box.label,
+          };
+          zScale = interpolate(p, [0, 1], [zScale, target.zoomScale ?? zoomScale]);
+        }
+      }
+      resolvedBox = box;
+      activeZoom = interpolate(focusOpacity, [0, 1], [1, zScale]);
+    } else {
+      resolvedBox = undefined;
+      activeZoom = 1;
+    }
+  } else if (focusBox) {
+    const focusAnim = spring({
+      frame: Math.max(0, frame - 14),
+      fps,
+      config: VISION_GLASS.spring.smooth,
+    });
+    focusOpacity = focusAnim;
+    activeZoom = mockupStyle !== 'cards' ? interpolate(focusAnim, [0, 1], [1, zoomScale]) : 1;
+  }
 
   // Animated cursor pointing to focused card row when cards mode has a focusBox
-  const targetRowY = focusBox && focusBox.yPct < 40 ? 270 : focusBox && focusBox.hPct >= 50 ? 390 : 540;
-  const cursorX = interpolate(frame, [10, 28], [1220, 960], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const cursorY = interpolate(frame, [10, 28], [620, targetRowY], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const targetIdx =
+    highlightRowIndex !== undefined
+      ? highlightRowIndex
+      : focusBox && focusBox.yPct < 40
+        ? 0
+        : mockupLines.length - 1;
+  const targetRowY = 185 + targetIdx * 112;
+  const cursorEnterStart = Math.max(6, cardsFocusFrame - 14);
+  const cursorX = interpolate(frame, [cursorEnterStart, cardsFocusFrame], [1220, 960], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const cursorY = interpolate(frame, [cursorEnterStart, cardsFocusFrame], [620, targetRowY], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
 
   const renderMedia = () => {
     if (mediaType === 'image' && assetSrc) {
@@ -52,6 +125,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
     if (mediaType === 'video' && assetSrc) {
       return (
         <Video
+          muted
           src={assetSrc.startsWith('http') ? assetSrc : staticFile(assetSrc)}
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
@@ -94,18 +168,22 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20, flex: 1, justifyContent: 'center' }}>
             {mockupLines.map((line, i) => {
               const rowEnter = spring({
-                frame: Math.max(0, frame - (4 + i * rowDelay)),
+                frame: Math.max(0, frame - rowFrames[i]),
                 fps,
                 config: VISION_GLASS.spring.snappy,
               });
               const highlightAll = Boolean(focusBox && focusBox.hPct >= 50);
               const highlightFirst = Boolean(focusBox && focusBox.hPct < 50 && focusBox.yPct < 40 && i === 0);
               const highlightLast = Boolean(focusBox && focusBox.hPct < 50 && focusBox.yPct >= 40 && i === mockupLines.length - 1);
-              const isHighlighted = highlightAll || highlightFirst || highlightLast;
-              const showBadge = Boolean(focusBox?.label) && (
-                (highlightAll && i === 0) || highlightFirst || highlightLast
-              );
-              const isDimmed = Boolean(focusBox) && !isHighlighted;
+              const focusActive = frame >= cardsFocusFrame;
+              const isHighlighted =
+                focusActive &&
+                (highlightRowIndex !== undefined ? i === highlightRowIndex : highlightAll || highlightFirst || highlightLast);
+              const showBadge =
+                isHighlighted &&
+                Boolean(focusBox?.label) &&
+                (highlightRowIndex !== undefined || !highlightAll || i === 0);
+              const isDimmed = Boolean(focusBox) && focusActive && !isHighlighted;
               return (
                 <div
                   key={i}
@@ -155,7 +233,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
             })}
           </div>
 
-          {focusBox && frame >= 10 && (
+          {focusBox && frame >= cursorEnterStart && (
             <svg
               width="40"
               height="40"
@@ -233,7 +311,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {mockupLines.map((line, i) => {
-            const isFocusedRow = i === 2;
+            const isFocusedRow = i === (highlightRowIndex ?? 2);
             return (
               <div
                 key={i}
@@ -266,12 +344,15 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
       }}
     >
       {mockupStyle === 'cards' &&
-        mockupLines.map((_, i) => (
-          <SfxAudio key={i} name="pop.wav" fromFrame={4 + i * rowDelay} durationFrames={8} volume={0.18} />
+        rowFrames.map((rf, i) => (
+          <SfxAudio key={`row-${i}`} name="pop.wav" fromFrame={rf} durationFrames={8} volume={0.18} />
         ))}
       {mockupStyle === 'cards' && focusBox && (
-        <SfxAudio name="click.wav" fromFrame={28} durationFrames={8} volume={0.25} />
+        <SfxAudio name="click.wav" fromFrame={cardsFocusFrame} durationFrames={8} volume={0.25} />
       )}
+      {cueSwitchFrames.map((cf, idx) => (
+        <SfxAudio key={`fc-${idx}`} name="click.wav" fromFrame={cf} durationFrames={8} volume={0.24} />
+      ))}
 
       <GlassPanel
         strong
@@ -331,64 +412,54 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
         <div style={{ position: 'relative', flex: 1, overflow: 'hidden' }}>
           <div
             style={{
+              position: 'relative',
               width: '100%',
               height: '100%',
-              transform: `scale(${activeScale})`,
-              transformOrigin: focusBox
-                ? `${focusBox.xPct + focusBox.wPct / 2}% ${focusBox.yPct + focusBox.hPct / 2}%`
+              transform: `scale(${activeZoom})`,
+              transformOrigin: resolvedBox
+                ? `${resolvedBox.xPct + resolvedBox.wPct / 2}% ${resolvedBox.yPct + resolvedBox.hPct / 2}%`
                 : 'center center',
             }}
           >
             {renderMedia()}
-          </div>
 
-          {focusBox && mockupStyle !== 'cards' && (
-            <>
+            {resolvedBox && mockupStyle !== 'cards' && focusOpacity > 0.01 && (
               <div
                 style={{
                   position: 'absolute',
-                  inset: 0,
-                  backgroundColor: theme.dimMask,
-                  opacity: interpolate(focusAnim, [0, 1], [0, 0.45]),
-                  pointerEvents: 'none',
-                }}
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  left: `${focusBox.xPct}%`,
-                  top: `${focusBox.yPct}%`,
-                  width: `${focusBox.wPct}%`,
-                  height: `${focusBox.hPct}%`,
-                  borderRadius: 18,
-                  border: `2.5px solid ${theme.accent}`,
-                  boxShadow: `0 0 0 9999px rgba(18, 24, 38, ${interpolate(focusAnim, [0, 1], [0, 0.28])}), 0 0 36px ${theme.accentGlow}`,
-                  opacity: interpolate(focusAnim, [0, 1], [0, 1]),
+                  left: `${resolvedBox.xPct}%`,
+                  top: `${resolvedBox.yPct}%`,
+                  width: `${resolvedBox.wPct}%`,
+                  height: `${resolvedBox.hPct}%`,
+                  borderRadius: 16,
+                  border: `3px solid ${theme.accent}`,
+                  boxShadow: `0 0 0 9999px rgba(15, 22, 38, ${(0.34 * focusOpacity).toFixed(3)}), 0 0 32px ${theme.accentGlow}`,
+                  opacity: focusOpacity,
                   pointerEvents: 'none',
                 }}
               >
-                {focusBox.label && (
+                {resolvedBox.label && (
                   <div
                     style={{
                       position: 'absolute',
-                      top: -42,
+                      top: resolvedBox.yPct > 65 ? -44 : 'calc(100% + 10px)',
                       left: 0,
-                      padding: '6px 16px',
+                      padding: '6px 18px',
                       borderRadius: VISION_GLASS.radii.pill,
                       background: theme.accent,
                       color: theme.isDark ? '#0B0C10' : '#FFFFFF',
                       fontSize: 18,
-                      fontWeight: 700,
+                      fontWeight: 800,
                       whiteSpace: 'nowrap',
                       boxShadow: `0 8px 20px ${theme.accentGlow}`,
                     }}
                   >
-                    {focusBox.label}
+                    {resolvedBox.label}
                   </div>
                 )}
               </div>
-            </>
-          )}
+            )}
+          </div>
         </div>
       </GlassPanel>
     </AbsoluteFill>
