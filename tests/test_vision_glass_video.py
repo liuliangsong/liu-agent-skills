@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -8,6 +9,7 @@ SKILLS_ROOT = REPO_ROOT / "skills"
 SCRIPTS_DIR = SKILLS_ROOT / "vision-glass-video" / "scripts"
 DOCS_IMG_DIR = REPO_ROOT / "docs" / "vision-glass-video"
 
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(SCRIPTS_DIR))
 import cut_audio  # noqa: E402
 import setup_env  # noqa: E402
@@ -54,6 +56,20 @@ class VisionGlassSkillTests(unittest.TestCase):
                 target = s_dir / rel
                 self.assertTrue(target.is_file(), f"Missing required skill file in {slug}: {rel}")
                 self.assertGreater(target.stat().st_size, 0)
+            self.assertFalse((s_dir / "scripts" / "__pycache__").exists(), f"Stray __pycache__ in {slug}")
+            for pyf in (s_dir / "scripts").glob("*.py"):
+                compile(pyf.read_text(encoding="utf-8"), str(pyf), "exec")
+
+            res_mp4s = list((s_dir / "resources").glob("demo_*.mp4"))
+            self.assertGreaterEqual(len(res_mp4s), 1, f"Missing 8.1 demo MP4 in {slug}/resources")
+            self.assertGreater(res_mp4s[0].stat().st_size, 100_000)
+
+            reqs = (s_dir / "scripts" / "requirements.txt").read_text(encoding="utf-8")
+            self.assertIn("transformers", reqs)
+            self.assertIn("pillow", reqs)
+
+            for match in re.findall(r"\]\((\./[^)]+)\)", text):
+                self.assertTrue((s_dir / match).exists(), f"Broken link {match} in {slug}/SKILL.md")
 
         studio_root = SKILLS_ROOT / "vision-glass-video" / "templates" / "studio"
         themes_ts = (studio_root / "src" / "theme" / "themes.ts").read_text(encoding="utf-8")

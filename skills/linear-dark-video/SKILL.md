@@ -17,7 +17,8 @@ All 7 theme skills run on the **same unified VisionGlass 8.1 Studio Pro Multi-En
 Locked Remotion theme ID: **`linear-dark`** (set `"theme": "linear-dark"` in `storyboard.json` `meta`).
 
 - Design concept reference: [skin_1_linear_dark.png](./resources/skin_1_linear_dark.png)
-- Verified Remotion render reference: [render_1_linear_dark.png](./resources/render_1_linear_dark.png)
+- Verified 8.1 Remotion render preview: [render_1_linear_dark.png](./resources/render_1_linear_dark.png)
+- 6-second 8.1 Showcase Demo Video: [demo_1_linear_dark.mp4](./resources/demo_1_linear_dark.mp4)
 
 ## Step 0: Environment Preflight & Smart One-Click Bootstrap
 

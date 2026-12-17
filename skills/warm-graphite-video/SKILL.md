@@ -17,7 +17,8 @@ All 7 theme skills run on the **same unified VisionGlass 8.1 Studio Pro Multi-En
 Locked Remotion theme ID: **`warm-graphite`** (set `"theme": "warm-graphite"` in `storyboard.json` `meta`).
 
 - Design concept reference: [skin_3_warm_graphite.png](./resources/skin_3_warm_graphite.png)
-- Verified Remotion render reference: [render_3_warm_graphite.png](./resources/render_3_warm_graphite.png)
+- Verified 8.1 Remotion render preview: [render_3_warm_graphite.png](./resources/render_3_warm_graphite.png)
+- 6-second 8.1 Showcase Demo Video: [demo_3_warm_graphite.mp4](./resources/demo_3_warm_graphite.mp4)
 
 ## Step 0: Environment Preflight & Smart One-Click Bootstrap
 

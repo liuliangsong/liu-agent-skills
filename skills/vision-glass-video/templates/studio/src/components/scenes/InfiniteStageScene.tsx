@@ -139,7 +139,7 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
         <div
           style={{
             position: 'absolute',
-            top: isPortrait ? 204 : 88,
+            top: isPortrait ? 204 : 118,
             left: 56,
             right: 56,
             zIndex: 20,
@@ -446,7 +446,7 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
         <div
           style={{
             position: 'absolute',
-            bottom: isPortrait ? 580 : 112,
+            bottom: isPortrait ? 580 : 130,
             left: 56,
             right: 56,
             display: 'flex',

@@ -1,32 +1,36 @@
 {
   "meta": {
-    "title": "VisionOS 液态玻璃 AI 视频自动化工作流",
+    "title": "VisionGlass 8.1 Studio Pro AI 视频自动化工作流",
     "verticalHookLine1": "AI 全自动视频模板",
-    "verticalHookLine2": "录音丢进去，直接出成片",
-    "episodeTag": "EP.01 · VisionGlass 固定模板引擎",
-    "fps": 30
+    "verticalHookLine2": "8.1 空间多引擎一镜到底",
+    "episodeTag": "EP.01 · 8.1 STUDIO PRO",
+    "fps": 30,
+    "theme": "vision-glass",
+    "bgmVolume": 0.14,
+    "enableSfx": true,
+    "subtitleStyle": "dark-pill"
   },
   "chapters": [
     {
       "id": "ch1",
       "number": "01",
-      "title": "空间交互演示",
+      "title": "空间开场与光学玻璃",
       "startSec": 0,
-      "endSec": 7
+      "endSec": 4.0
     },
     {
       "id": "ch2",
       "number": "02",
-      "title": "素材自动装裱",
-      "startSec": 7,
-      "endSec": 14
+      "title": "无限画布 3D 连续运镜",
+      "startSec": 4.0,
+      "endSec": 10.5
     },
     {
       "id": "ch3",
       "number": "03",
-      "title": "全平台一键输出",
-      "startSec": 14,
-      "endSec": 18
+      "title": "物理整理与戏剧留白",
+      "startSec": 10.5,
+      "endSec": 18.0
     }
   ],
   "scenes": [
@@ -34,53 +38,84 @@
       "id": "s1",
       "chapterId": "ch1",
       "startSec": 0,
-      "endSec": 3.5,
+      "endSec": 4.0,
+      "transition": "whip-pan",
       "type": "hero-hook",
       "props": {
-        "badge": "Apple VisionOS 空间液态玻璃",
-        "title": "口播录完，动画自动对齐",
+        "badge": "8.1 STUDIO PRO · MULTI-THEME ENGINE",
+        "title": "口播录完，三维动效自动对齐",
         "highlight": "自动对齐",
-        "subtitle": "固定视觉风格 · 自动删重说与气口 · 多平台一鱼多吃",
-        "pills": ["B站 / YouTube 16:9", "抖音 / 小红书 9:16", "小红书 3:4 封面"]
+        "subtitle": "Blender 4060 光追 + 无限画布运镜 + 电影级留白声场",
+        "show3D": true,
+        "pills": ["B站 16:9 横屏", "抖音/小红书 9:16", "达芬奇 FCPXML 导出"]
       }
     },
     {
       "id": "s2",
-      "chapterId": "ch1",
-      "startSec": 3.5,
-      "endSec": 7.5,
-      "type": "workflow-flow",
+      "chapterId": "ch2",
+      "startSec": 4.0,
+      "endSec": 10.5,
+      "transition": "match-zoom",
+      "type": "infinite-stage",
       "props": {
-        "heading": "端到端自动化视频流水线",
+        "kicker": "INFINITE STAGE · 连续空间穿梭",
+        "heading": "告别生硬切页，三维一镜到底",
         "nodes": [
           {
             "id": "n1",
-            "label": "原始口播",
-            "sublabel": "说错不用停，直接重说",
-            "icon": "mic"
+            "x": -820,
+            "y": -55,
+            "z": 0,
+            "rotateY": -7,
+            "badge": "STEP 01 · RTX 口播精剪",
+            "title": "自动删除重说与冗余气口",
+            "highlight": "删除重说",
+            "body": "Whisper 字级时间戳 + FFmpeg 标准化拼接与字幕校准",
+            "metric": "毫秒对齐",
+            "tone": "accent",
+            "icon": "cpu",
+            "focusAtSec": 4.2
           },
           {
             "id": "n2",
-            "label": "AI 智能精剪",
-            "sublabel": "RTX 4060 秒级删重与去气口",
-            "icon": "scissors",
-            "active": true
+            "x": 0,
+            "y": 65,
+            "z": 50,
+            "rotateY": 0,
+            "badge": "STEP 02 · 定向动态模糊",
+            "title": "蓄力回撤与速度耦合拖影",
+            "highlight": "动态模糊",
+            "body": "高速运镜瞬时挂载 SVG 定向模糊，定格瞬间锐利无比",
+            "metric": "AE 曲线",
+            "tone": "accent",
+            "icon": "zap",
+            "focusAtSec": 6.4
           },
           {
             "id": "n3",
-            "label": "液态玻璃成片",
-            "sublabel": "固定组件模板自动渲染",
-            "icon": "film"
+            "x": 840,
+            "y": -45,
+            "z": 10,
+            "rotateY": 7,
+            "badge": "STEP 03 · 混合工业直通",
+            "title": "一键导出达芬奇与剪映草稿",
+            "highlight": "达芬奇",
+            "body": "同步沉淀 FCPXML 1.10 与剪映 JSON 工程，保留全部卡点",
+            "metric": "NLE 直通",
+            "tone": "alert",
+            "icon": "film",
+            "focusAtSec": 8.6
           }
         ],
-        "footerNote": "由 faster-whisper + FFmpeg + Remotion 驱动"
+        "footerNote": "前后景视差玻璃碎片 + 周边节点自然景深"
       }
     },
     {
       "id": "s3",
-      "chapterId": "ch2",
-      "startSec": 7.5,
-      "endSec": 11.5,
+      "chapterId": "ch3",
+      "startSec": 10.5,
+      "endSec": 13.5,
+      "transition": "zoom-whip",
       "type": "asset-showcase",
       "props": {
         "windowTitle": "AI 精剪与时间轴对齐预览",
@@ -98,69 +133,70 @@
     },
     {
       "id": "s4",
-      "chapterId": "ch2",
-      "startSec": 11.5,
-      "endSec": 14,
-      "type": "chapter-card",
+      "chapterId": "ch3",
+      "startSec": 13.5,
+      "endSec": 16.0,
+      "transition": "flip",
+      "type": "desktop-tidy",
       "props": {
-        "number": "03",
-        "title": "全平台一键输出",
-        "subtitle": "一套母版同时适配横屏与竖屏"
+        "heading": "Matter.js 刚体碰撞掉落 → 磁力归档",
+        "physicsDrop": true,
+        "files": [
+          { "name": "方案草稿", "category": 0, "ext": "DOCX" },
+          { "name": "录屏素材", "category": 1, "ext": "MP4" },
+          { "name": "安装包", "category": 2, "ext": "EXE" },
+          { "name": "预算表", "category": 0, "ext": "XLSX" },
+          { "name": "封面图", "category": 1, "ext": "PNG" },
+          { "name": "模型包", "category": 2, "ext": "ZIP" }
+        ],
+        "folders": ["文档资料", "媒体截图", "工程资产"],
+        "doneBadge": "物理碰撞 + 粒子归档完成",
+        "scanStartSec": 14.3,
+        "flyStartSec": 14.6,
+        "doneAtSec": 15.4
       }
     },
     {
       "id": "s5",
       "chapterId": "ch3",
-      "startSec": 14,
-      "endSec": 18,
-      "type": "metric-compare",
+      "startSec": 16.0,
+      "endSec": 18.0,
+      "transition": "match-zoom",
+      "dramaticDrop": true,
+      "type": "kinetic-typo",
       "props": {
-        "heading": "后期剪辑效率对比",
-        "left": {
-          "label": "传统手动剪辑",
-          "value": "3 小时",
-          "note": "逐句听打、删气口、手动做动画和双尺寸适配"
-        },
-        "right": {
-          "label": "VisionGlass 流水线",
-          "value": "10 分钟",
-          "note": "录音丢入自动精剪，固定模板直接出片",
-          "accent": true
-        },
-        "bottomBadge": "效率提升 18x · 风格 100% 统一"
+        "kicker": "8.1 · CINEMA AUDIO DROP",
+        "lines": ["7 套风格皮肤", "全量共享顶级动效"],
+        "emphasisWord": "顶级动效",
+        "subnote": "修改一行 theme，横竖屏与封面瞬间统一切换",
+        "mood": "accent"
       }
     }
   ],
   "captions": [
     {
-      "startSec": 0.2,
-      "endSec": 3.4,
-      "text": "轻盈通透的玻璃质感，小红书和抖音极其吸睛",
-      "highlight": ["轻盈通透的玻璃质感"]
+      "startSec": 0,
+      "endSec": 4.0,
+      "text": "口播录完丢进去，8.1 多引擎自动对齐三维动效",
+      "highlight": ["8.1 多引擎", "三维动效"]
     },
     {
-      "startSec": 3.6,
-      "endSec": 7.4,
-      "text": "说错不用暂停，AI自动删掉重说和卡顿",
-      "highlight": ["AI自动删掉重说和卡顿"]
+      "startSec": 4.0,
+      "endSec": 10.5,
+      "text": "无限画布一镜到底穿梭，配合速度耦合定向动态模糊",
+      "highlight": ["无限画布", "定向动态模糊"]
     },
     {
-      "startSec": 7.6,
-      "endSec": 11.4,
-      "text": "把你的真实素材，自动装进空间液态玻璃画框",
-      "highlight": ["空间液态玻璃画框"]
+      "startSec": 10.5,
+      "endSec": 16.0,
+      "text": "屏幕演示与 Matter.js 刚体物理归档同步自动呈现",
+      "highlight": ["Matter.js", "刚体物理"]
     },
     {
-      "startSec": 11.6,
-      "endSec": 13.9,
-      "text": "一套母版同时适配横屏与竖屏安全区",
-      "highlight": ["一套母版"]
-    },
-    {
-      "startSec": 14.1,
-      "endSec": 17.8,
-      "text": "原来三小时的后期，现在十分钟一键出片",
-      "highlight": ["十分钟一键出片"]
+      "startSec": 16.0,
+      "endSec": 18.0,
+      "text": "7 套视觉风格任选，底层全量共享同套百万级能力",
+      "highlight": ["7 套视觉风格"]
     }
   ]
 }

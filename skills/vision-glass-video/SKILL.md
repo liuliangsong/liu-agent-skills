@@ -17,7 +17,8 @@ All 7 theme skills run on the **same unified VisionGlass 8.1 Studio Pro Multi-En
 Locked Remotion theme ID: **`vision-glass`** (set `"theme": "vision-glass"` in `storyboard.json` `meta`).
 
 - Design concept reference: [skin_7_vision_glass.png](./resources/skin_7_vision_glass.png)
-- Verified Remotion render reference: [render_7_vision_glass.png](./resources/render_7_vision_glass.png)
+- Verified 8.1 Remotion render preview: [render_7_vision_glass.png](./resources/render_7_vision_glass.png)
+- 6-second 8.1 Showcase Demo Video: [demo_7_vision_glass.mp4](./resources/demo_7_vision_glass.mp4)
 
 ## Step 0: Environment Preflight & Smart One-Click Bootstrap
 

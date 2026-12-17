@@ -17,7 +17,8 @@ All 7 theme skills run on the **same unified VisionGlass 8.1 Studio Pro Multi-En
 Locked Remotion theme ID: **`ivory-editorial`** (set `"theme": "ivory-editorial"` in `storyboard.json` `meta`).
 
 - Design concept reference: [skin_5_ivory_editorial.png](./resources/skin_5_ivory_editorial.png)
-- Verified Remotion render reference: [render_5_ivory_editorial.png](./resources/render_5_ivory_editorial.png)
+- Verified 8.1 Remotion render preview: [render_5_ivory_editorial.png](./resources/render_5_ivory_editorial.png)
+- 6-second 8.1 Showcase Demo Video: [demo_5_ivory_editorial.mp4](./resources/demo_5_ivory_editorial.mp4)
 
 ## Step 0: Environment Preflight & Smart One-Click Bootstrap
 

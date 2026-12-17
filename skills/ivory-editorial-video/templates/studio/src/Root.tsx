@@ -11,7 +11,7 @@ const fps = data.meta.fps || 30;
 const maxEndSec = Math.max(
   ...data.scenes.map((s) => s.endSec),
   ...data.captions.map((c) => c.endSec),
-  15,
+  3,
 );
 const durationInFrames = Math.ceil(maxEndSec * fps);
 
@@ -32,7 +32,7 @@ export const RemotionRoot: React.FC = () => {
           const endSec = Math.max(
             ...d.scenes.map((s) => s.endSec),
             ...d.captions.map((c) => c.endSec),
-            15,
+            3,
           );
           return { durationInFrames: Math.ceil(endSec * epFps), fps: epFps };
         }}
@@ -51,7 +51,7 @@ export const RemotionRoot: React.FC = () => {
           const endSec = Math.max(
             ...d.scenes.map((s) => s.endSec),
             ...d.captions.map((c) => c.endSec),
-            15,
+            3,
           );
           return { durationInFrames: Math.ceil(endSec * epFps), fps: epFps };
         }}

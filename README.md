@@ -34,17 +34,17 @@ Liu Agent Skills 面向 Codex、Claude Code、Cursor、Antigravity 等支持 `SK
 
 ![VisionGlass 方案 7 实机渲染效果](docs/vision-glass-video/renders/render_7_vision_glass.png)
 
-#### 7 套固定视觉皮肤（均为 Remotion 实机渲染）
+#### 7 套固定视觉皮肤（均为 8.1 实机渲染 + 6 秒示例 Demo）
 
-| 方案 | Skill 名称（点击看说明） | 风格定位与核心视觉 | 推荐平台 | 实机渲染预览 |
+| 方案 | Skill 名称（点击看说明） | 风格定位与核心视觉 | 推荐平台与 6 秒 Demo | 实机渲染预览 |
 | :---: | :--- | :--- | :--- | :---: |
-| **方案 1** | [`linear-dark-video`](skills/linear-dark-video/SKILL.md) | 深空渐变 `#0A0B0F` + 点阵 + 电光青 `#38BDF8` | B站 / YouTube / X | ![Linear 深空渲染](docs/vision-glass-video/renders/render_1_linear_dark.png) |
-| **方案 2** | [`apple-light-video`](skills/apple-light-video/SKILL.md) | Apple 暖瓷白 `#F5F5F7` + 纯白 Bento + 克莱因蓝 | 小红书 / 视频号 / 抖音 | ![Apple 暖瓷渲染](docs/vision-glass-video/renders/render_2_apple_light.png) |
-| **方案 3** | [`warm-graphite-video`](skills/warm-graphite-video/SKILL.md) | 暖哑光石墨 `#141413` + 象牙白 + 香槟琥珀金 | B站 / YouTube 深度长评 | ![暖炭琥珀渲染](docs/vision-glass-video/renders/render_3_warm_graphite.png) |
-| **方案 5** | [`ivory-editorial-video`](skills/ivory-editorial-video/SKILL.md) | 瑞士米白方格纸 `#FAF8F3` + 1px 黑框 + 朱砂红 | 小红书图文 + 方法论拆解 | ![瑞士纸感渲染](docs/vision-glass-video/renders/render_5_ivory_editorial.png) |
-| **方案 6** | [`monochrome-vercel-video`](skills/monochrome-vercel-video/SKILL.md) | 纯黑 `#000000` + 十字准星 `+` + 极简信号红 | 抖音 / X 强对比短平快 | ![Vercel 黑白渲染](docs/vision-glass-video/renders/render_6_monochrome_vercel.png) |
-| **方案 7** | [`vision-glass-video`](skills/vision-glass-video/SKILL.md) *(旗舰默认)* | 雾感柔光渐变 + 28px 液态毛玻璃 + 宝石蓝 `#2563EB` | **全平台通吃（强烈推荐）** | ![VisionGlass 渲染](docs/vision-glass-video/renders/render_7_vision_glass.png) |
-| **方案 8** | [`emerald-lab-video`](skills/emerald-lab-video/SKILL.md) | 深墨绿工程蓝图 `#080D0B` + 薄荷翡翠绿 `#34D399` | Agent 实战 / 硬核开发教程 | ![翡翠实验室渲染](docs/vision-glass-video/renders/render_8_emerald_lab.png) |
+| **方案 1** | [`linear-dark-video`](skills/linear-dark-video/SKILL.md) | 深空渐变 `#0A0B0F` + 点阵 + 电光青 `#38BDF8` | B站 / YouTube · [6s Demo](docs/vision-glass-video/demos/demo_1_linear_dark.mp4) | ![Linear 深空渲染](docs/vision-glass-video/renders/render_1_linear_dark.png) |
+| **方案 2** | [`apple-light-video`](skills/apple-light-video/SKILL.md) | Apple 暖瓷白 `#F5F5F7` + 纯白 Bento + 克莱因蓝 | 小红书 / 抖音 · [6s Demo](docs/vision-glass-video/demos/demo_2_apple_light.mp4) | ![Apple 暖瓷渲染](docs/vision-glass-video/renders/render_2_apple_light.png) |
+| **方案 3** | [`warm-graphite-video`](skills/warm-graphite-video/SKILL.md) | 暖哑光石墨 `#141413` + 象牙白 + 香槟琥珀金 | B站 / 长评 · [6s Demo](docs/vision-glass-video/demos/demo_3_warm_graphite.mp4) | ![暖炭琥珀渲染](docs/vision-glass-video/renders/render_3_warm_graphite.png) |
+| **方案 5** | [`ivory-editorial-video`](skills/ivory-editorial-video/SKILL.md) | 瑞士米白方格纸 `#FAF8F3` + 1px 黑框 + 朱砂红 | 小红书科普 · [6s Demo](docs/vision-glass-video/demos/demo_5_ivory_editorial.mp4) | ![瑞士纸感渲染](docs/vision-glass-video/renders/render_5_ivory_editorial.png) |
+| **方案 6** | [`monochrome-vercel-video`](skills/monochrome-vercel-video/SKILL.md) | 纯黑 `#000000` + 十字准星 `+` + 极简信号红 | 抖音 / X · [6s Demo](docs/vision-glass-video/demos/demo_6_monochrome_vercel.mp4) | ![Vercel 黑白渲染](docs/vision-glass-video/renders/render_6_monochrome_vercel.png) |
+| **方案 7** | [`vision-glass-video`](skills/vision-glass-video/SKILL.md) *(旗舰默认)* | 雾感柔光渐变 + 28px 液态毛玻璃 + 宝石蓝 `#2563EB` | **全平台推荐** · [6s Demo](docs/vision-glass-video/demos/demo_7_vision_glass.mp4) | ![VisionGlass 渲染](docs/vision-glass-video/renders/render_7_vision_glass.png) |
+| **方案 8** | [`emerald-lab-video`](skills/emerald-lab-video/SKILL.md) | 深墨绿工程蓝图 `#080D0B` + 薄荷翡翠绿 `#34D399` | Agent 实战 · [6s Demo](docs/vision-glass-video/demos/demo_8_emerald_lab.mp4) | ![翡翠实验室渲染](docs/vision-glass-video/renders/render_8_emerald_lab.png) |
 
 #### 一套母版，全平台输出（方案 4 竖屏安全套壳 + 3:4 封面）
 
