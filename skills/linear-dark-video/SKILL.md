@@ -36,13 +36,18 @@ Create `<workspace>/episodes/<slug>/` with `raw/`, `assets/`, and `output/`. Pla
 <venv-python> ./scripts/transcribe.py --input <workspace>/episodes/<slug>/raw/voice.wav --output <workspace>/episodes/<slug>/output/transcript.json
 ```
 
-### Step 3: Retake Removal & Audio Splicing (`scripts/cut_audio.py`)
+### Step 3: Retake Removal, Splicing & Sidechain BGM Mixing (`scripts/cut_audio.py` + `scripts/mix_audio.py`)
 Inspect `transcript.txt`, drop retakes/flubs/filler words/long silences into `edl.json`, confirm with the user, and run:
 ```powershell
 <venv-python> ./scripts/cut_audio.py --input <workspace>/episodes/<slug>/raw/voice.wav --edl <workspace>/episodes/<slug>/output/edl.json --transcript <workspace>/episodes/<slug>/output/transcript.json --output-audio <workspace>/episodes/<slug>/output/clean.wav --output-captions <workspace>/episodes/<slug>/output/aligned_captions.json
 ```
 
-### Step 4: Author 2.0 `storyboard.json` (`theme: "linear-dark"`)
+Optional true voice-ducked BGM mix (`mixed_master.wav`, set `bgmVolume: 0` when pre-mixed):
+```powershell
+<venv-python> ./scripts/mix_audio.py --voice <workspace>/episodes/<slug>/output/clean.wav --bgm <workspace>/studio/public/sfx/bgm_ambient.mp3 --output <workspace>/episodes/<slug>/output/mixed_master.wav
+```
+
+### Step 4: Author 3.0 `storyboard.json` (`Noto Sans SC` + `@remotion/motion-blur` + `@remotion/paths` + `@remotion/noise`) (`theme: "linear-dark"`)
 Read [design-tokens.md](./references/design-tokens.md) and [storyboard-schema.md](./references/storyboard-schema.md).
 - Preserve `words[]` on every caption in `aligned_captions.json` for word-by-word karaoke tracking.
 - Mix interactive 2.0 scenes (`kinetic-typo`, `chat-typing`, `desktop-tidy`) with `hero-hook`, `workflow-flow`, `asset-showcase`, `metric-compare`, and `chapter-card` (change scene every 3–8 seconds; set `"theme": "linear-dark"`, `"bgmVolume": 0.12`, `"enableSfx": true`).

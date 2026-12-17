@@ -78,7 +78,9 @@ export const SceneRenderer: React.FC<{ scenes: SceneItem[] }> = ({ scenes }) => 
           return (
             <React.Fragment key={scene.id}>
               <TransitionSeries.Sequence durationInFrames={seqDuration}>
-                <CameraRig seed={idx}>{renderSceneBody(scene)}</CameraRig>
+                <CameraRig seed={idx} impact={scene.type === 'kinetic-typo'}>
+                  {renderSceneBody(scene)}
+                </CameraRig>
               </TransitionSeries.Sequence>
               {!isLast && (
                 <TransitionSeries.Transition presentation={presentation} timing={timing} />

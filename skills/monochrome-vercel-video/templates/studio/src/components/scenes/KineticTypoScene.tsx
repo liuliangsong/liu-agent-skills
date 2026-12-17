@@ -1,10 +1,12 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { Trail } from '@remotion/motion-blur';
 import { KineticTypoProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
+import { AnimatedPathAccent } from '../AnimatedPathAccent';
 
 export const KineticTypoScene: React.FC<KineticTypoProps> = ({
   kicker,
@@ -29,9 +31,9 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
 
   const renderLine = (line: string, lineIdx: number) => {
     const enter = spring({
-      frame: Math.max(0, frame - lineIdx * 7),
+      frame: Math.max(0, frame - lineIdx * 6),
       fps,
-      config: { damping: 15, stiffness: 170, mass: 0.8 },
+      config: { damping: 15, stiffness: 180, mass: 0.8 },
     });
     const y = interpolate(enter, [0, 1], [48, 0]);
     const scale = interpolate(enter, [0, 1], [1.14, 1]);
@@ -41,7 +43,7 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
     if (emphasisWord && line.includes(emphasisWord)) {
       const parts = line.split(emphasisWord);
       const pillProg = spring({
-        frame: Math.max(0, frame - lineIdx * 7 - 5),
+        frame: Math.max(0, frame - lineIdx * 6 - 4),
         fps,
         config: VISION_GLASS.spring.snappy,
       });
@@ -95,10 +97,9 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
         fontFamily: VISION_GLASS.fonts.sans,
       }}
     >
-      <SfxAudio name="hit.wav" fromFrame={0} durationFrames={22} volume={0.32} />
-      {subnote && <SfxAudio name="pop.wav" fromFrame={18} durationFrames={12} volume={0.24} />}
+      <SfxAudio name="hit.wav" fromFrame={0} durationFrames={22} volume={0.28} />
+      {subnote && <SfxAudio name="pop.wav" fromFrame={18} durationFrames={12} volume={0.22} />}
 
-      {/* Concentric spatial shockwave ring */}
       <div
         style={{
           position: 'absolute',
@@ -112,56 +113,59 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
         }}
       />
 
-      <GlassPanel
-        strong
-        highlighted
-        borderRadius={36}
-        style={{
-          width: 1380,
-          padding: '64px 72px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 26,
-          border: `2px solid ${accentColor}`,
-          boxShadow: `0 28px 68px ${accentGlow}, ${theme.shadowSpatial}`,
-        }}
-      >
-        {kicker && (
-          <div
-            style={{
-              padding: '9px 26px',
-              borderRadius: VISION_GLASS.radii.pill,
-              background: accentSoft,
-              border: `1.5px solid ${accentColor}`,
-              color: accentColor,
-              fontSize: 24,
-              fontWeight: 800,
-              letterSpacing: '0.06em',
-            }}
-          >
-            {kicker}
-          </div>
-        )}
+      <Trail layers={3} lagInFrames={0.4} trailOpacity={0.24}>
+        <GlassPanel
+          strong
+          highlighted
+          borderRadius={36}
+          style={{
+            width: 1380,
+            padding: '60px 72px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 24,
+            border: `2px solid ${accentColor}`,
+            boxShadow: `0 28px 68px ${accentGlow}, ${theme.shadowSpatial}`,
+          }}
+        >
+          {kicker && (
+            <div
+              style={{
+                padding: '9px 26px',
+                borderRadius: VISION_GLASS.radii.pill,
+                background: accentSoft,
+                border: `1.5px solid ${accentColor}`,
+                color: accentColor,
+                fontSize: 24,
+                fontWeight: 800,
+                letterSpacing: '0.06em',
+              }}
+            >
+              {kicker}
+            </div>
+          )}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center' }}>
-          {lines.map((l, i) => renderLine(l, i))}
-        </div>
-
-        {subnote && (
-          <div
-            style={{
-              marginTop: 6,
-              fontSize: 30,
-              fontWeight: 600,
-              color: theme.inkSecondary,
-              textAlign: 'center',
-            }}
-          >
-            {subnote}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center' }}>
+            {lines.map((l, i) => renderLine(l, i))}
           </div>
-        )}
-      </GlassPanel>
+
+          <AnimatedPathAccent width={280} height={18} pathD="M 8 13 Q 140 2 272 11" color={accentColor} delayFrames={10} />
+
+          {subnote && (
+            <div
+              style={{
+                fontSize: 30,
+                fontWeight: 600,
+                color: theme.inkSecondary,
+                textAlign: 'center',
+              }}
+            >
+              {subnote}
+            </div>
+          )}
+        </GlassPanel>
+      </Trail>
     </AbsoluteFill>
   );
 };

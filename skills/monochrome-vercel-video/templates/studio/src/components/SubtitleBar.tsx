@@ -1,18 +1,39 @@
 import React from 'react';
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
-import { CaptionItem, WordTiming } from '../types/storyboard';
+import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { CaptionItem, SubtitleStyleMode } from '../types/storyboard';
 import { VISION_GLASS } from '../theme/visionGlass';
 import { useTheme } from '../theme/ThemeContext';
 
 interface SubtitleBarProps {
   captions: CaptionItem[];
   variant?: 'master' | 'vertical';
+  styleMode?: SubtitleStyleMode;
 }
 
-function renderPhraseHighlights(
+function getHighContrastHighlightColor(themeId: string, styleMode: SubtitleStyleMode, fallback: string): string {
+  if (styleMode === 'dark-pill') {
+    switch (themeId) {
+      case 'warm-graphite':
+        return '#FBBF24';
+      case 'ivory-editorial':
+        return '#FB714B';
+      case 'monochrome-vercel':
+        return '#F87171';
+      case 'emerald-lab':
+        return '#34D399';
+      default:
+        return '#60A5FA';
+    }
+  }
+  return fallback;
+}
+
+function renderCleanHighlights(
   text: string,
   highlights: string[] = [],
   accentColor: string,
+  underlineProgress: number,
+  minimalMode: boolean,
 ): React.ReactNode {
   if (!highlights.length) return text;
   const escaped = highlights.map((h) => h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -24,57 +45,57 @@ function renderPhraseHighlights(
     if (!isMatch) {
       return <React.Fragment key={idx}>{part}</React.Fragment>;
     }
+    if (minimalMode) {
+      return (
+        <span
+          key={idx}
+          style={{
+            display: 'inline-block',
+            padding: '2px 12px',
+            margin: '0 3px',
+            borderRadius: 10,
+            background: accentColor,
+            color: '#FFFFFF',
+            fontWeight: 800,
+          }}
+        >
+          {part}
+        </span>
+      );
+    }
     return (
       <span
         key={idx}
         style={{
+          position: 'relative',
+          display: 'inline-block',
           color: accentColor,
           fontWeight: 800,
         }}
       >
         {part}
+        <span
+          style={{
+            position: 'absolute',
+            left: 0,
+            bottom: -2,
+            height: 3,
+            width: `${underlineProgress * 100}%`,
+            borderRadius: 99,
+            background: accentColor,
+            opacity: 0.72,
+          }}
+        />
       </span>
     );
   });
 }
 
-function renderKaraokeWords(
-  words: WordTiming[],
-  currentSec: number,
-  highlights: string[] = [],
-  inkColor: string,
-  accentColor: string,
-): React.ReactNode {
-  return words.map((w, idx) => {
-    const token = w.word;
-    const isCurrent = currentSec >= w.startSec && currentSec <= w.endSec + 0.04;
-    const isSpoken = currentSec > w.endSec + 0.04;
-    const inHighlight = highlights.some((h) => h.includes(token.trim()) && token.trim().length > 0);
-
-    const color = isCurrent || inHighlight ? accentColor : inkColor;
-    const opacity = isCurrent ? 1 : isSpoken ? 0.94 : 0.48;
-    const scale = isCurrent ? 1.07 : 1.0;
-
-    return (
-      <span
-        key={idx}
-        style={{
-          display: 'inline-block',
-          color,
-          opacity,
-          fontWeight: isCurrent || inHighlight ? 800 : 700,
-          transform: `scale(${scale})`,
-          transformOrigin: 'center bottom',
-          whiteSpace: 'pre-wrap',
-        }}
-      >
-        {token}
-      </span>
-    );
-  });
-}
-
-export const SubtitleBar: React.FC<SubtitleBarProps> = ({ captions, variant = 'master' }) => {
+export const SubtitleBar: React.FC<SubtitleBarProps> = ({
+  captions,
+  variant = 'master',
+  styleMode = 'dark-pill',
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const theme = useTheme();
@@ -84,15 +105,62 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({ captions, variant = 'm
   if (!active) return null;
 
   const localFrame = Math.max(0, frame - active.startSec * fps);
-  const pop = spring({
+  const enter = spring({
     frame: localFrame,
     fps,
-    config: VISION_GLASS.spring.snappy,
+    config: { damping: 24, stiffness: 220, mass: 0.7 },
+  });
+  const underlineProgress = interpolate(localFrame, [1, 9], [0, 1], {
+    easing: Easing.out(Easing.cubic),
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
   });
 
   const isVertical = variant === 'vertical';
-  const backdrop = theme.blurPx > 0 ? `blur(${Math.min(theme.blurPx, 26)}px) saturate(165%)` : undefined;
   const radius = theme.id === 'monochrome-vercel' ? 10 : VISION_GLASS.radii.pill;
+  const highlightColor = getHighContrastHighlightColor(theme.id, styleMode, theme.accent);
+
+  if (styleMode === 'minimal') {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          width: '100%',
+          padding: isVertical ? '0 36px' : '0 80px',
+          pointerEvents: 'none',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: isVertical ? 960 : 1480,
+            fontFamily: VISION_GLASS.fonts.sans,
+            fontSize: isVertical ? 38 : 40,
+            fontWeight: 800,
+            lineHeight: 1.38,
+            letterSpacing: '0.02em',
+            color: theme.inkPrimary,
+            textAlign: 'center',
+            textShadow: theme.isDark
+              ? '0 4px 18px rgba(0,0,0,0.85)'
+              : '0 2px 14px rgba(255,255,255,0.95)',
+            transform: `translateY(${interpolate(enter, [0, 1], [7, 0])}px)`,
+            opacity: interpolate(enter, [0, 1], [0, 1]),
+          }}
+        >
+          {renderCleanHighlights(active.text, active.highlight, highlightColor, underlineProgress, true)}
+        </div>
+      </div>
+    );
+  }
+
+  const isDarkPill = styleMode === 'dark-pill';
+  const boxBg = isDarkPill ? 'rgba(15, 20, 32, 0.90)' : theme.subtitleBg;
+  const boxInk = isDarkPill ? '#FFFFFF' : theme.inkPrimary;
+  const boxBorder = isDarkPill ? '1px solid rgba(255, 255, 255, 0.16)' : theme.subtitleBorder;
+  const boxShadow = isDarkPill
+    ? '0 18px 42px rgba(10, 15, 28, 0.28), inset 0 1px 0 rgba(255,255,255,0.12)'
+    : theme.shadowFloating;
 
   return (
     <div
@@ -107,33 +175,25 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({ captions, variant = 'm
       <div
         style={{
           maxWidth: isVertical ? 960 : 1480,
-          padding: isVertical ? '16px 34px' : '16px 40px',
+          padding: isVertical ? '16px 36px' : '16px 42px',
           borderRadius: radius,
-          background: theme.subtitleBg,
-          backdropFilter: backdrop,
-          WebkitBackdropFilter: backdrop,
-          border: theme.subtitleBorder,
-          boxShadow: theme.shadowFloating,
+          background: boxBg,
+          backdropFilter: 'blur(22px) saturate(160%)',
+          WebkitBackdropFilter: 'blur(22px) saturate(160%)',
+          border: boxBorder,
+          boxShadow,
           fontFamily: VISION_GLASS.fonts.sans,
           fontSize: isVertical ? 34 : 36,
           fontWeight: 700,
-          lineHeight: 1.35,
+          lineHeight: 1.38,
           letterSpacing: '0.02em',
-          color: theme.subtitleInk,
+          color: boxInk,
           textAlign: 'center',
-          transform: `translateY(${interpolate(pop, [0, 1], [8, 0])}px) scale(${interpolate(pop, [0, 1], [0.97, 1])})`,
-          opacity: interpolate(pop, [0, 1], [0.4, 1]),
+          transform: `translateY(${interpolate(enter, [0, 1], [7, 0])}px)`,
+          opacity: interpolate(enter, [0, 1], [0, 1]),
         }}
       >
-        {active.words && active.words.length > 0
-          ? renderKaraokeWords(
-              active.words,
-              currentSec,
-              active.highlight,
-              theme.subtitleInk,
-              theme.subtitleAccent,
-            )
-          : renderPhraseHighlights(active.text, active.highlight, theme.subtitleAccent)}
+        {renderCleanHighlights(active.text, active.highlight, highlightColor, underlineProgress, false)}
       </div>
     </div>
   );

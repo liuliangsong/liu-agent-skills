@@ -1,5 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { evolvePath, getPointAtLength, getLength } from '@remotion/paths';
 import { Cpu, Film, Layers, Mic, Scissors, Sparkles } from 'lucide-react';
 import { WorkflowFlowProps, WorkflowNode } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
@@ -36,7 +37,9 @@ export const WorkflowFlowScene: React.FC<WorkflowFlowProps> = ({
   const theme = useTheme();
 
   const stepFrames = Math.max(12, Math.min(24, Math.floor((durationInFrames * 0.45) / Math.max(nodes.length, 1))));
-  const pulseX = interpolate((frame % 45) / 45, [0, 1], [6, 58]);
+  const connectorPath = 'M 4 22 Q 40 6 76 22';
+  const totalLen = getLength(connectorPath);
+  const dotPos = getPointAtLength(connectorPath, ((frame % 45) / 45) * totalLen);
 
   return (
     <AbsoluteFill
@@ -148,31 +151,34 @@ export const WorkflowFlowScene: React.FC<WorkflowFlowProps> = ({
                 )}
               </GlassPanel>
 
-              {!isLast && (
-                <svg width="72" height="32" viewBox="0 0 72 32" style={{ flexShrink: 0 }}>
-                  <line
-                    x1="4"
-                    y1="16"
-                    x2={interpolate(lineProgress, [0, 1], [4, 60])}
-                    y2="16"
-                    stroke={theme.accent}
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                  />
-                  {lineProgress > 0.85 && (
-                    <circle cx={pulseX} cy="16" r="4.5" fill={theme.accent} opacity="0.9" />
-                  )}
-                  <polyline
-                    points="50,8 62,16 50,24"
-                    fill="none"
-                    stroke={theme.accent}
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity={interpolate(lineProgress, [0.5, 1], [0, 1])}
-                  />
-                </svg>
-              )}
+              {!isLast && (() => {
+                const { strokeDasharray, strokeDashoffset } = evolvePath(lineProgress, connectorPath);
+                return (
+                  <svg width="84" height="36" viewBox="0 0 84 36" style={{ flexShrink: 0, overflow: 'visible' }}>
+                    <path
+                      d={connectorPath}
+                      fill="none"
+                      stroke={theme.accent}
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      strokeDasharray={strokeDasharray}
+                      strokeDashoffset={strokeDashoffset}
+                    />
+                    {lineProgress > 0.85 && dotPos && (
+                      <circle cx={dotPos.x} cy={dotPos.y} r="4.8" fill={theme.accent} opacity="0.92" />
+                    )}
+                    <polyline
+                      points="66,12 78,22 65,28"
+                      fill="none"
+                      stroke={theme.accent}
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      opacity={interpolate(lineProgress, [0.55, 1], [0, 1])}
+                    />
+                  </svg>
+                );
+              })()}
             </React.Fragment>
           );
         })}

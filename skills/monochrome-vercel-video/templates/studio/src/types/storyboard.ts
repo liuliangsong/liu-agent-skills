@@ -1,5 +1,7 @@
 import { ThemeId } from '../theme/themes';
 
+export type SubtitleStyleMode = 'dark-pill' | 'light-glass' | 'minimal';
+
 export interface StoryboardMeta {
   title: string;
   verticalHookLine1: string;
@@ -10,6 +12,7 @@ export interface StoryboardMeta {
   audioSrc?: string;
   bgmVolume?: number;
   enableSfx?: boolean;
+  subtitleStyle?: SubtitleStyleMode;
 }
 
 export interface ChapterItem {

@@ -1,18 +1,20 @@
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
+import { noise2D } from '@remotion/noise';
+import { makeCircle } from '@remotion/shapes';
 import { useTheme } from '../theme/ThemeContext';
 
 const PARTICLES = [
-  { x: 10, y: 18, size: 10, speed: 1.0, phase: 0.2 },
-  { x: 24, y: 74, size: 14, speed: 0.7, phase: 1.4 },
-  { x: 38, y: 26, size: 8, speed: 1.2, phase: 2.1 },
-  { x: 54, y: 82, size: 12, speed: 0.85, phase: 0.9 },
-  { x: 68, y: 16, size: 16, speed: 0.6, phase: 2.9 },
-  { x: 82, y: 68, size: 9, speed: 1.1, phase: 1.8 },
-  { x: 91, y: 34, size: 13, speed: 0.75, phase: 0.5 },
-  { x: 16, y: 48, size: 7, speed: 1.3, phase: 2.5 },
-  { x: 76, y: 46, size: 11, speed: 0.9, phase: 3.3 },
-  { x: 46, y: 58, size: 8, speed: 1.05, phase: 1.1 },
+  { x: 10, y: 18, size: 12, phase: 0.2 },
+  { x: 24, y: 74, size: 18, phase: 1.4 },
+  { x: 38, y: 26, size: 10, phase: 2.1 },
+  { x: 54, y: 82, size: 16, phase: 0.9 },
+  { x: 68, y: 16, size: 22, phase: 2.9 },
+  { x: 82, y: 68, size: 11, phase: 1.8 },
+  { x: 91, y: 34, size: 15, phase: 0.5 },
+  { x: 16, y: 48, size: 9, phase: 2.5 },
+  { x: 76, y: 46, size: 13, phase: 3.3 },
+  { x: 46, y: 58, size: 10, phase: 1.1 },
 ];
 
 export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = false }) => {
@@ -20,9 +22,9 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
   const { durationInFrames } = useVideoConfig();
   const theme = useTheme();
 
-  const progress = (frame / Math.max(durationInFrames, 1)) * Math.PI * 2;
-  const driftX = Math.sin(progress) * 45;
-  const driftY = Math.cos(progress) * 32;
+  const t = frame / Math.max(durationInFrames, 1);
+  const driftX = noise2D('orb-x', t * 1.4, 1) * 56;
+  const driftY = noise2D('orb-y', t * 1.4, 2) * 42;
 
   return (
     <AbsoluteFill
@@ -130,26 +132,36 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
         }}
       />
 
-      {/* Luminous drifting spatial bokeh particles */}
+      {/* Organic Perlin-noise drifting @remotion/shapes spatial rings & bokeh */}
       {PARTICLES.map((p, idx) => {
-        const px = p.x + Math.sin(frame * 0.015 * p.speed + p.phase) * 1.8;
-        const py = p.y + Math.cos(frame * 0.012 * p.speed + p.phase) * 2.2;
-        const alpha = 0.25 + 0.25 * Math.sin(frame * 0.04 + p.phase);
+        const nx = noise2D(`px-${idx}`, frame * 0.008, p.phase) * 2.4;
+        const ny = noise2D(`py-${idx}`, frame * 0.008, p.phase + 4) * 2.6;
+        const alpha = 0.24 + 0.2 * (0.5 + 0.5 * noise2D(`pa-${idx}`, frame * 0.015, p.phase));
+        const circle = makeCircle({ radius: p.size / 2 });
+        const isRing = idx % 3 === 0;
         return (
-          <div
+          <svg
             key={idx}
+            width={p.size + 4}
+            height={p.size + 4}
+            viewBox={`0 0 ${p.size + 4} ${p.size + 4}`}
             style={{
               position: 'absolute',
-              left: `${px}%`,
-              top: `${py}%`,
-              width: p.size,
-              height: p.size,
-              borderRadius: '50%',
-              background: idx % 3 === 0 ? theme.accent : '#FFFFFF',
-              opacity: theme.isDark ? alpha * 0.55 : alpha * 0.75,
-              boxShadow: `0 0 ${p.size * 2}px ${theme.accentGlow}`,
+              left: `${p.x + nx}%`,
+              top: `${p.y + ny}%`,
+              opacity: theme.isDark ? alpha * 0.5 : alpha * 0.72,
+              filter: `drop-shadow(0 0 ${p.size}px ${theme.accentGlow})`,
             }}
-          />
+          >
+            <g transform="translate(2,2)">
+              <path
+                d={circle.path}
+                fill={isRing ? 'none' : theme.accent}
+                stroke={isRing ? theme.accent : 'none'}
+                strokeWidth={isRing ? 1.8 : 0}
+              />
+            </g>
+          </svg>
         );
       })}
 

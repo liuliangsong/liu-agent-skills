@@ -4,12 +4,21 @@ import { useSfxEnabled } from '../theme/ThemeContext';
 
 export type SfxName = 'whoosh.wav' | 'pop.wav' | 'click.wav' | 'key.wav' | 'hit.wav' | 'chime.wav';
 
+const PRO_SFX_MAP: Record<SfxName, string> = {
+  'whoosh.wav': 'sfx/pro_whoosh.wav',
+  'pop.wav': 'sfx/pro_switch.wav',
+  'click.wav': 'sfx/pro_click.wav',
+  'key.wav': 'sfx/key.wav',
+  'hit.wav': 'sfx/pro_whip.wav',
+  'chime.wav': 'sfx/pro_ding.wav',
+};
+
 export const SfxAudio: React.FC<{
   name: SfxName;
   fromFrame?: number;
   durationFrames?: number;
   volume?: number;
-}> = ({ name, fromFrame = 0, durationFrames = 24, volume = 0.28 }) => {
+}> = ({ name, fromFrame = 0, durationFrames = 26, volume = 0.25 }) => {
   const enabled = useSfxEnabled();
   const { durationInFrames } = useVideoConfig();
 
@@ -17,10 +26,11 @@ export const SfxAudio: React.FC<{
   const safeFrom = Math.max(0, Math.round(fromFrame));
   if (safeFrom >= durationInFrames) return null;
   const safeDur = Math.max(2, Math.min(durationFrames, durationInFrames - safeFrom));
+  const asset = PRO_SFX_MAP[name] ?? `sfx/${name}`;
 
   return (
     <Sequence from={safeFrom} durationInFrames={safeDur}>
-      <Audio src={staticFile(`sfx/${name}`)} volume={volume} />
+      <Audio src={staticFile(asset)} volume={volume} />
     </Sequence>
   );
 };

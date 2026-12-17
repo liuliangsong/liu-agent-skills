@@ -4,6 +4,7 @@ import { StoryboardData } from '../types/storyboard';
 import { ThemeProvider, useTheme } from '../theme/ThemeContext';
 import { SpatialBackground } from '../components/SpatialBackground';
 import { SubtitleBar } from '../components/SubtitleBar';
+import { FilmOverlay } from '../components/FilmOverlay';
 import { VISION_GLASS } from '../theme/visionGlass';
 import { Master16x9 } from './Master16x9';
 
@@ -98,16 +99,22 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
         </div>
       </div>
 
+      <FilmOverlay />
+
       <div
         style={{
           position: 'absolute',
           top: 1205,
           left: 0,
           right: 0,
-          zIndex: 30,
+          zIndex: 50,
         }}
       >
-        <SubtitleBar captions={data.captions} variant="vertical" />
+        <SubtitleBar
+          captions={data.captions}
+          variant="vertical"
+          styleMode={data.meta.subtitleStyle ?? 'dark-pill'}
+        />
       </div>
     </AbsoluteFill>
   );

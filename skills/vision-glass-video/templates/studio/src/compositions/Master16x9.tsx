@@ -6,6 +6,7 @@ import { SpatialBackground } from '../components/SpatialBackground';
 import { ChapterPill } from '../components/ChapterPill';
 import { SceneRenderer } from '../components/SceneRenderer';
 import { SubtitleBar } from '../components/SubtitleBar';
+import { FilmOverlay } from '../components/FilmOverlay';
 
 export type CompositionProps = {
   data: StoryboardData;
@@ -39,6 +40,7 @@ export const Master16x9: React.FC<CompositionProps> = ({
         )}
         <ChapterPill chapters={data.chapters} compact={compactChrome} />
         <SceneRenderer scenes={data.scenes} />
+        {showSubtitle && <FilmOverlay />}
         {showSubtitle && (
           <div
             style={{
@@ -49,7 +51,11 @@ export const Master16x9: React.FC<CompositionProps> = ({
               zIndex: 50,
             }}
           >
-            <SubtitleBar captions={data.captions} variant="master" />
+            <SubtitleBar
+              captions={data.captions}
+              variant="master"
+              styleMode={data.meta.subtitleStyle ?? 'dark-pill'}
+            />
           </div>
         )}
       </AbsoluteFill>

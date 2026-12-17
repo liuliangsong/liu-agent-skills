@@ -31,7 +31,8 @@ Remotion expects `{ "data": StoryboardData }`:
       "theme": "vision-glass",
       "audioSrc": "episodes/ep01/clean.wav",
       "bgmVolume": 0.12,
-      "enableSfx": true
+      "enableSfx": true,
+      "subtitleStyle": "dark-pill"
     },
     "chapters": [
       { "id": "ch1", "number": "01", "title": "核心架构", "startSec": 0, "endSec": 12 }
