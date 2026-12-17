@@ -8,6 +8,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { cueSecToFrame, useSceneTiming } from '../SceneTimingContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
+import { RiveBadge } from '../RiveBadge';
 
 function renderNodeIcon(node: WorkflowNode, color: string, size: number) {
   const props = { size, strokeWidth: 2.3, color };
@@ -162,10 +163,14 @@ export const WorkflowFlowScene: React.FC<WorkflowFlowProps> = ({
                     boxShadow: isLit && node.active ? `0 10px 28px ${theme.accentGlow}` : 'none',
                   }}
                 >
-                  {renderNodeIcon(
-                    node,
-                    isLit ? (node.active ? '#FFFFFF' : theme.accent) : theme.inkMuted,
-                    38,
+                  {node.riveSrc ? (
+                    <RiveBadge src={node.riveSrc} size={52} />
+                  ) : (
+                    renderNodeIcon(
+                      node,
+                      isLit ? (node.active ? '#FFFFFF' : theme.accent) : theme.inkMuted,
+                      38,
+                    )
                   )}
                 </div>
 

@@ -6,7 +6,8 @@ import { useTheme } from '../../theme/ThemeContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
 import { ThreeHeroAccent } from '../ThreeHeroAccent';
-import { RoughAnnotation } from '../RoughAnnotation';
+import { SplitTextReveal } from '../SplitTextReveal';
+import { RiveBadge } from '../RiveBadge';
 
 export const HeroHookScene: React.FC<HeroHookProps> = ({
   badge,
@@ -15,6 +16,7 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
   subtitle,
   pills = [],
   show3D = true,
+  riveSrc,
 }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
@@ -26,39 +28,6 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
     fps,
     config: VISION_GLASS.spring.smooth,
   });
-
-  const highlightProg = interpolate(frame, [10, 28], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-
-  const renderTitle = () => {
-    if (!highlight || !title.includes(highlight)) return title;
-    const parts = title.split(highlight);
-    return (
-      <>
-        {parts[0]}
-        <span style={{ color: theme.accent, position: 'relative', display: 'inline-block' }}>
-          <span style={{ position: 'relative', zIndex: 2 }}>{highlight}</span>
-          <RoughAnnotation
-            kind="highlight"
-            width={Math.max(160, highlight.length * (isPortrait ? 48 : 56))}
-            height={32}
-            color={theme.accent}
-            progress={highlightProg}
-            seed={9}
-            style={{
-              position: 'absolute',
-              left: -6,
-              bottom: 2,
-              zIndex: 1,
-            }}
-          />
-        </span>
-        {parts.slice(1).join(highlight)}
-      </>
-    );
-  };
 
   return (
     <AbsoluteFill
@@ -106,6 +75,8 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
           zIndex: 5,
         }}
       >
+        {riveSrc && <RiveBadge src={riveSrc} size={86} />}
+
         {badge && (
           <div
             style={{
@@ -125,14 +96,21 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
 
         <div
           style={{
-            fontSize: isPortrait ? 68 : 80,
+            fontSize: isPortrait ? 66 : 78,
             fontWeight: 900,
-            lineHeight: 1.2,
+            lineHeight: 1.22,
             color: theme.inkPrimary,
             letterSpacing: '-0.01em',
           }}
         >
-          {renderTitle()}
+          <SplitTextReveal
+            text={title}
+            highlight={highlight}
+            highlightColor={theme.accent}
+            baseColor={theme.inkPrimary}
+            delayFrames={2}
+            staggerFrames={2}
+          />
         </div>
 
         <div

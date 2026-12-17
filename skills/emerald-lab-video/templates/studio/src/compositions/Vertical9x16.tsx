@@ -20,18 +20,7 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
 
   const activeChapter =
     data.chapters.find((c) => tSec >= c.startSec && tSec <= c.endSec) ?? data.chapters[0];
-  const activeScene =
-    data.scenes.find((s) => tSec >= s.startSec && tSec <= s.endSec) ?? data.scenes[0];
-  const activeSurface =
-    activeScene?.surface ??
-    (activeScene?.type === 'kinetic-typo'
-      ? activeScene.props.mood === 'alert'
-        ? 'crimson'
-        : 'midnight'
-      : activeScene?.type === 'chapter-card'
-        ? 'midnight'
-        : undefined);
-  const isDarkChrome = activeSurface === 'midnight' || activeSurface === 'crimson';
+  const isDarkChrome = theme.isDark;
 
   return (
     <AbsoluteFill style={{ fontFamily: VISION_GLASS.fonts.sans }}>

@@ -54,7 +54,7 @@ Liu Agent Skills 面向 Codex、Claude Code、Cursor、Antigravity 等支持 `SK
 
 - **开箱自动配环境**。7 款视频 Skill 全部内置 `setup_env.py`（Step 0 自动体检）与完整 Remotion 模板源码——有 NVIDIA 显卡自动提示装 CUDA 加速版，无独显 / Mac 自动切换轻量 CPU 模式并一键初始化工程，单装任意一款都能独立跑通。
 - **口播自动去重精剪**。录错不用暂停直接重说，GPU `faster-whisper` 毫秒级转写后自动保留最佳一遍，FFmpeg 降噪 + `-14 LUFS` 标准化 + 交叉淡化拼接并重映射字幕时间轴。
-- **6.0 原生竖屏满屏电影版与明暗对比节奏引擎**。全面重做竖屏 `Vertical9x16`，彻底取消 16:9 缩小套壳与重复文字块，10 大场景组件原生适配 `1080×1920` 全画幅；新增 **`VisualStoryScene`（AI 定制 3D 视觉底图 + Ken Burns 运镜 + 触发点亮玻璃卡片）** 与 **`SceneSurfaceBackdrop`（珍珠雾感浅色 / 午夜深蓝 / 警示暗红动态切场节奏）**，配合 `@remotion/three`、Rough.js 手绘高光、`@remotion/light-leaks`、`SparkBurst` 粒子爆发、`zoom-whip / cube / flip / iris` 转场、FFT 实时声波条，以及 Playwright **`record_browser.py` / `capture_window.py`** 网页/软件实操录屏自动追焦。
+- **7.0 纯浅色多引擎电影特效与 2.5D 深度管线**。坚持统一纯正 Apple VisionOS 浅色珍珠雾面调性（无突兀切黑闪屏），打通 **P0 GLSL 流体丝绸 Shader (`LiquidSilkShader`) + Three.js 光学物理折射玻璃 + `SplitTextReveal` 遮罩翻出动效**、**P1 Screen-Studio 3D 抽离放大镜 (`2.1x` Pop-out Loupe) + 贝塞尔弧线残影光标**、**P2 本机 RTX GPU `Depth Anything V2` 实时 2.5D 深度视差 (`gen_depth.py` + `DepthParallaxPlate`) + `matter-js` 刚体物理碰撞归档**，以及 **P3 `@remotion/rive` 状态机矢量与 AI 视频底片 (`OffthreadVideo`) 槽位** + Playwright 自动录屏追焦。
 - **7 套固定高级模板**。在 `storyboard.json` 中切换 `theme` 即可全局换肤，自带 3D 悬浮卡片、聚光灯局部放大（Spotlight）与关键词高亮字幕条。
 - **独立工程仓库**。完整 Remotion 源码、全部渲染图集与独立教程也同步沉淀在 👉 [ai-video-templates](https://github.com/liuliangsong/ai-video-templates) | [详细图鉴与使用指南](docs/vision-glass-video.md)。
 

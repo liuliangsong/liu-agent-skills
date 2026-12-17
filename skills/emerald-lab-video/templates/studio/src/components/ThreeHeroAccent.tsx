@@ -11,34 +11,52 @@ const SpatialMesh: React.FC<{ accentHex: string; frame: number; fps: number }> =
   const enter = spring({
     frame,
     fps,
-    config: { damping: 24, stiffness: 90, mass: 1 },
+    config: { damping: 20, stiffness: 95, mass: 1 },
   });
-  const s = interpolate(enter, [0, 1], [0.6, 1]);
-  const rotY = frame * 0.016;
-  const rotX = Math.sin(frame * 0.025) * 0.25 + 0.35;
+  const s = interpolate(enter, [0, 1], [0.55, 1]);
+  const rotY = frame * 0.018;
+  const rotX = Math.sin(frame * 0.025) * 0.28 + 0.36;
 
   return (
     <group scale={[s, s, s]}>
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[4, 6, 5]} intensity={1.2} />
+      <ambientLight intensity={1.3} color="#FFFFFF" />
+      <directionalLight position={[5, 7, 6]} intensity={2.2} color="#FFFFFF" />
+      <pointLight position={[-4, 3, 4]} intensity={2.8} color={accentHex} />
+      <pointLight position={[4, -4, 3]} intensity={2.0} color="#93C5FD" />
 
-      <mesh position={[2.9, 1.4, -0.9]} rotation={[rotX, rotY, 0.2]}>
-        <icosahedronGeometry args={[1.25, 0]} />
-        <meshStandardMaterial
-          color={accentHex}
-          wireframe
+      {/* Optical Refractive Glass Octahedron/Icosahedron */}
+      <mesh position={[2.8, 1.35, -0.7]} rotation={[rotX, rotY, 0.2]}>
+        <icosahedronGeometry args={[1.18, 0]} />
+        <meshPhysicalMaterial
+          color="#DCEAFE"
+          emissive={accentHex}
+          emissiveIntensity={0.08}
+          transmission={0.86}
+          roughness={0.08}
+          metalness={0.02}
+          ior={1.48}
+          thickness={1.4}
+          clearcoat={1}
+          clearcoatRoughness={0.06}
           transparent
-          opacity={0.38}
+          opacity={0.9}
         />
       </mesh>
 
-      <mesh position={[-3.0, -1.25, -1.2]} rotation={[rotX * 0.8, -rotY * 1.2, 0.5]}>
-        <torusGeometry args={[1.05, 0.22, 14, 36]} />
-        <meshStandardMaterial
-          color={accentHex}
-          wireframe
+      {/* Optical Refractive Glass Torus Ring */}
+      <mesh position={[-2.9, -1.25, -1.0]} rotation={[rotX * 0.8, -rotY * 1.15, 0.55]}>
+        <torusGeometry args={[1.0, 0.24, 24, 56]} />
+        <meshPhysicalMaterial
+          color="#E0E7FF"
+          emissive={accentHex}
+          emissiveIntensity={0.1}
+          transmission={0.82}
+          roughness={0.1}
+          ior={1.45}
+          thickness={1.1}
+          clearcoat={1}
           transparent
-          opacity={0.34}
+          opacity={0.88}
         />
       </mesh>
     </group>

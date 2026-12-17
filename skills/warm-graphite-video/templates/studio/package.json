@@ -21,12 +21,14 @@
     "@remotion/motion-blur": "4.0.550",
     "@remotion/noise": "4.0.550",
     "@remotion/paths": "4.0.550",
+    "@remotion/rive": "4.0.550",
     "@remotion/sfx": "4.0.550",
     "@remotion/shapes": "4.0.550",
     "@remotion/three": "4.0.550",
     "@remotion/transitions": "4.0.550",
     "lottie-web": "^5.12.2",
     "lucide-react": "^0.475.0",
+    "matter-js": "0.20.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-useanimations": "3.1.1",
@@ -35,6 +37,7 @@
     "three": "0.170.0"
   },
   "devDependencies": {
+    "@types/matter-js": "0.20.2",
     "@types/node": "^22.10.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",

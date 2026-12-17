@@ -1,5 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Easing, Img, Video, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { evolvePath } from '@remotion/paths';
 import { AssetShowcaseProps, FocusCue } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
@@ -8,7 +9,31 @@ import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
 import { RoughAnnotation } from '../RoughAnnotation';
 
-const FOCUS_SWITCH_FRAMES = 14;
+const FOCUS_SWITCH_FRAMES = 16;
+
+function renderPointerSvg(scale = 1, opacity = 1) {
+  return (
+    <svg
+      width="36"
+      height="36"
+      viewBox="0 0 24 24"
+      style={{
+        transform: `scale(${scale})`,
+        opacity,
+        filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.28))',
+        pointerEvents: 'none',
+      }}
+    >
+      <path
+        d="M4 2 L4 19 L8.8 14.8 L12.2 21 L14.8 19.7 L11.4 13.5 L18 13.5 Z"
+        fill="#FFFFFF"
+        stroke="#1A1D26"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
   windowTitle,
@@ -38,7 +63,11 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
 
   const winWidth = isPortrait ? 980 : 1420;
   const winHeight = isPortrait ? 860 : 760;
-  const mediaHeight = winHeight - 58;
+  const mediaHeight = winHeight - 66;
+  const aspectStageHeight =
+    isPortrait && (mediaType === 'image' || mediaType === 'video')
+      ? Math.round((winWidth * 9) / 16)
+      : mediaHeight;
 
   const rowDelay = Math.max(8, Math.min(18, Math.floor((durationInFrames * 0.36) / Math.max(mockupLines.length, 1))));
   const rowFrames = mockupLines.map((_, i) => cueSecToFrame(lineTriggerSecs?.[i], startSec, fps, 4 + i * rowDelay));
@@ -51,9 +80,15 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
   const cueSwitchFrames = sortedCues.map((c) => Math.max(0, Math.round((c.atSec - startSec) * fps)));
 
   let resolvedBox: (FocusCue | undefined) = focusBox ? { ...focusBox, atSec: startSec, zoomScale } : undefined;
-  let activeZoom = zoomScale;
+  let activeZoom = 1;
   let focusOpacity = 0;
   let activeCueAge = 999;
+
+  // Bezier arc cursor coordinates in percentage
+  let cursorX = 50;
+  let cursorY = 50;
+  let prevCursorX = 50;
+  let prevCursorY = 50;
 
   if (sortedCues.length > 0) {
     const firstFrame = cueSwitchFrames[0];
@@ -63,9 +98,12 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
         extrapolateRight: 'clamp',
       });
       let box = { ...sortedCues[0] };
-      let zScale = sortedCues[0].zoomScale ?? zoomScale;
-      if (isPortrait) zScale = Math.max(zScale, 1.38);
+      let zScale = isPortrait ? 1.14 : Math.min(1.14, sortedCues[0].zoomScale ?? zoomScale);
       activeCueAge = frame - firstFrame;
+      cursorX = box.xPct + box.wPct * 0.6;
+      cursorY = box.yPct + box.hPct * 0.56;
+      prevCursorX = cursorX;
+      prevCursorY = cursorY;
 
       for (let i = 1; i < sortedCues.length; i++) {
         const sf = cueSwitchFrames[i];
@@ -77,6 +115,28 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
             extrapolateLeft: 'clamp',
             extrapolateRight: 'clamp',
           });
+          const pTrail = interpolate(Math.max(0, frame - 2), [sf, sf + FOCUS_SWITCH_FRAMES], [0, 1], {
+            easing: Easing.inOut(Easing.cubic),
+            extrapolateLeft: 'clamp',
+            extrapolateRight: 'clamp',
+          });
+
+          const sx = box.xPct + box.wPct * 0.6;
+          const sy = box.yPct + box.hPct * 0.56;
+          const ex = target.xPct + target.wPct * 0.6;
+          const ey = target.yPct + target.hPct * 0.56;
+          const ctrlX = (sx + ex) / 2 + 8;
+          const ctrlY = Math.min(sy, ey) - 12;
+
+          // Quadratic Bezier evaluation
+          const bx = (tVal: number) => (1 - tVal) ** 2 * sx + 2 * (1 - tVal) * tVal * ctrlX + tVal ** 2 * ex;
+          const by = (tVal: number) => (1 - tVal) ** 2 * sy + 2 * (1 - tVal) * tVal * ctrlY + tVal ** 2 * ey;
+
+          cursorX = bx(p);
+          cursorY = by(p);
+          prevCursorX = bx(pTrail);
+          prevCursorY = by(pTrail);
+
           box = {
             ...target,
             xPct: interpolate(p, [0, 1], [box.xPct, target.xPct]),
@@ -85,7 +145,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
             hPct: interpolate(p, [0, 1], [box.hPct, target.hPct]),
             label: p >= 0.45 ? target.label : box.label,
           };
-          const tz = isPortrait ? Math.max(target.zoomScale ?? zoomScale, 1.42) : (target.zoomScale ?? zoomScale);
+          const tz = isPortrait ? 1.16 : Math.min(1.16, target.zoomScale ?? zoomScale);
           zScale = interpolate(p, [0, 1], [zScale, tz]);
         }
       }
@@ -105,8 +165,20 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
     activeZoom = mockupStyle !== 'cards' ? interpolate(focusAnim, [0, 1], [1, zoomScale]) : 1;
   }
 
-  // Fit 16:9 source cleanly inside portrait container without cropping sides until zoomed
-  const innerMediaWidth = isPortrait && (mediaType === 'image' || mediaType === 'video') ? winWidth : winWidth;
+  // Dynamic 3D window perspective tilt tracking active focus position
+  const focusCenterX = resolvedBox ? resolvedBox.xPct + resolvedBox.wPct / 2 : 50;
+  const focusCenterY = resolvedBox ? resolvedBox.yPct + resolvedBox.hPct / 2 : 50;
+  const dynTiltY = ((50 - focusCenterX) / 50) * (isPortrait ? 3.2 : 3.5);
+  const dynTiltX = ((focusCenterY - 50) / 50) * (isPortrait ? 2.2 : 2.0);
+
+  const pointerScale =
+    activeCueAge >= 12 && activeCueAge <= 20
+      ? interpolate(activeCueAge, [12, 15, 20], [1, 0.82, 1])
+      : 1;
+  const rippleProgress =
+    resolvedBox?.clickRipple && activeCueAge >= 12 && activeCueAge <= 30
+      ? interpolate(activeCueAge, [12, 30], [0.25, 1.55], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+      : 0;
 
   const targetIdx =
     highlightRowIndex !== undefined
@@ -116,21 +188,14 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
         : mockupLines.length - 1;
   const targetRowY = 185 + targetIdx * 112;
   const cursorEnterStart = Math.max(6, cardsFocusFrame - 14);
-  const cursorX = interpolate(frame, [cursorEnterStart, cardsFocusFrame], [900, 740], {
+  const cardCursorX = interpolate(frame, [cursorEnterStart, cardsFocusFrame], [900, 740], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const cursorY = interpolate(frame, [cursorEnterStart, cardsFocusFrame], [580, targetRowY], {
+  const cardCursorY = interpolate(frame, [cursorEnterStart, cardsFocusFrame], [580, targetRowY], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-
-  const pointerXPct = resolvedBox ? resolvedBox.xPct + resolvedBox.wPct * 0.62 : 50;
-  const pointerYPct = resolvedBox ? resolvedBox.yPct + resolvedBox.hPct * 0.56 : 50;
-  const rippleProgress =
-    resolvedBox?.clickRipple && activeCueAge >= 4 && activeCueAge <= 22
-      ? interpolate(activeCueAge, [4, 22], [0.25, 1.55], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
-      : 0;
 
   const renderMedia = () => {
     if (mediaType === 'image' && assetSrc) {
@@ -210,11 +275,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                     position: 'relative',
                     padding: '24px 28px',
                     borderRadius: 20,
-                    background: isHighlighted
-                      ? theme.isDark
-                        ? theme.accentSoft
-                        : 'rgba(239, 245, 255, 0.92)'
-                      : theme.cardSubtleSurface,
+                    background: isHighlighted ? 'rgba(239, 245, 255, 0.94)' : theme.cardSubtleSurface,
                     border: isHighlighted ? `2px solid ${theme.accent}` : theme.border,
                     boxShadow: isHighlighted ? `0 12px 32px ${theme.accentGlow}` : 'none',
                     opacity: interpolate(rowEnter, [0, 1], [0, isDimmed ? 0.55 : 1]),
@@ -237,7 +298,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                         padding: '6px 16px',
                         borderRadius: VISION_GLASS.radii.pill,
                         background: theme.accent,
-                        color: theme.isDark ? '#0B0C10' : '#FFFFFF',
+                        color: '#FFFFFF',
                         fontSize: 18,
                         fontWeight: 700,
                         whiteSpace: 'nowrap',
@@ -253,26 +314,9 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
           </div>
 
           {focusBox && frame >= cursorEnterStart && (
-            <svg
-              width="40"
-              height="40"
-              viewBox="0 0 24 24"
-              style={{
-                position: 'absolute',
-                left: cursorX,
-                top: cursorY,
-                filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.28))',
-                pointerEvents: 'none',
-              }}
-            >
-              <path
-                d="M4 2 L4 19 L8.8 14.8 L12.2 21 L14.8 19.7 L11.4 13.5 L18 13.5 Z"
-                fill="#FFFFFF"
-                stroke="#1A1D26"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <div style={{ position: 'absolute', left: cardCursorX, top: cardCursorY }}>
+              {renderPointerSvg()}
+            </div>
           )}
         </div>
       );
@@ -318,11 +362,27 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
     );
   };
 
-  // In portrait, wrap 16:9 media in an exact 16:9 box centered vertically inside the 980x802 container
-  // so percentage focusBox coordinates ALWAYS hit the exact pixels of the source screenshot/video!
-  const aspectStageHeight = isPortrait && (mediaType === 'image' || mediaType === 'video')
-    ? Math.round((winWidth * 9) / 16)
-    : mediaHeight;
+  // P1: 3D Pop-out Loupe Magnifier geometry
+  const showLoupe =
+    Boolean(resolvedBox) &&
+    resolvedBox?.loupe !== false &&
+    (mediaType === 'image' || mediaType === 'video') &&
+    Boolean(assetSrc) &&
+    focusOpacity > 0.05;
+  const loupeW = isPortrait ? 560 : 540;
+  const loupeH = isPortrait ? 200 : 190;
+  const loupeZoom = resolvedBox?.loupeZoom ?? 2.05;
+  const targetPxX = ((focusCenterX) / 100) * winWidth;
+  const targetPxY = ((focusCenterY) / 100) * aspectStageHeight;
+  const loupeBelow = focusCenterY < 56;
+  const loupePop = spring({
+    frame: Math.max(0, activeCueAge - 4),
+    fps,
+    config: VISION_GLASS.spring.snappy,
+  });
+
+  const connectorD = loupeBelow ? 'M 20 8 Q 42 54 120 72' : 'M 20 72 Q 42 26 120 8';
+  const connectorEvolve = evolvePath(Math.min(1, Math.max(0, activeCueAge - 4) / 12), connectorD);
 
   return (
     <AbsoluteFill
@@ -341,179 +401,257 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
         <SfxAudio name="click.wav" fromFrame={cardsFocusFrame} durationFrames={8} volume={0.25} />
       )}
       {cueSwitchFrames.map((cf, idx) => (
-        <SfxAudio key={`fc-${idx}`} name="click.wav" fromFrame={cf} durationFrames={8} volume={0.24} />
+        <SfxAudio key={`fc-${idx}`} name="click.wav" fromFrame={cf + 10} durationFrames={8} volume={0.24} />
       ))}
 
-      <GlassPanel
-        strong
-        highlighted
-        tiltDeg={isPortrait ? undefined : { x: 1.8, y: -2.2 }}
-        borderRadius={theme.panelRadius + 6}
-        style={{
-          width: winWidth,
-          height: isPortrait ? aspectStageHeight + 66 : winHeight,
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        <div
+      <div style={{ position: 'relative' }}>
+        <GlassPanel
+          strong
+          highlighted
+          tiltDeg={{ x: dynTiltX, y: dynTiltY }}
+          borderRadius={theme.panelRadius + 6}
           style={{
-            height: 66,
-            padding: '0 26px',
+            width: winWidth,
+            height: isPortrait ? aspectStageHeight + 66 : winHeight,
+            overflow: 'hidden',
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            borderBottom: theme.border,
-            background: theme.cardSubtleSurface,
-            flexShrink: 0,
+            flexDirection: 'column',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ width: 13, height: 13, borderRadius: '50%', background: '#FF5F57' }} />
-            <span style={{ width: 13, height: 13, borderRadius: '50%', background: '#FEBC2E' }} />
-            <span style={{ width: 13, height: 13, borderRadius: '50%', background: '#28C840' }} />
-            <span
-              style={{
-                marginLeft: 12,
-                fontSize: isPortrait ? 22 : 20,
-                fontWeight: 800,
-                color: theme.inkPrimary,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                maxWidth: isPortrait ? 560 : 900,
-              }}
-            >
-              {windowTitle}
-            </span>
-          </div>
-
-          {captionTag && (
-            <div
-              style={{
-                padding: '6px 16px',
-                borderRadius: VISION_GLASS.radii.pill,
-                background: theme.accentSoft,
-                color: theme.accent,
-                fontSize: isPortrait ? 18 : 17,
-                fontWeight: 800,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {captionTag}
-            </div>
-          )}
-        </div>
-
-        <div style={{ position: 'relative', width: innerMediaWidth, height: aspectStageHeight, overflow: 'hidden' }}>
           <div
             style={{
-              position: 'relative',
-              width: '100%',
-              height: '100%',
-              transform: `scale(${activeZoom})`,
-              transformOrigin: resolvedBox
-                ? `${resolvedBox.xPct + resolvedBox.wPct / 2}% ${resolvedBox.yPct + resolvedBox.hPct / 2}%`
-                : 'center center',
+              height: 66,
+              padding: '0 26px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              borderBottom: theme.border,
+              background: theme.cardSubtleSurface,
+              flexShrink: 0,
             }}
           >
-            {renderMedia()}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ width: 13, height: 13, borderRadius: '50%', background: '#FF5F57' }} />
+              <span style={{ width: 13, height: 13, borderRadius: '50%', background: '#FEBC2E' }} />
+              <span style={{ width: 13, height: 13, borderRadius: '50%', background: '#28C840' }} />
+              <span
+                style={{
+                  marginLeft: 12,
+                  fontSize: isPortrait ? 22 : 20,
+                  fontWeight: 800,
+                  color: theme.inkPrimary,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  maxWidth: isPortrait ? 560 : 900,
+                }}
+              >
+                {windowTitle}
+              </span>
+            </div>
 
-            {resolvedBox && mockupStyle !== 'cards' && focusOpacity > 0.01 && (
-              <>
-                <div
-                  style={{
-                    position: 'absolute',
-                    left: `${resolvedBox.xPct}%`,
-                    top: `${resolvedBox.yPct}%`,
-                    width: `${resolvedBox.wPct}%`,
-                    height: `${resolvedBox.hPct}%`,
-                    borderRadius: 16,
-                    border: resolvedBox.roughOutline ? '2px dashed transparent' : `3px solid ${theme.accent}`,
-                    boxShadow: `0 0 0 9999px rgba(15, 22, 38, ${(0.36 * focusOpacity).toFixed(3)}), 0 0 32px ${theme.accentGlow}`,
-                    opacity: focusOpacity,
-                    pointerEvents: 'none',
-                  }}
-                >
-                  {resolvedBox.roughOutline && (
-                    <RoughAnnotation
-                      kind="box"
-                      width={Math.max(100, Math.round((resolvedBox.wPct / 100) * innerMediaWidth))}
-                      height={Math.max(48, Math.round((resolvedBox.hPct / 100) * aspectStageHeight))}
-                      color={theme.accent}
-                      progress={Math.min(1, activeCueAge / 14)}
-                      strokeWidth={4}
-                      seed={31}
-                      style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }}
-                    />
-                  )}
-                  {resolvedBox.label && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: resolvedBox.yPct > 65 ? -44 : 'calc(100% + 10px)',
-                        left: 0,
-                        padding: '6px 18px',
-                        borderRadius: VISION_GLASS.radii.pill,
-                        background: theme.accent,
-                        color: theme.isDark ? '#0B0C10' : '#FFFFFF',
-                        fontSize: isPortrait ? 19 : 18,
-                        fontWeight: 800,
-                        whiteSpace: 'nowrap',
-                        boxShadow: `0 8px 20px ${theme.accentGlow}`,
-                      }}
-                    >
-                      {resolvedBox.label}
-                    </div>
-                  )}
-                </div>
+            {captionTag && (
+              <div
+                style={{
+                  padding: '6px 16px',
+                  borderRadius: VISION_GLASS.radii.pill,
+                  background: theme.accentSoft,
+                  color: theme.accent,
+                  fontSize: isPortrait ? 18 : 17,
+                  fontWeight: 800,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {captionTag}
+              </div>
+            )}
+          </div>
 
-                {rippleProgress > 0 && (
+          <div style={{ position: 'relative', width: winWidth, height: aspectStageHeight, overflow: 'hidden' }}>
+            <div
+              style={{
+                position: 'relative',
+                width: '100%',
+                height: '100%',
+                transform: `scale(${activeZoom})`,
+                transformOrigin: resolvedBox ? `${focusCenterX}% ${focusCenterY}%` : 'center center',
+              }}
+            >
+              {renderMedia()}
+
+              {resolvedBox && mockupStyle !== 'cards' && focusOpacity > 0.01 && (
+                <>
                   <div
                     style={{
                       position: 'absolute',
-                      left: `${pointerXPct}%`,
-                      top: `${pointerYPct}%`,
-                      width: 64,
-                      height: 64,
-                      marginLeft: -32,
-                      marginTop: -32,
-                      borderRadius: '50%',
-                      border: `3.5px solid ${theme.accent}`,
-                      transform: `scale(${rippleProgress})`,
-                      opacity: Math.max(0, 1.55 - rippleProgress),
-                      pointerEvents: 'none',
-                    }}
-                  />
-                )}
-                {sortedCues.length > 0 && (
-                  <svg
-                    width="34"
-                    height="34"
-                    viewBox="0 0 24 24"
-                    style={{
-                      position: 'absolute',
-                      left: `${pointerXPct}%`,
-                      top: `${pointerYPct}%`,
-                      filter: 'drop-shadow(0 5px 10px rgba(0,0,0,0.3))',
+                      left: `${resolvedBox.xPct}%`,
+                      top: `${resolvedBox.yPct}%`,
+                      width: `${resolvedBox.wPct}%`,
+                      height: `${resolvedBox.hPct}%`,
+                      borderRadius: 14,
+                      border: resolvedBox.roughOutline ? '2px dashed transparent' : `3px solid ${theme.accent}`,
+                      boxShadow: `0 0 0 9999px rgba(15, 22, 38, ${(0.28 * focusOpacity).toFixed(3)}), 0 0 28px ${theme.accentGlow}`,
+                      opacity: focusOpacity,
                       pointerEvents: 'none',
                     }}
                   >
-                    <path
-                      d="M4 2 L4 19 L8.8 14.8 L12.2 21 L14.8 19.7 L11.4 13.5 L18 13.5 Z"
-                      fill="#FFFFFF"
-                      stroke="#1A1D26"
-                      strokeWidth="1.5"
-                      strokeLinejoin="round"
+                    {resolvedBox.roughOutline && (
+                      <RoughAnnotation
+                        kind="box"
+                        width={Math.max(100, Math.round((resolvedBox.wPct / 100) * winWidth))}
+                        height={Math.max(48, Math.round((resolvedBox.hPct / 100) * aspectStageHeight))}
+                        color={theme.accent}
+                        progress={Math.min(1, activeCueAge / 14)}
+                        strokeWidth={4}
+                        seed={31}
+                        style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }}
+                      />
+                    )}
+                    {resolvedBox.label && !showLoupe && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: resolvedBox.yPct > 65 ? -44 : 'calc(100% + 10px)',
+                          left: 0,
+                          padding: '6px 18px',
+                          borderRadius: VISION_GLASS.radii.pill,
+                          background: theme.accent,
+                          color: '#FFFFFF',
+                          fontSize: isPortrait ? 19 : 18,
+                          fontWeight: 800,
+                          whiteSpace: 'nowrap',
+                          boxShadow: `0 8px 20px ${theme.accentGlow}`,
+                        }}
+                      >
+                        {resolvedBox.label}
+                      </div>
+                    )}
+                  </div>
+
+                  {rippleProgress > 0 && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: `${cursorX}%`,
+                        top: `${cursorY}%`,
+                        width: 64,
+                        height: 64,
+                        marginLeft: -32,
+                        marginTop: -32,
+                        borderRadius: '50%',
+                        border: `3.5px solid ${theme.accent}`,
+                        transform: `scale(${rippleProgress})`,
+                        opacity: Math.max(0, 1.55 - rippleProgress),
+                        pointerEvents: 'none',
+                      }}
                     />
-                  </svg>
-                )}
-              </>
-            )}
+                  )}
+                  {sortedCues.length > 0 && (
+                    <>
+                      {/* Ghost cursor trail during Bezier glide */}
+                      {(Math.abs(cursorX - prevCursorX) > 0.3 || Math.abs(cursorY - prevCursorY) > 0.3) && (
+                        <div style={{ position: 'absolute', left: `${prevCursorX}%`, top: `${prevCursorY}%` }}>
+                          {renderPointerSvg(pointerScale * 0.92, 0.35)}
+                        </div>
+                      )}
+                      <div style={{ position: 'absolute', left: `${cursorX}%`, top: `${cursorY}%` }}>
+                        {renderPointerSvg(pointerScale, 1)}
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
           </div>
-        </div>
-      </GlassPanel>
+        </GlassPanel>
+
+        {/* P1 Screen-Studio 3D Pop-Out Magnifier Loupe + Curved SVG Callout Connector */}
+        {showLoupe && resolvedBox && (
+          <div
+            style={{
+              position: 'absolute',
+              left: '50%',
+              top: loupeBelow ? 'auto' : -88,
+              bottom: loupeBelow ? -112 : 'auto',
+              transform: `translate(-50%, 0) scale(${interpolate(loupePop, [0, 1], [0.84, 1])})`,
+              opacity: loupePop,
+              zIndex: 35,
+              pointerEvents: 'none',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            {resolvedBox.label && (
+              <div
+                style={{
+                  padding: '7px 20px',
+                  borderRadius: VISION_GLASS.radii.pill,
+                  background: theme.accent,
+                  color: '#FFFFFF',
+                  fontSize: isPortrait ? 21 : 19,
+                  fontWeight: 800,
+                  boxShadow: `0 10px 26px ${theme.accentGlow}`,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {resolvedBox.label}
+              </div>
+            )}
+
+            <GlassPanel
+              strong
+              highlighted
+              beam
+              borderRadius={22}
+              style={{
+                width: loupeW,
+                height: loupeH,
+                overflow: 'hidden',
+                border: `2.5px solid ${theme.accent}`,
+                boxShadow: `0 28px 64px rgba(15, 23, 42, 0.22), 0 0 36px ${theme.accentGlow}`,
+              }}
+            >
+              <div
+                style={{
+                  position: 'absolute',
+                  width: winWidth,
+                  height: aspectStageHeight,
+                  left: loupeW / 2 - targetPxX * loupeZoom,
+                  top: loupeH / 2 - targetPxY * loupeZoom,
+                  transform: `scale(${loupeZoom})`,
+                  transformOrigin: 'top left',
+                }}
+              >
+                {renderMedia()}
+              </div>
+            </GlassPanel>
+
+            <svg
+              width="140"
+              height="76"
+              viewBox="0 0 140 76"
+              style={{
+                position: 'absolute',
+                left: 36,
+                top: loupeBelow ? -64 : 'calc(100% - 8px)',
+                overflow: 'visible',
+              }}
+            >
+              <path
+                d={connectorD}
+                fill="none"
+                stroke={theme.accent}
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeDasharray={connectorEvolve.strokeDasharray}
+                strokeDashoffset={connectorEvolve.strokeDashoffset}
+              />
+            </svg>
+          </div>
+        )}
+      </div>
     </AbsoluteFill>
   );
 };

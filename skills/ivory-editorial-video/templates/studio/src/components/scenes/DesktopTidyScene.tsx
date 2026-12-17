@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import Matter from 'matter-js';
 import { CheckCircle2, FileText, FolderOpen, Image as ImageIcon, Package } from 'lucide-react';
 import { DesktopTidyProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
@@ -39,6 +40,67 @@ function getFileIcon(cat: 0 | 1 | 2, color: string) {
   return <FileText size={28} color={color} />;
 }
 
+interface BodyPose {
+  x: number;
+  y: number;
+  rotDeg: number;
+}
+
+/**
+ * Deterministic pre-baked matter-js rigid body drop simulation.
+ * Identical across parallel headless Remotion worker threads.
+ */
+function simulatePhysicsDrop(
+  count: number,
+  winWidth: number,
+  floorY: number,
+  totalSteps: number,
+): BodyPose[][] {
+  const engine = Matter.Engine.create({
+    gravity: { x: 0, y: 1.25, scale: 0.001 },
+  });
+
+  const wallOpts = { isStatic: true, restitution: 0.4, friction: 0.35 };
+  const ground = Matter.Bodies.rectangle(winWidth / 2, floorY + 24, winWidth + 80, 48, wallOpts);
+  const leftWall = Matter.Bodies.rectangle(-24, floorY / 2, 48, floorY * 2, wallOpts);
+  const rightWall = Matter.Bodies.rectangle(winWidth + 24, floorY / 2, 48, floorY * 2, wallOpts);
+  Matter.Composite.add(engine.world, [ground, leftWall, rightWall]);
+
+  const cardW = 216;
+  const cardH = 66;
+  const bodies: Matter.Body[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const col = i % 3;
+    const row = Math.floor(i / 3);
+    const startX = winWidth * (0.2 + col * 0.3) + ((i * 29) % 44 - 22);
+    const startY = 90 + row * 105 - (i % 2) * 35;
+    const b = Matter.Bodies.rectangle(startX, startY, cardW, cardH, {
+      restitution: 0.46,
+      friction: 0.25,
+      frictionAir: 0.016,
+      chamfer: { radius: 12 },
+    });
+    Matter.Body.setAngle(b, ((i % 2 === 0 ? 1 : -1) * (0.06 + (i % 3) * 0.04)));
+    Matter.Body.setAngularVelocity(b, (i % 2 === 0 ? 1 : -1) * 0.025);
+    bodies.push(b);
+  }
+  Matter.Composite.add(engine.world, bodies);
+
+  const history: BodyPose[][] = [];
+  for (let s = 0; s <= totalSteps; s++) {
+    history.push(
+      bodies.map((b) => ({
+        x: b.position.x - cardW / 2,
+        y: b.position.y - cardH / 2,
+        rotDeg: (b.angle * 180) / Math.PI,
+      })),
+    );
+    Matter.Engine.update(engine, 1000 / 30);
+  }
+  return history;
+}
+
 export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
   heading,
   files,
@@ -47,6 +109,7 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
   scanStartSec,
   flyStartSec,
   doneAtSec,
+  physicsDrop = true,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames, width, height } = useVideoConfig();
@@ -58,15 +121,24 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
   const scatterSlots = isPortrait ? SCATTER_SLOTS_9X16 : SCATTER_SLOTS_16X9;
   const folderTargetsX = isPortrait ? [180, 480, 780] : [250, 720, 1190];
   const folderTargetY = isPortrait ? 720 : 585;
+  const floorY = isPortrait ? 650 : 520;
 
   const total = Math.max(durationInFrames, 75);
   const fScanStart = useCueFrame(scanStartSec, Math.round(total * 0.14));
-  const fFlyStart = Math.max(fScanStart + 6, useCueFrame(flyStartSec, Math.round(total * 0.24)));
-  const fDone = Math.max(fFlyStart + 24, useCueFrame(doneAtSec, Math.round(total * 0.72)));
+  const fFlyStart = Math.max(fScanStart + 6, useCueFrame(flyStartSec, Math.round(total * 0.28)));
+  const fDone = Math.max(fFlyStart + 24, useCueFrame(doneAtSec, Math.round(total * 0.74)));
   const fFlySpan = Math.max(24, fDone - fFlyStart - 6);
 
   const items = files.slice(0, scatterSlots.length);
   const popFrames = items.map((_, idx) => Math.round(fFlyStart + (fFlySpan * idx) / Math.max(items.length, 1)));
+
+  const physicsHistory = useMemo(
+    () =>
+      physicsDrop
+        ? simulatePhysicsDrop(items.length, winWidth, floorY, Math.max(fFlyStart + fFlySpan + 4, 90))
+        : [],
+    [physicsDrop, items.length, winWidth, floorY, fFlyStart, fFlySpan],
+  );
 
   const fScanEnd = Math.max(fScanStart + 24, fFlyStart + 16);
   const scanX = interpolate(frame, [fScanStart, fScanEnd], [-120, winWidth + 120], {
@@ -123,11 +195,9 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundImage: theme.isDark
-              ? 'radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)'
-              : 'radial-gradient(rgba(37,99,235,0.11) 1.2px, transparent 1.2px)',
+            backgroundImage: 'radial-gradient(rgba(37,99,235,0.11) 1.2px, transparent 1.2px)',
             backgroundSize: '30px 30px',
-            backgroundColor: theme.isDark ? 'rgba(15, 22, 36, 0.35)' : 'rgba(239, 244, 255, 0.42)',
+            backgroundColor: 'rgba(239, 244, 255, 0.42)',
             pointerEvents: 'none',
           }}
         />
@@ -153,7 +223,7 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
         >
           <span>Desktop · WorkBuddy 智能归档引擎</span>
           <span style={{ color: theme.accent }}>
-            {frame >= fDone ? '✓ 整理完毕 · 桌面已清爽' : frame >= fFlyStart ? '⚡ 正在智能分类归档...' : '扫描桌面散落文件...'}
+            {frame >= fDone ? '✓ 整理完毕 · 桌面已清爽' : frame >= fFlyStart ? '⚡ 磁力吸收入库...' : '物理堆叠中的凌乱文件...'}
           </span>
         </div>
 
@@ -162,6 +232,12 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
         {items.map((file, idx) => {
           const slot = scatterSlots[idx];
           const startF = popFrames[idx];
+          const simIdx = Math.min(frame, startF, Math.max(0, physicsHistory.length - 1));
+          const basePose: BodyPose =
+            physicsDrop && physicsHistory.length > 0
+              ? physicsHistory[simIdx][idx]
+              : { x: slot.x, y: slot.y, rotDeg: slot.rot };
+
           const fly = spring({
             frame: Math.max(0, frame - startF),
             fps,
@@ -170,10 +246,10 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
 
           const targetX = folderTargetsX[file.category] - 110;
           const targetY = folderTargetY - 36;
-          const x = interpolate(fly, [0, 1], [slot.x, targetX]);
-          const yLift = Math.sin(fly * Math.PI) * -75;
-          const y = interpolate(fly, [0, 1], [slot.y, targetY]) + yLift;
-          const rot = interpolate(fly, [0, 1], [slot.rot, 0]);
+          const x = interpolate(fly, [0, 1], [basePose.x, targetX]);
+          const yLift = Math.sin(fly * Math.PI) * -90;
+          const y = interpolate(fly, [0, 1], [basePose.y, targetY]) + yLift;
+          const rot = interpolate(fly, [0, 1], [basePose.rotDeg, 0]);
           const scale = interpolate(fly, [0, 0.75, 1], [1, 0.9, 0.35]);
           const opacity = interpolate(fly, [0, 0.82, 1], [1, 0.95, 0]);
 
@@ -184,7 +260,7 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
                 position: 'absolute',
                 left: 0,
                 top: 0,
-                width: 220,
+                width: 216,
                 padding: '14px 18px',
                 borderRadius: 16,
                 background: theme.cardFillStrong,
@@ -193,7 +269,7 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 12,
-                transform: `translate(${x}px, ${y}px) rotate(${rot}deg) scale(${scale})`,
+                transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`,
                 opacity,
                 zIndex: 10,
               }}
@@ -292,7 +368,7 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
               borderRadius: VISION_GLASS.radii.pill,
               background: theme.accent,
               color: '#FFFFFF',
-              fontSize: isPortrait ? 34 : 34,
+              fontSize: 34,
               fontWeight: 900,
               boxShadow: `0 18px 46px ${theme.accentGlow}`,
               opacity: donePop,

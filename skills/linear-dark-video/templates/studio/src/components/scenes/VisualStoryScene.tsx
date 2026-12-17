@@ -1,21 +1,25 @@
 import React from 'react';
-import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Img, OffthreadVideo, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { CheckCircle2, Sparkles, AlertTriangle } from 'lucide-react';
 import { VisualStoryProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
 import { cueSecToFrame, useSceneTiming } from '../SceneTimingContext';
 import { SfxAudio } from '../SfxAudio';
-import { RoughAnnotation } from '../RoughAnnotation';
+import { SplitTextReveal } from '../SplitTextReveal';
+import { DepthParallaxPlate } from '../DepthParallaxPlate';
 
 export const VisualStoryScene: React.FC<VisualStoryProps> = ({
   imageSrc,
+  mediaType = 'image',
+  depthMapSrc,
+  videoSrc,
+  parallaxStrength = 0.032,
   kicker,
   headline,
   highlight,
   subcopy,
   chips = [],
-  surface = 'light',
   kenBurns = 'zoom-in',
 }) => {
   const frame = useCurrentFrame();
@@ -23,7 +27,6 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
   const theme = useTheme();
   const { startSec } = useSceneTiming();
   const isPortrait = height > width;
-  const isDarkSurface = surface === 'midnight' || surface === 'crimson' || theme.isDark;
 
   const t = frame / Math.max(durationInFrames, 1);
   const imgScale =
@@ -37,39 +40,50 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
     fps,
     config: VISION_GLASS.spring.smooth,
   });
-  const hlProgress = interpolate(frame, [8, 24], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
 
   const chipFrames = chips.map((c, idx) =>
     cueSecToFrame(c.triggerSec, startSec, fps, Math.round(14 + idx * 24)),
   );
 
-  const inkMain = isDarkSurface ? '#F8FAFC' : theme.inkPrimary;
-  const inkSub = isDarkSurface ? '#CBD5E1' : theme.inkSecondary;
-  const accentPrimary = surface === 'crimson' ? '#FB7185' : isDarkSurface ? '#60A5FA' : theme.accent;
+  const inkMain = theme.inkPrimary;
+  const inkSub = theme.inkSecondary;
+  const accentPrimary = theme.accent;
 
-  const renderHeadline = () => {
-    if (!highlight || !headline.includes(highlight)) return headline;
-    const parts = headline.split(highlight);
+  const renderVisualBackdrop = () => {
+    if (mediaType === 'video' && videoSrc) {
+      const resolvedVideo = videoSrc.startsWith('http') ? videoSrc : staticFile(videoSrc);
+      return (
+        <OffthreadVideo
+          muted
+          src={resolvedVideo}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+          }}
+        />
+      );
+    }
+    if (mediaType === 'depth-2.5d' && depthMapSrc) {
+      return (
+        <DepthParallaxPlate
+          imageSrc={imageSrc}
+          depthMapSrc={depthMapSrc}
+          parallaxStrength={parallaxStrength}
+          kenBurns={kenBurns}
+        />
+      );
+    }
     return (
-      <>
-        {parts[0]}
-        <span style={{ color: accentPrimary, position: 'relative', display: 'inline-block' }}>
-          <span style={{ position: 'relative', zIndex: 2 }}>{highlight}</span>
-          <RoughAnnotation
-            kind="highlight"
-            width={Math.max(140, highlight.length * (isPortrait ? 52 : 58))}
-            height={28}
-            color={accentPrimary}
-            progress={hlProgress}
-            seed={14}
-            style={{ position: 'absolute', left: -4, bottom: 2, zIndex: 1 }}
-          />
-        </span>
-        {parts.slice(1).join(highlight)}
-      </>
+      <Img
+        src={imageSrc.startsWith('http') ? imageSrc : staticFile(imageSrc)}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          transform: `scale(${imgScale.toFixed(4)}) translateY(${imgY.toFixed(1)}px)`,
+        }}
+      />
     );
   };
 
@@ -79,25 +93,14 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
         <SfxAudio key={i} name="pop.wav" fromFrame={cf} durationFrames={10} volume={0.22} />
       ))}
 
-      {/* Full-bleed high-craft 3D artwork plate with subtle Ken Burns */}
-      <AbsoluteFill>
-        <Img
-          src={imageSrc.startsWith('http') ? imageSrc : staticFile(imageSrc)}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            transform: `scale(${imgScale.toFixed(4)}) translateY(${imgY.toFixed(1)}px)`,
-          }}
-        />
-      </AbsoluteFill>
+      {/* Visual Backing Layer (2.5D RTX Depth Parallax / AI Video B-Roll / Ken Burns Plate) */}
+      <AbsoluteFill>{renderVisualBackdrop()}</AbsoluteFill>
 
-      {/* Directional contrast scrim so typography is always razor-sharp */}
+      {/* Pure-Light Airy Pearl-Mist Directional Scrim for High Legibility */}
       <AbsoluteFill
         style={{
-          background: isDarkSurface
-            ? 'linear-gradient(180deg, rgba(6,11,25,0.78) 0%, rgba(6,11,25,0.22) 48%, rgba(6,11,25,0.88) 86%, rgba(6,11,25,0.94) 100%)'
-            : 'linear-gradient(180deg, rgba(238,242,249,0.90) 0%, rgba(238,242,249,0.18) 46%, rgba(238,242,249,0.82) 78%, rgba(238,242,249,0.95) 100%)',
+          background:
+            'linear-gradient(180deg, rgba(242,246,253,0.92) 0%, rgba(242,246,253,0.16) 44%, rgba(238,242,249,0.78) 76%, rgba(238,242,249,0.96) 100%)',
         }}
       />
 
@@ -117,8 +120,8 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
             alignItems: isPortrait ? 'center' : 'flex-start',
             textAlign: isPortrait ? 'center' : 'left',
             gap: isPortrait ? 18 : 20,
-            transform: `translateY(${interpolate(enter, [0, 1], [24, 0])}px)`,
-            opacity: enter,
+            transform: `translateY(${interpolate(enter, [0, 1], [18, 0])}px)`,
+            opacity: Math.max(0.2, enter),
           }}
         >
           {kicker && (
@@ -129,7 +132,7 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
                 gap: 8,
                 padding: '9px 22px',
                 borderRadius: VISION_GLASS.radii.pill,
-                background: isDarkSurface ? 'rgba(37, 99, 235, 0.24)' : 'rgba(255, 255, 255, 0.88)',
+                background: 'rgba(255, 255, 255, 0.90)',
                 border: `1.5px solid ${accentPrimary}`,
                 color: accentPrimary,
                 fontSize: isPortrait ? 24 : 22,
@@ -144,15 +147,22 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
 
           <div
             style={{
-              fontSize: isPortrait ? 68 : 76,
+              fontSize: isPortrait ? 66 : 74,
               fontWeight: 900,
-              lineHeight: 1.18,
+              lineHeight: 1.2,
               color: inkMain,
               letterSpacing: '-0.01em',
-              textShadow: isDarkSurface ? '0 8px 28px rgba(0,0,0,0.45)' : 'none',
             }}
           >
-            {renderHeadline()}
+            <SplitTextReveal
+              text={headline}
+              highlight={highlight}
+              highlightColor={accentPrimary}
+              baseColor={inkMain}
+              delayFrames={2}
+              staggerFrames={2}
+              style={{ justifyContent: isPortrait ? 'center' : 'flex-start' }}
+            />
           </div>
 
           {subcopy && (
@@ -170,7 +180,7 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
           )}
         </div>
 
-        {/* Bottom Glass Chips — Always visible, illuminating on exact triggerSec */}
+        {/* Bottom Glass Chips — Always visible, illuminating cleanly on exact triggerSec */}
         {chips.length > 0 && (
           <div
             style={{
@@ -190,7 +200,7 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
                 config: VISION_GLASS.spring.snappy,
               });
               const isAlertChip = chip.tone === 'alert';
-              const chipAccent = isAlertChip ? '#EF4444' : accentPrimary;
+              const chipAccent = isAlertChip ? '#E11D48' : accentPrimary;
 
               return (
                 <div
@@ -199,28 +209,18 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
                     flex: isPortrait ? undefined : 1,
                     padding: isPortrait ? '22px 28px' : '22px 26px',
                     borderRadius: 24,
-                    background: isDarkSurface
-                      ? isLit
-                        ? 'rgba(15, 25, 52, 0.88)'
-                        : 'rgba(15, 23, 42, 0.56)'
-                      : isLit
-                        ? 'rgba(255, 255, 255, 0.94)'
-                        : 'rgba(255, 255, 255, 0.68)',
-                    border: isLit
-                      ? `2px solid ${chipAccent}`
-                      : isDarkSurface
-                        ? '1px solid rgba(255,255,255,0.14)'
-                        : '1px solid rgba(255,255,255,0.85)',
+                    background: isLit ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.72)',
+                    border: isLit ? `2px solid ${chipAccent}` : '1px solid rgba(255,255,255,0.9)',
                     boxShadow: isLit
-                      ? `0 16px 36px ${isAlertChip ? 'rgba(239,68,68,0.28)' : theme.accentGlow}`
-                      : '0 8px 24px rgba(15,23,42,0.08)',
+                      ? `0 16px 36px ${isAlertChip ? 'rgba(225,29,72,0.2)' : theme.accentGlow}`
+                      : '0 8px 24px rgba(15,23,42,0.06)',
                     backdropFilter: 'blur(20px)',
                     WebkitBackdropFilter: 'blur(20px)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 16,
-                    opacity: isLit ? 1 : 0.62,
-                    transform: `scale(${isLit ? interpolate(pop, [0, 1], [0.96, 1.02]) : 0.97})`,
+                    opacity: isLit ? 1 : 0.68,
+                    transform: `scale(${isLit ? interpolate(pop, [0, 1], [0.96, 1.02]) : 0.98})`,
                   }}
                 >
                   <div
@@ -239,25 +239,11 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
                     {isAlertChip ? <AlertTriangle size={24} /> : <CheckCircle2 size={24} />}
                   </div>
                   <div style={{ flex: 1 }}>
-                    <div
-                      style={{
-                        fontSize: isPortrait ? 28 : 24,
-                        fontWeight: 800,
-                        color: inkMain,
-                        lineHeight: 1.3,
-                      }}
-                    >
+                    <div style={{ fontSize: isPortrait ? 28 : 24, fontWeight: 800, color: inkMain, lineHeight: 1.3 }}>
                       {chip.label}
                     </div>
                     {chip.sublabel && (
-                      <div
-                        style={{
-                          fontSize: isPortrait ? 21 : 18,
-                          fontWeight: 600,
-                          color: inkSub,
-                          marginTop: 4,
-                        }}
-                      >
+                      <div style={{ fontSize: isPortrait ? 21 : 18, fontWeight: 600, color: inkSub, marginTop: 4 }}>
                         {chip.sublabel}
                       </div>
                     )}

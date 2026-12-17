@@ -68,8 +68,10 @@ export interface HeroHookProps {
   highlight?: string;
   subtitle: string;
   pills?: string[];
-  /** Show subtle 3D wireframe spatial accent behind the hero card */
+  /** Show subtle 3D optical refractive glass solids behind the hero card */
   show3D?: boolean;
+  /** Optional local or remote Rive .riv animation accent */
+  riveSrc?: string;
 }
 
 export interface VisualStoryChip {
@@ -81,6 +83,11 @@ export interface VisualStoryChip {
 
 export interface VisualStoryProps {
   imageSrc: string;
+  /** Plate rendering mode: static image with Ken Burns, RTX 2.5D depth parallax, or dynamic AI I2V video */
+  mediaType?: 'image' | 'depth-2.5d' | 'video';
+  depthMapSrc?: string;
+  videoSrc?: string;
+  parallaxStrength?: number;
   kicker?: string;
   headline: string;
   highlight?: string;
@@ -96,6 +103,7 @@ export interface WorkflowNode {
   sublabel?: string;
   icon?: 'mic' | 'sparkles' | 'scissors' | 'film' | 'layers' | 'cpu';
   lottie?: LottieIconName;
+  riveSrc?: string;
   active?: boolean;
   triggerSec?: number;
 }
@@ -119,6 +127,9 @@ export interface FocusCue extends FocusBox {
   zoomScale?: number;
   clickRipple?: boolean;
   roughOutline?: boolean;
+  /** Pop out an isolated 3D frosted magnifier card over the active UI target */
+  loupe?: boolean;
+  loupeZoom?: number;
 }
 
 export interface AssetShowcaseProps {
@@ -196,6 +207,8 @@ export interface DesktopTidyProps {
   scanStartSec?: number;
   flyStartSec?: number;
   doneAtSec?: number;
+  /** Enable deterministic matter-js rigid-body drop physics before magnetic tidy */
+  physicsDrop?: boolean;
 }
 
 export interface CardCarouselItem {
@@ -235,7 +248,6 @@ export type SceneItem = SceneType & {
   transition?: SceneTransitionKind;
   cameraCues?: CameraCue[];
   callouts?: VoiceCallout[];
-  /** Concise key takeaway (optional summary metadata) */
   takeaway?: string;
   takeawayTag?: string;
 };

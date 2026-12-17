@@ -3,6 +3,8 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { noise2D } from '@remotion/noise';
 import { makeCircle } from '@remotion/shapes';
 import { useTheme } from '../theme/ThemeContext';
+import { LiquidSilkShader } from './LiquidSilkShader';
+import { LightLeak } from '@remotion/light-leaks';
 
 const PARTICLES = [
   { x: 10, y: 18, size: 12, phase: 0.2 },
@@ -19,7 +21,10 @@ const PARTICLES = [
   { x: 88, y: 14, size: 26, phase: 3.7 },
 ];
 
-export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = false }) => {
+export const SpatialBackground: React.FC<{ subtle?: boolean; enableShader?: boolean }> = ({
+  subtle = false,
+  enableShader = true,
+}) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const theme = useTheme();
@@ -37,7 +42,24 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
         overflow: 'hidden',
       }}
     >
-      {/* 5.0 Animated 3D Perspective Spatial Floor Grid */}
+      {/* 7.0 Frame-Deterministic GLSL Liquid Silk Background */}
+      {enableShader && !subtle && <LiquidSilkShader />}
+
+      {/* Subtle @remotion/light-leaks layered BEHIND foreground cards & text */}
+      {!subtle && (
+        <AbsoluteFill
+          style={{
+            opacity: theme.isDark ? 0.18 : 0.14,
+            mixBlendMode: 'screen',
+            pointerEvents: 'none',
+            zIndex: 1,
+          }}
+        >
+          <LightLeak seed={Math.floor(frame / 180) + 1} hueShift={theme.isDark ? 195 : 215} />
+        </AbsoluteFill>
+      )}
+
+      {/* 3D Perspective Spatial Floor Grid */}
       <div
         style={{
           position: 'absolute',
@@ -47,6 +69,7 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
           height: '62%',
           perspective: '580px',
           pointerEvents: 'none',
+          zIndex: 1,
         }}
       >
         <div
@@ -57,12 +80,12 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
             transformOrigin: '50% 100%',
             backgroundImage: theme.isDark
               ? `linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, ${theme.accentBorder} 1px, transparent 1px)`
-              : `linear-gradient(to right, rgba(37,99,235,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(37,99,235,0.10) 1px, transparent 1px)`,
+              : `linear-gradient(to right, rgba(37,99,235,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(37,99,235,0.09) 1px, transparent 1px)`,
             backgroundSize: '72px 72px',
             backgroundPosition: `0px ${gridShiftY}px`,
-            WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.85) 15%, rgba(0,0,0,0) 92%)',
-            maskImage: 'linear-gradient(to top, rgba(0,0,0,0.85) 15%, rgba(0,0,0,0) 92%)',
-            opacity: subtle ? 0.55 : 0.9,
+            WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.8) 15%, rgba(0,0,0,0) 92%)',
+            maskImage: 'linear-gradient(to top, rgba(0,0,0,0.8) 15%, rgba(0,0,0,0) 92%)',
+            opacity: subtle ? 0.5 : 0.78,
           }}
         />
       </div>
@@ -75,6 +98,7 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
             backgroundImage: 'radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px)',
             backgroundSize: '28px 28px',
             opacity: 0.45,
+            zIndex: 1,
           }}
         />
       )}
@@ -87,6 +111,7 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
             backgroundImage:
               'linear-gradient(to right, rgba(20,20,20,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(20,20,20,0.045) 1px, transparent 1px)',
             backgroundSize: '42px 42px',
+            zIndex: 1,
           }}
         />
       )}
@@ -100,9 +125,10 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
               backgroundImage:
                 'linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)',
               backgroundSize: '120px 120px',
+              zIndex: 1,
             }}
           />
-          <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, opacity: 0.35 }}>
+          <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, opacity: 0.35, zIndex: 1 }}>
             <defs>
               <pattern id="crosshairs" width="240" height="240" patternUnits="userSpaceOnUse">
                 <path d="M114 120 H126 M120 114 V126" stroke="#FFFFFF" strokeWidth="1.2" />
@@ -121,6 +147,7 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
             backgroundImage:
               'linear-gradient(to right, rgba(52,211,153,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(52,211,153,0.07) 1px, transparent 1px)',
             backgroundSize: '64px 64px',
+            zIndex: 1,
           }}
         />
       )}
@@ -135,7 +162,8 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
           borderRadius: '50%',
           background: `radial-gradient(circle, ${theme.orbColors[0]} 0%, rgba(0,0,0,0) 70%)`,
           filter: 'blur(44px)',
-          opacity: subtle ? 0.72 : 0.95,
+          opacity: subtle ? 0.65 : 0.72,
+          zIndex: 1,
         }}
       />
       <div
@@ -148,24 +176,11 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
           borderRadius: '50%',
           background: `radial-gradient(circle, ${theme.orbColors[1]} 0%, rgba(0,0,0,0) 70%)`,
           filter: 'blur(48px)',
-          opacity: subtle ? 0.68 : 0.9,
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          bottom: -260 + driftY * 0.5,
-          left: '28%',
-          width: 1120,
-          height: 840,
-          borderRadius: '50%',
-          background: `radial-gradient(circle, ${theme.orbColors[2]} 0%, rgba(0,0,0,0) 72%)`,
-          filter: 'blur(52px)',
-          opacity: subtle ? 0.65 : 0.85,
+          opacity: subtle ? 0.6 : 0.68,
+          zIndex: 1,
         }}
       />
 
-      {/* Dual-layer organic Perlin-noise drifting @remotion/shapes spatial rings & bokeh */}
       {PARTICLES.map((p, idx) => {
         const depthFactor = idx >= 10 ? 1.8 : 1.0;
         const nx = noise2D(`px-${idx}`, frame * 0.008, p.phase) * 2.8 * depthFactor;
@@ -183,8 +198,12 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
               position: 'absolute',
               left: `${p.x + nx}%`,
               top: `${p.y + ny}%`,
-              opacity: theme.isDark ? alpha * 0.55 : alpha * 0.78,
-              filter: idx >= 10 ? `blur(2px) drop-shadow(0 0 ${p.size}px ${theme.accentGlow})` : `drop-shadow(0 0 ${p.size}px ${theme.accentGlow})`,
+              opacity: theme.isDark ? alpha * 0.5 : alpha * 0.72,
+              filter:
+                idx >= 10
+                  ? `blur(2px) drop-shadow(0 0 ${p.size}px ${theme.accentGlow})`
+                  : `drop-shadow(0 0 ${p.size}px ${theme.accentGlow})`,
+              zIndex: 2,
             }}
           >
             <g transform="translate(2,2)">
@@ -198,17 +217,6 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
           </svg>
         );
       })}
-
-      {theme.bgType === 'warm-vignette' && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0.02) 0%, rgba(0,0,0,0.45) 100%)',
-          }}
-        />
-      )}
     </AbsoluteFill>
   );
 };

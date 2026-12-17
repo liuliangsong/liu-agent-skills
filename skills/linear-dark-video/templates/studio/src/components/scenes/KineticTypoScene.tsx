@@ -7,7 +7,12 @@ import { useTheme } from '../../theme/ThemeContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
 import { AnimatedPathAccent } from '../AnimatedPathAccent';
+import { SplitTextReveal } from '../SplitTextReveal';
 
+/**
+ * Pure-Light VisionOS KineticTypoScene:
+ * Vibrant coral-rose alert accents or sapphire glow set cleanly over airy pearl-mist glass.
+ */
 export const KineticTypoScene: React.FC<KineticTypoProps> = ({
   kicker,
   lines,
@@ -20,10 +25,10 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
   const theme = useTheme();
   const isPortrait = height > width;
 
-  const accentColor = mood === 'alert' ? '#FB7185' : theme.accent;
-  const pillFill = mood === 'alert' ? '#E11D48' : theme.accent;
-  const accentSoft = mood === 'alert' ? 'rgba(225, 29, 72, 0.22)' : theme.accentSoft;
-  const accentGlow = mood === 'alert' ? 'rgba(244, 63, 94, 0.36)' : theme.accentGlow;
+  const isAlert = mood === 'alert';
+  const accentColor = isAlert ? '#E11D48' : theme.accent;
+  const accentSoft = isAlert ? 'rgba(225, 29, 72, 0.12)' : theme.accentSoft;
+  const accentGlow = isAlert ? 'rgba(244, 63, 94, 0.24)' : theme.accentGlow;
 
   const shock = spring({
     frame,
@@ -33,41 +38,66 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
 
   const renderLine = (line: string, lineIdx: number) => {
     const enter = spring({
-      frame: Math.max(0, frame - lineIdx * 6),
+      frame: Math.max(0, frame - lineIdx * 7),
       fps,
       config: { damping: 15, stiffness: 180, mass: 0.8 },
     });
-    const y = interpolate(enter, [0, 1], [48, 0]);
-    const scale = interpolate(enter, [0, 1], [1.14, 1]);
-    const opacity = interpolate(enter, [0, 1], [0, 1]);
+    const scale = interpolate(enter, [0, 1], [1.08, 1]);
 
-    let content: React.ReactNode = line;
     if (emphasisWord && line.includes(emphasisWord)) {
       const parts = line.split(emphasisWord);
       const pillProg = spring({
-        frame: Math.max(0, frame - lineIdx * 6 - 4),
+        frame: Math.max(0, frame - lineIdx * 7 - 4),
         fps,
         config: VISION_GLASS.spring.snappy,
       });
-      content = (
-        <>
-          {parts[0]}
+      return (
+        <div
+          key={lineIdx}
+          style={{
+            fontSize: isPortrait ? (lines.length <= 2 ? 72 : 62) : lines.length <= 2 ? 86 : 72,
+            fontWeight: 900,
+            lineHeight: 1.28,
+            letterSpacing: '-0.02em',
+            color: theme.inkPrimary,
+            transform: `scale(${scale})`,
+            textAlign: 'center',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <SplitTextReveal
+            text={parts[0]}
+            baseColor={theme.inkPrimary}
+            delayFrames={lineIdx * 7}
+            staggerFrames={2}
+          />
           <span
             style={{
               display: 'inline-block',
               padding: isPortrait ? '4px 22px' : '4px 24px',
-              margin: '0 6px',
+              margin: '0 8px',
               borderRadius: 20,
-              background: pillFill,
+              background: accentColor,
               color: '#FFFFFF',
               boxShadow: `0 14px 36px ${accentGlow}`,
-              transform: `scale(${interpolate(pillProg, [0, 1], [0.88, 1.03])})`,
+              transform: `scale(${interpolate(pillProg, [0, 1], [0.85, 1.03])})`,
+              opacity: pillProg,
             }}
           >
             {emphasisWord}
           </span>
-          {parts.slice(1).join(emphasisWord)}
-        </>
+          {parts.slice(1).join(emphasisWord) && (
+            <SplitTextReveal
+              text={parts.slice(1).join(emphasisWord)}
+              baseColor={theme.inkPrimary}
+              delayFrames={lineIdx * 7 + 6}
+              staggerFrames={2}
+            />
+          )}
+        </div>
       );
     }
 
@@ -75,17 +105,21 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
       <div
         key={lineIdx}
         style={{
-          fontSize: isPortrait ? (lines.length <= 2 ? 74 : 64) : lines.length <= 2 ? 88 : 74,
+          fontSize: isPortrait ? (lines.length <= 2 ? 72 : 62) : lines.length <= 2 ? 86 : 72,
           fontWeight: 900,
           lineHeight: 1.28,
           letterSpacing: '-0.02em',
           color: theme.inkPrimary,
-          transform: `translateY(${y}px) scale(${scale})`,
-          opacity,
+          transform: `scale(${scale})`,
           textAlign: 'center',
         }}
       >
-        {content}
+        <SplitTextReveal
+          text={line}
+          baseColor={theme.inkPrimary}
+          delayFrames={lineIdx * 7}
+          staggerFrames={2}
+        />
       </div>
     );
   };
@@ -102,20 +136,22 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
       <SfxAudio name="hit.wav" fromFrame={0} durationFrames={22} volume={0.28} />
       {subnote && <SfxAudio name="pop.wav" fromFrame={18} durationFrames={12} volume={0.22} />}
 
+      {/* Soft Pastel Spotlight Ring behind floating card */}
       <div
         style={{
           position: 'absolute',
           width: isPortrait ? 840 : 780,
           height: isPortrait ? 840 : 780,
           borderRadius: '50%',
-          border: `3px solid ${accentColor}`,
-          transform: `scale(${interpolate(shock, [0, 1], [0.55, 1.25])})`,
-          opacity: interpolate(shock, [0, 0.3, 1], [0.65, 0.35, 0]),
+          background: `radial-gradient(circle, ${accentSoft} 0%, rgba(255,255,255,0) 68%)`,
+          border: `2.5px solid ${accentColor}`,
+          transform: `scale(${interpolate(shock, [0, 1], [0.55, 1.22])})`,
+          opacity: interpolate(shock, [0, 0.3, 1], [0.6, 0.35, 0]),
           pointerEvents: 'none',
         }}
       />
 
-      <Trail layers={3} lagInFrames={0.4} trailOpacity={0.24}>
+      <Trail layers={3} lagInFrames={0.4} trailOpacity={0.22}>
         <AbsoluteFill
           style={{
             alignItems: 'center',
