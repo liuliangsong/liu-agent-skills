@@ -6,4 +6,6 @@ __pycache__/
 *.sqlite3-*
 /OrbitCleaner/
 /vault/
-
+node_modules/
+.venv/
+skills/**/templates/**/out/
