@@ -114,57 +114,65 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
       />
 
       <Trail layers={3} lagInFrames={0.4} trailOpacity={0.24}>
-        <GlassPanel
-          strong
-          highlighted
-          borderRadius={36}
+        <AbsoluteFill
           style={{
-            width: 1380,
-            padding: '60px 72px',
-            display: 'flex',
-            flexDirection: 'column',
             alignItems: 'center',
-            gap: 24,
-            border: `2px solid ${accentColor}`,
-            boxShadow: `0 28px 68px ${accentGlow}, ${theme.shadowSpatial}`,
+            justifyContent: 'center',
+            padding: '90px 100px 135px',
           }}
         >
-          {kicker && (
-            <div
-              style={{
-                padding: '9px 26px',
-                borderRadius: VISION_GLASS.radii.pill,
-                background: accentSoft,
-                border: `1.5px solid ${accentColor}`,
-                color: accentColor,
-                fontSize: 24,
-                fontWeight: 800,
-                letterSpacing: '0.06em',
-              }}
-            >
-              {kicker}
+          <GlassPanel
+            strong
+            highlighted
+            borderRadius={36}
+            style={{
+              width: 1380,
+              padding: '60px 72px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 24,
+              border: `2px solid ${accentColor}`,
+              boxShadow: `0 28px 68px ${accentGlow}, ${theme.shadowSpatial}`,
+            }}
+          >
+            {kicker && (
+              <div
+                style={{
+                  padding: '9px 26px',
+                  borderRadius: VISION_GLASS.radii.pill,
+                  background: accentSoft,
+                  border: `1.5px solid ${accentColor}`,
+                  color: accentColor,
+                  fontSize: 24,
+                  fontWeight: 800,
+                  letterSpacing: '0.06em',
+                }}
+              >
+                {kicker}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center' }}>
+              {lines.map((l, i) => renderLine(l, i))}
             </div>
-          )}
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center' }}>
-            {lines.map((l, i) => renderLine(l, i))}
-          </div>
+            <AnimatedPathAccent width={280} height={18} pathD="M 8 13 Q 140 2 272 11" color={accentColor} delayFrames={10} />
 
-          <AnimatedPathAccent width={280} height={18} pathD="M 8 13 Q 140 2 272 11" color={accentColor} delayFrames={10} />
-
-          {subnote && (
-            <div
-              style={{
-                fontSize: 30,
-                fontWeight: 600,
-                color: theme.inkSecondary,
-                textAlign: 'center',
-              }}
-            >
-              {subnote}
-            </div>
-          )}
-        </GlassPanel>
+            {subnote && (
+              <div
+                style={{
+                  fontSize: 30,
+                  fontWeight: 600,
+                  color: theme.inkSecondary,
+                  textAlign: 'center',
+                }}
+              >
+                {subnote}
+              </div>
+            )}
+          </GlassPanel>
+        </AbsoluteFill>
       </Trail>
     </AbsoluteFill>
   );
