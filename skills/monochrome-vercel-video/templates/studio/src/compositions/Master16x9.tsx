@@ -8,6 +8,7 @@ import { SceneRenderer } from '../components/SceneRenderer';
 import { SubtitleBar } from '../components/SubtitleBar';
 import { FilmOverlay } from '../components/FilmOverlay';
 import { VoiceVisualizer } from '../components/VoiceVisualizer';
+import { CinematicAudioLayer } from '../components/CinematicAudioLayer';
 
 export type CompositionProps = {
   data: StoryboardData;
@@ -37,9 +38,11 @@ export const Master16x9: React.FC<CompositionProps> = ({
             }
           />
         )}
-        {bgmVolume > 0 && (
-          <Audio src={staticFile('sfx/bgm_ambient.mp3')} loop volume={bgmVolume} />
-        )}
+        <CinematicAudioLayer
+          scenes={data.scenes}
+          bgmVolume={bgmVolume}
+          audioBeats={data.meta.audioBeats}
+        />
         <ChapterPill chapters={data.chapters} compact={compactChrome} />
         {showSubtitle && vizAudioSrc && (
           <div style={{ position: 'absolute', top: 42, right: 48, zIndex: 45 }}>

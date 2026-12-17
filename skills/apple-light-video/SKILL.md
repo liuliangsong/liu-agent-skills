@@ -6,7 +6,7 @@ description: >-
 
 # Apple 暖瓷极简风 · VisionGlass 2.0 AI Video Skill (`theme: "apple-light"`)
 
-Self-contained 7.0 Pure-Light Master & Multi-Engine VFX video skill with **Step 0 automated environment preflight & smart CUDA/CPU bootstrap**, Python audio rough-cut pipeline (`./scripts/`), procedural SFX & ambient BGM (`./scripts/gen_sfx.py`), and the bundled 7-theme Remotion 4 template (`./templates/studio/`) featuring `@remotion/transitions`, `CameraRig`, word-level karaoke captions, and 8 interactive scene components.
+Self-contained 8.0 Studio Pro Hybrid VFX video skill with **Step 0 automated environment preflight & smart CUDA/CPU bootstrap**, Python audio rough-cut pipeline (`./scripts/`), procedural SFX & ambient BGM (`./scripts/gen_sfx.py`), and the bundled 7-theme Remotion 4 template (`./templates/studio/`) featuring `@remotion/transitions`, `CameraRig`, word-level karaoke captions, and 8 interactive scene components.
 
 Locked Remotion theme ID: **`apple-light`** (set `"theme": "apple-light"` inside `meta` of `storyboard.json`).
 
@@ -47,7 +47,7 @@ Optional true voice-ducked BGM mix (`mixed_master.wav`, set `bgmVolume: 0` when 
 <venv-python> ./scripts/mix_audio.py --voice <workspace>/episodes/<slug>/output/clean.wav --bgm <workspace>/studio/public/sfx/bgm_ambient.mp3 --output <workspace>/episodes/<slug>/output/mixed_master.wav
 ```
 
-### Step 4: Author 7.0 `storyboard.json` (`Noto Sans SC` + `@remotion/motion-blur` + `@remotion/paths` + `@remotion/noise`) (`theme: "apple-light"`)
+### Step 4: Author 8.0 `storyboard.json` (`Noto Sans SC` + `@remotion/motion-blur` + `@remotion/paths` + `@remotion/noise`) (`theme: "apple-light"`)
 Read [design-tokens.md](./references/design-tokens.md) and [storyboard-schema.md](./references/storyboard-schema.md).
 - Preserve `words[]` on every caption in `aligned_captions.json` for word-by-word karaoke tracking.
 - Mix interactive 2.0 scenes (`kinetic-typo`, `chat-typing`, `desktop-tidy`) with `hero-hook`, `workflow-flow`, `asset-showcase`, `metric-compare`, and `chapter-card` (change scene every 3–8 seconds; set `"theme": "apple-light"`, `"bgmVolume": 0.12`, `"enableSfx": true`).
@@ -80,7 +80,13 @@ pnpm exec remotion still Cover3x4 ../episodes/<slug>/output/cover_3x4.png --prop
 - Zero-blank cue illumination across `MetricCompareScene`, `WorkflowFlowScene`, and `VisualStoryScene`
 
 
-### 7.0 Pure-Light Master & Multi-Engine VFX Capabilities
+### 8.0 Studio Pro Hybrid VFX Capabilities
 - GLSL Liquid Silk Shader (`LiquidSilkShader.tsx`), Optical 3D Glass (`MeshPhysicalMaterial`), and `SplitTextReveal` choreography
 - Screen-Studio 3D Pop-out Loupe Magnifier (`loupe: true`) + Bezier cursor trail
 - RTX GPU Depth Anything V2 2.5D Parallax (`gen_depth.py` + `DepthParallaxPlate.tsx`), deterministic `matter-js` physics, and `@remotion/rive` (`RiveBadge.tsx`)
+
+
+### 8.0 Studio Pro Hybrid VFX Capabilities
+- Headless RTX 4060 Blender Cycles OptiX ray-traced 3D glass B-roll (`gen_blender_3d.py`)
+- `InfiniteStageScene` continuous 3D camera flights + velocity-coupled SVG directional motion blur (`whip-pan`, `match-zoom`)
+- `CinematicAudioLayer` dramatic BGM silence drop + `riser.wav` / `sub_drop.wav` / `shimmer_glass.wav` + DaVinci FCPXML / JianYing exporter (`export_nle.py`)

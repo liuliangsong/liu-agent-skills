@@ -130,6 +130,97 @@ def gen_chime() -> list[float]:
     return out
 
 
+def gen_riser() -> list[float]:
+    """0.95s cinematic air-sweep + fifth-harmonic swell for pre-punchline tension."""
+    dur = 0.95
+    n = int(SR * dur)
+    rng = random.Random(2026)
+    lp1, lp2 = 0.0, 0.0
+    phase1 = 0.0
+    phase2 = 0.0
+    out: list[float] = []
+    for i in range(n):
+        u = i / max(1, n - 1)
+        env = (u ** 2.3) * (1.0 - max(0.0, (u - 0.94) / 0.06))
+        cutoff = 0.03 + 0.36 * (u ** 1.7)
+        noise = rng.uniform(-1.0, 1.0)
+        lp1 += cutoff * (noise - lp1)
+        lp2 += (cutoff * 0.58) * (lp1 - lp2)
+        air = (lp1 - lp2) * 1.9
+
+        freq1 = 220.0 + 440.0 * (u ** 1.6)
+        freq2 = freq1 * 1.498
+        phase1 += 2 * math.pi * freq1 / SR
+        phase2 += 2 * math.pi * freq2 / SR
+        harm = math.sin(phase1) * 0.28 + math.sin(phase2) * 0.18
+        out.append((air + harm) * env * 0.72)
+    return out
+
+
+def gen_sub_drop() -> list[float]:
+    """0.65s cinema sub-bass impact (72Hz -> 28Hz) + crisp glass transient."""
+    dur = 0.65
+    n = int(SR * dur)
+    phase = 0.0
+    out: list[float] = []
+    for i in range(n):
+        t = i / SR
+        u = i / max(1, n - 1)
+        freq = 72.0 - 44.0 * (u ** 0.42)
+        phase += 2 * math.pi * freq / SR
+        sub_env = math.exp(-u * 4.4) * min(1.0, u * 55.0)
+        sub = math.sin(phase) * 0.85 + math.sin(phase * 2.0) * 0.18 * math.exp(-u * 8.0)
+        click_env = math.exp(-u * 38.0)
+        transient = math.sin(2 * math.pi * 1950.0 * t) * 0.32 * click_env
+        out.append(sub * sub_env * 0.9 + transient)
+    return out
+
+
+def gen_shimmer_glass() -> list[float]:
+    """0.75s Apple VisionOS crystalline pentatonic glass shimmer."""
+    dur = 0.75
+    n = int(SR * dur)
+    freqs = [1046.50, 1567.98, 2349.32, 2637.02]  # C6, G6, D7, E7
+    out: list[float] = []
+    for i in range(n):
+        t = i / SR
+        u = i / max(1, n - 1)
+        val = 0.0
+        for idx, f in enumerate(freqs):
+            delay = idx * 0.035
+            if t < delay:
+                continue
+            lt = t - delay
+            trem = 0.84 + 0.16 * math.sin(2 * math.pi * 9.0 * lt)
+            env = math.exp(-lt * 4.6) * min(1.0, lt * 75.0)
+            val += math.sin(2 * math.pi * f * lt) * env * trem * (0.28 / (1 + idx * 0.22))
+        tail = 1.0 - max(0.0, (u - 0.85) / 0.15)
+        out.append(val * tail * 0.85)
+    return out
+
+
+def gen_typing_mech() -> list[float]:
+    """0.22s crisp 3-key tactile mechanical switch cluster."""
+    dur = 0.22
+    n = int(SR * dur)
+    rng = random.Random(314)
+    triggers = [0.0, 0.068, 0.135]
+    out = [0.0] * n
+    for t0 in triggers:
+        start_idx = int(t0 * SR)
+        for j in range(int(0.04 * SR)):
+            idx = start_idx + j
+            if idx >= n:
+                break
+            u = j / (0.04 * SR)
+            lt = j / SR
+            env = math.exp(-u * 13.0) * min(1.0, u * 45.0)
+            body = math.sin(2 * math.pi * 740.0 * lt) * 0.42 + math.sin(2 * math.pi * 2250.0 * lt) * 0.22
+            snap = rng.uniform(-0.22, 0.22) * math.exp(-u * 24.0)
+            out[idx] += (body + snap) * env * 0.58
+    return out
+
+
 def gen_ambient_bgm(dur_sec: float = 32.0) -> list[float]:
     """Generate a seamless 32s warm minimalist tech ambient pad loop (Cmaj9-Am9-Fmaj9-G6)."""
     n = int(SR * dur_sec)
@@ -183,12 +274,23 @@ def main() -> None:
     write_wav(out_dir / "key.wav", gen_key())
     write_wav(out_dir / "hit.wav", gen_hit())
     write_wav(out_dir / "chime.wav", gen_chime())
+    write_wav(out_dir / "riser.wav", gen_riser())
+    write_wav(out_dir / "sub_drop.wav", gen_sub_drop())
+    write_wav(out_dir / "shimmer_glass.wav", gen_shimmer_glass())
+    write_wav(out_dir / "typing_mech.wav", gen_typing_mech())
 
     bgm_wav = out_dir / "_bgm_tmp.wav"
     bgm_mp3 = out_dir / "bgm_ambient.mp3"
     write_wav(bgm_wav, gen_ambient_bgm(32.0))
 
     ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        studio_nm = Path(__file__).resolve().parent.parent / "studio" / "node_modules"
+        if studio_nm.is_dir():
+            for hit in studio_nm.rglob("ffmpeg.exe" if shutil.which("cmd") else "ffmpeg"):
+                if "compositor" in str(hit):
+                    ffmpeg = str(hit)
+                    break
     if ffmpeg:
         subprocess.run(
             [ffmpeg, "-y", "-i", str(bgm_wav), "-c:a", "libmp3lame", "-b:a", "128k", str(bgm_mp3)],

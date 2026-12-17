@@ -1,6 +1,5 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
-import { Trail } from '@remotion/motion-blur';
 import { KineticTypoProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
@@ -71,8 +70,8 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
           <SplitTextReveal
             text={parts[0]}
             baseColor={theme.inkPrimary}
-            delayFrames={lineIdx * 7}
-            staggerFrames={2}
+            delayFrames={lineIdx * 4}
+            staggerFrames={1}
           />
           <span
             style={{
@@ -93,8 +92,8 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
             <SplitTextReveal
               text={parts.slice(1).join(emphasisWord)}
               baseColor={theme.inkPrimary}
-              delayFrames={lineIdx * 7 + 6}
-              staggerFrames={2}
+              delayFrames={lineIdx * 4 + 4}
+              staggerFrames={1}
             />
           )}
         </div>
@@ -117,8 +116,8 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
         <SplitTextReveal
           text={line}
           baseColor={theme.inkPrimary}
-          delayFrames={lineIdx * 7}
-          staggerFrames={2}
+          delayFrames={lineIdx * 4}
+          staggerFrames={1}
         />
       </div>
     );
@@ -133,7 +132,7 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
         fontFamily: VISION_GLASS.fonts.sans,
       }}
     >
-      <SfxAudio name="hit.wav" fromFrame={0} durationFrames={22} volume={0.28} />
+      <SfxAudio name="sub_drop.wav" fromFrame={0} durationFrames={22} volume={0.32} />
       {subnote && <SfxAudio name="pop.wav" fromFrame={18} durationFrames={12} volume={0.22} />}
 
       {/* Soft Pastel Spotlight Ring behind floating card */}
@@ -151,17 +150,17 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
         }}
       />
 
-      <Trail layers={3} lagInFrames={0.4} trailOpacity={0.22}>
-        <AbsoluteFill
-          style={{
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: isPortrait ? '210px 48px 530px' : '90px 100px 135px',
-          }}
-        >
-          <GlassPanel
+      <AbsoluteFill
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: isPortrait ? '210px 48px 530px' : '90px 100px 135px',
+        }}
+      >
+        <GlassPanel
             strong
             highlighted
+            sheen={false}
             borderRadius={36}
             style={{
               width: isPortrait ? '100%' : 1380,
@@ -211,9 +210,8 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
                 {subnote}
               </div>
             )}
-          </GlassPanel>
-        </AbsoluteFill>
-      </Trail>
+        </GlassPanel>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

@@ -7,6 +7,7 @@ import { SceneRenderer } from '../components/SceneRenderer';
 import { SubtitleBar } from '../components/SubtitleBar';
 import { FilmOverlay } from '../components/FilmOverlay';
 import { VoiceVisualizer } from '../components/VoiceVisualizer';
+import { CinematicAudioLayer } from '../components/CinematicAudioLayer';
 import { VISION_GLASS } from '../theme/visionGlass';
 
 const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
@@ -36,9 +37,11 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
           }
         />
       )}
-      {bgmVolume > 0 && (
-        <Audio src={staticFile('sfx/bgm_ambient.mp3')} loop volume={bgmVolume} />
-      )}
+      <CinematicAudioLayer
+        scenes={data.scenes}
+        bgmVolume={bgmVolume}
+        audioBeats={data.meta.audioBeats}
+      />
 
       {/* NATIVE FULL-BLEED 1080x1920 Scene Stage */}
       <SceneRenderer scenes={data.scenes} />

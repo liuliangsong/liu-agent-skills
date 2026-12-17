@@ -112,8 +112,10 @@
 }
 ```
 
-## 3. VisionGlass 7.0 Capabilities Reference
-- **P0**: `LiquidSilkShader` (GLSL WebGL backdrop), `ThreeHeroAccent` (`MeshPhysicalMaterial` refractive glass), `SplitTextReveal` (staggered mask reveal + focus de-blur), unified pure-light aesthetic (`surface: "light"`).
-- **P1**: `AssetShowcaseScene` 3D tilt, `loupe: true` (`loupeZoom`) 2.1× floating Pop-out Magnifier + curved SVG callout line, Bezier arc cursor with ghost trail & click press.
-- **P2**: `DepthParallaxPlate` + `pipeline/gen_depth.py` (RTX GPU Depth Anything V2) for `mediaType: "depth-2.5d"`; `DesktopTidyScene` `physicsDrop: true` (`matter-js` deterministic collision pile).
-- **P3**: `RiveBadge` (`@remotion/rive` `.riv` slot via `riveSrc`) + `VisualStoryScene` `mediaType: "video"` (`videoSrc` for AI I2V B-roll).
+## 3. VisionGlass 7.0 + 8.0 Studio Pro Capabilities Reference
+- **8.0 RTX 4060 Ray-Traced 3D (`scripts/gen_blender_3d.py`)**: renders headless Blender Cycles OptiX physical glass plates (`prism-orbit`, `glass-cards-wave`, `floating-core`) for `VisualStoryScene` `mediaType: "video"`.
+- **8.0 `infinite-stage` Continuous 3D Space (`InfiniteStageScene`)**: flies smoothly across world-space stations (`x`, `y`, `z`, `rotateY`, `focusAtSec`) with AE anticipation/overshoot curves, velocity directional SVG blur, and animated connector paths.
+- **8.0 Cinema Transitions & Motion Blur**: `"whip-pan"`, `"match-zoom"`, and `"anticipation": true` on `cameraCues` with automatic velocity-coupled SVG directional blur.
+- **8.0 Cinema Audio Emotion Engine (`CinematicAudioLayer`)**: `"dramaticDrop": true` on punchline scenes (or `meta.audioBeats`) triggers `0.40s` BGM silence drop + `riser.wav` + `sub_drop.wav` + `shimmer_glass.wav`.
+- **8.0 NLE Hand-off (`scripts/export_nle.py`)**: exports `timeline.fcpxml` (FCPXML 1.10) + `jianying_draft/draft_content.json` for DaVinci Resolve / JianYing fine-tuning.
+- **7.0 Core**: `LiquidSilkShader`, optical `ThreeHeroAccent`, `SplitTextReveal`, `AssetShowcaseScene` `loupe: true`, `DepthParallaxPlate` (`gen_depth.py`), `DesktopTidyScene` `physicsDrop: true` (`matter-js`), and `RiveBadge`.

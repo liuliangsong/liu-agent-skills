@@ -124,7 +124,7 @@ export const GlassPanel: React.FC<GlassPanelProps> = ({
             transform: 'rotate(20deg)',
             background: theme.isDark
               ? 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0) 100%)'
-              : 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.62) 50%, rgba(255,255,255,0) 100%)',
+              : 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.22) 50%, rgba(255,255,255,0) 100%)',
             pointerEvents: 'none',
             zIndex: 2,
           }}

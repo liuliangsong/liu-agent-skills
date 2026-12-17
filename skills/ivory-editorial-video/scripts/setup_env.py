@@ -149,6 +149,7 @@ def detect_environment(workspace: Path, device_pref: str = "auto") -> dict[str, 
     venv_exists = venv_py.is_file()
     faster_whisper_ok = False
     cuda_torch_ok = False
+    depth_ready = False
 
     if venv_exists:
         rc, out = run_capture(
@@ -156,15 +157,33 @@ def detect_environment(workspace: Path, device_pref: str = "auto") -> dict[str, 
                 str(venv_py),
                 "-c",
                 "import faster_whisper; "
-                "torch_ok=False\n"
+                "torch_ok=False; depth_ok=False\n"
                 "try:\n import torch; torch_ok=torch.cuda.is_available()\n"
                 "except Exception: pass\n"
-                "print('FW_OK', torch_ok)",
+                "try:\n import transformers, PIL; depth_ok=True\n"
+                "except Exception: pass\n"
+                "print('FW_OK', torch_ok, depth_ok)",
             ]
         )
         if rc == 0 and "FW_OK" in out:
+            parts = out.splitlines()[-1].split()
             faster_whisper_ok = True
-            cuda_torch_ok = "True" in out
+            cuda_torch_ok = len(parts) > 1 and parts[1] == "True"
+            depth_ready = len(parts) > 2 and parts[2] == "True"
+
+    blender_path = shutil.which("blender")
+    local_tools = ws / "tools"
+    if not blender_path and local_tools.is_dir():
+        hits = sorted(local_tools.rglob("blender.exe" if os.name == "nt" else "blender"), reverse=True)
+        if hits:
+            blender_path = str(hits[0])
+    if not blender_path and os.name == "nt":
+        for root in [Path("C:/Program Files/Blender Foundation")]:
+            if root.is_dir():
+                hits = sorted(root.glob("Blender*/blender.exe"), reverse=True)
+                if hits:
+                    blender_path = str(hits[0])
+                    break
 
     studio_dir = ws / "studio"
     studio_pkg = (studio_dir / "package.json").is_file()
@@ -199,12 +218,14 @@ def detect_environment(workspace: Path, device_pref: str = "auto") -> dict[str, 
             "ffmpeg": {"installed": bool(ffmpeg_path and ffprobe_path), "path": ffmpeg_path},
             "node": {"installed": bool(node_path), "path": node_path, "version": node_ver},
             "pnpm": {"installed": bool(pnpm_path), "path": pnpm_path},
+            "blender": {"installed": bool(blender_path), "path": blender_path, "optional": True},
         },
         "venv": {
             "exists": venv_exists,
             "python": str(venv_py),
             "faster_whisper_ready": faster_whisper_ok,
             "cuda_available": cuda_torch_ok,
+            "depth_ready": depth_ready,
         },
         "studio": {
             "path": str(studio_dir),
@@ -283,9 +304,9 @@ def install_environment(workspace: Path, device_pref: str = "auto", mirror: str 
                 else "https://download.pytorch.org/whl/cu124"
             )
             run_stream([str(venv_py), "-m", "pip", "install", "torch", "torchaudio", "--index-url", torch_idx])
-            pkgs = ["faster-whisper>=1.1.0", "soundfile>=0.12.1", "numpy>=1.26.0", "scipy>=1.11.0", "nvidia-cublas-cu12", "nvidia-cudnn-cu12"]
+            pkgs = ["faster-whisper>=1.1.0", "soundfile>=0.12.1", "numpy>=1.26.0", "scipy>=1.11.0", "transformers>=4.46.0", "pillow>=10.0.0", "nvidia-cublas-cu12", "nvidia-cudnn-cu12"]
         else:
-            pkgs = ["faster-whisper>=1.1.0", "soundfile>=0.12.1", "numpy>=1.26.0", "scipy>=1.11.0"]
+            pkgs = ["faster-whisper>=1.1.0", "soundfile>=0.12.1", "numpy>=1.26.0", "scipy>=1.11.0", "transformers>=4.46.0", "pillow>=10.0.0"]
         run_stream([str(venv_py), "-m", "pip", "install", *pkgs, *pypi_args])
 
     # 3. Ensure pnpm & Remotion studio
@@ -310,7 +331,7 @@ def install_environment(workspace: Path, device_pref: str = "auto", mirror: str 
 
     sfx_dir = studio_dir / "public" / "sfx"
     gen_sfx_script = Path(__file__).resolve().parent / "gen_sfx.py"
-    if gen_sfx_script.is_file() and not (sfx_dir / "whoosh.wav").is_file():
+    if gen_sfx_script.is_file() and (not (sfx_dir / "whoosh.wav").is_file() or not (sfx_dir / "riser.wav").is_file()):
         run_stream([str(venv_py), str(gen_sfx_script), "--out", str(sfx_dir)])
 
     return detect_environment(ws, device_pref=device_pref)

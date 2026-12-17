@@ -2,7 +2,17 @@ import React from 'react';
 import { Audio, Sequence, staticFile, useVideoConfig } from 'remotion';
 import { useSfxEnabled } from '../theme/ThemeContext';
 
-export type SfxName = 'whoosh.wav' | 'pop.wav' | 'click.wav' | 'key.wav' | 'hit.wav' | 'chime.wav';
+export type SfxName =
+  | 'whoosh.wav'
+  | 'pop.wav'
+  | 'click.wav'
+  | 'key.wav'
+  | 'hit.wav'
+  | 'chime.wav'
+  | 'riser.wav'
+  | 'sub_drop.wav'
+  | 'shimmer_glass.wav'
+  | 'typing_mech.wav';
 
 const PRO_SFX_MAP: Record<SfxName, string> = {
   'whoosh.wav': 'sfx/pro_whoosh.wav',
@@ -11,6 +21,10 @@ const PRO_SFX_MAP: Record<SfxName, string> = {
   'key.wav': 'sfx/key.wav',
   'hit.wav': 'sfx/pro_whip.wav',
   'chime.wav': 'sfx/pro_ding.wav',
+  'riser.wav': 'sfx/riser.wav',
+  'sub_drop.wav': 'sfx/sub_drop.wav',
+  'shimmer_glass.wav': 'sfx/shimmer_glass.wav',
+  'typing_mech.wav': 'sfx/typing_mech.wav',
 };
 
 export const SfxAudio: React.FC<{

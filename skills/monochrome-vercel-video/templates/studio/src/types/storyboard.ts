@@ -7,12 +7,19 @@ export type SurfaceTone = 'light' | 'midnight' | 'crimson';
 
 export type SceneTransitionKind =
   | 'zoom-whip'
+  | 'whip-pan'
+  | 'match-zoom'
   | 'cube'
   | 'flip'
   | 'wipe'
   | 'iris'
   | 'slide'
   | 'fade';
+
+export interface AudioBeatCue {
+  atSec: number;
+  kind: 'drop' | 'riser' | 'shimmer';
+}
 
 export interface StoryboardMeta {
   title: string;
@@ -27,6 +34,7 @@ export interface StoryboardMeta {
   bgmVolume?: number;
   enableSfx?: boolean;
   subtitleStyle?: SubtitleStyleMode;
+  audioBeats?: AudioBeatCue[];
 }
 
 export interface ChapterItem {
@@ -44,6 +52,8 @@ export interface CameraCue {
   xPct?: number;
   /** Target vertical focus center in percentage (0-100, default 50) */
   yPct?: number;
+  /** Use anticipation pullback curve before snapping to target */
+  anticipation?: boolean;
 }
 
 export interface VoiceCallout {
@@ -227,6 +237,30 @@ export interface CardCarouselProps {
   footerNote?: string;
 }
 
+export interface InfiniteStageNode {
+  id: string;
+  /** World-space coordinate in pixels relative to stage center */
+  x: number;
+  y: number;
+  z?: number;
+  rotateY?: number;
+  badge?: string;
+  title: string;
+  highlight?: string;
+  body: string;
+  metric?: string;
+  tone?: 'accent' | 'alert' | 'neutral';
+  icon?: 'sparkles' | 'cpu' | 'layers' | 'zap' | 'shield' | 'film';
+  focusAtSec?: number;
+}
+
+export interface InfiniteStageProps {
+  kicker?: string;
+  heading?: string;
+  nodes: InfiniteStageNode[];
+  footerNote?: string;
+}
+
 export type SceneType =
   | { type: 'hero-hook'; props: HeroHookProps }
   | { type: 'visual-story'; props: VisualStoryProps }
@@ -237,7 +271,8 @@ export type SceneType =
   | { type: 'kinetic-typo'; props: KineticTypoProps }
   | { type: 'chat-typing'; props: ChatTypingProps }
   | { type: 'desktop-tidy'; props: DesktopTidyProps }
-  | { type: 'card-carousel'; props: CardCarouselProps };
+  | { type: 'card-carousel'; props: CardCarouselProps }
+  | { type: 'infinite-stage'; props: InfiniteStageProps };
 
 export type SceneItem = SceneType & {
   id: string;
@@ -250,6 +285,8 @@ export type SceneItem = SceneType & {
   callouts?: VoiceCallout[];
   takeaway?: string;
   takeawayTag?: string;
+  /** Trigger dramatic BGM silence drop + riser + sub_drop impact at scene entry */
+  dramaticDrop?: boolean;
 };
 
 export interface WordTiming {

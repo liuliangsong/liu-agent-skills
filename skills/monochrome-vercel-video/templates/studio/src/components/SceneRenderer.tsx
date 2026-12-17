@@ -12,7 +12,7 @@ import { SceneTimingProvider } from './SceneTimingContext';
 import { CameraRig } from './CameraRig';
 import { SfxAudio } from './SfxAudio';
 import { VoiceCalloutOverlay } from './VoiceCalloutOverlay';
-import { zoomWhip } from '../utils/transitions';
+import { matchZoom, whipPan, zoomWhip } from '../utils/transitions';
 import { HeroHookScene } from './scenes/HeroHookScene';
 import { VisualStoryScene } from './scenes/VisualStoryScene';
 import { WorkflowFlowScene } from './scenes/WorkflowFlowScene';
@@ -23,6 +23,7 @@ import { KineticTypoScene } from './scenes/KineticTypoScene';
 import { ChatTypingScene } from './scenes/ChatTypingScene';
 import { DesktopTidyScene } from './scenes/DesktopTidyScene';
 import { CardCarouselScene } from './scenes/CardCarouselScene';
+import { InfiniteStageScene } from './scenes/InfiniteStageScene';
 
 const TRANSITION_FRAMES = 10;
 
@@ -40,15 +41,21 @@ function pickPresentation(
         ? 'cube'
         : scene.type === 'card-carousel'
           ? 'flip'
-          : scene.type === 'metric-compare'
-            ? 'wipe'
-            : idx % 3 === 0
-              ? 'zoom-whip'
-              : idx % 2 === 0
-                ? 'slide'
-                : 'fade');
+          : scene.type === 'infinite-stage'
+            ? 'match-zoom'
+            : scene.type === 'metric-compare'
+              ? 'wipe'
+              : idx % 3 === 0
+                ? 'whip-pan'
+                : idx % 2 === 0
+                  ? 'zoom-whip'
+                  : 'slide');
 
   switch (kind) {
+    case 'whip-pan':
+      return whipPan({ direction: idx % 2 === 0 ? 'left' : 'right', maxBlurPx: 22 }) as any;
+    case 'match-zoom':
+      return matchZoom({ maxBlurPx: 14, zoomScale: 1.36 }) as any;
     case 'zoom-whip':
       return zoomWhip({ maxBlurPx: 8, zoomScale: 1.15 }) as any;
     case 'cube':
@@ -89,6 +96,8 @@ function renderSceneBody(scene: SceneItem): React.ReactNode {
       return <DesktopTidyScene {...scene.props} />;
     case 'card-carousel':
       return <CardCarouselScene {...scene.props} />;
+    case 'infinite-stage':
+      return <InfiniteStageScene {...scene.props} />;
   }
 }
 

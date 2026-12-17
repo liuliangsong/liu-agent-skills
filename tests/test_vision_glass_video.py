@@ -71,14 +71,20 @@ class VisionGlassSkillTests(unittest.TestCase):
             "src/components/SplitTextReveal.tsx",
             "src/components/DepthParallaxPlate.tsx",
             "src/components/RiveBadge.tsx",
+            "src/components/CinematicAudioLayer.tsx",
             "src/utils/transitions.tsx",
             "src/components/scenes/CardCarouselScene.tsx",
             "src/components/scenes/VisualStoryScene.tsx",
+            "src/components/scenes/InfiniteStageScene.tsx",
             "src/assets/lottie/checkmark.json",
             "src/assets/lottie/alert-triangle.json",
+            "public/sfx/riser.wav",
+            "public/sfx/sub_drop.wav",
+            "public/sfx/shimmer_glass.wav",
+            "public/sfx/typing_mech.wav",
         ]:
-            self.assertTrue((studio_root / rel_v7).is_file(), f"Missing 7.0 artifact: {rel_v7}")
-        for script_name in ["record_browser.py", "capture_window.py", "gen_depth.py"]:
+            self.assertTrue((studio_root / rel_v7).is_file(), f"Missing 7.0/8.0 artifact: {rel_v7}")
+        for script_name in ["record_browser.py", "capture_window.py", "gen_depth.py", "gen_blender_3d.py", "export_nle.py"]:
             self.assertTrue((SCRIPTS_DIR / script_name).is_file(), f"Missing script: {script_name}")
 
     def test_setup_env_device_routing(self) -> None:
