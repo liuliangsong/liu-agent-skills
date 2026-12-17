@@ -1,6 +1,6 @@
 import React from 'react';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
-import { CaptionItem } from '../types/storyboard';
+import { CaptionItem, WordTiming } from '../types/storyboard';
 import { VISION_GLASS } from '../theme/visionGlass';
 import { useTheme } from '../theme/ThemeContext';
 
@@ -9,7 +9,7 @@ interface SubtitleBarProps {
   variant?: 'master' | 'vertical';
 }
 
-function renderHighlightedText(
+function renderPhraseHighlights(
   text: string,
   highlights: string[] = [],
   accentColor: string,
@@ -33,6 +33,42 @@ function renderHighlightedText(
         }}
       >
         {part}
+      </span>
+    );
+  });
+}
+
+function renderKaraokeWords(
+  words: WordTiming[],
+  currentSec: number,
+  highlights: string[] = [],
+  inkColor: string,
+  accentColor: string,
+): React.ReactNode {
+  return words.map((w, idx) => {
+    const token = w.word;
+    const isCurrent = currentSec >= w.startSec && currentSec <= w.endSec + 0.04;
+    const isSpoken = currentSec > w.endSec + 0.04;
+    const inHighlight = highlights.some((h) => h.includes(token.trim()) && token.trim().length > 0);
+
+    const color = isCurrent || inHighlight ? accentColor : inkColor;
+    const opacity = isCurrent ? 1 : isSpoken ? 0.94 : 0.48;
+    const scale = isCurrent ? 1.07 : 1.0;
+
+    return (
+      <span
+        key={idx}
+        style={{
+          display: 'inline-block',
+          color,
+          opacity,
+          fontWeight: isCurrent || inHighlight ? 800 : 700,
+          transform: `scale(${scale})`,
+          transformOrigin: 'center bottom',
+          whiteSpace: 'pre-wrap',
+        }}
+      >
+        {token}
       </span>
     );
   });
@@ -89,7 +125,15 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({ captions, variant = 'm
           opacity: interpolate(pop, [0, 1], [0.4, 1]),
         }}
       >
-        {renderHighlightedText(active.text, active.highlight, theme.subtitleAccent)}
+        {active.words && active.words.length > 0
+          ? renderKaraokeWords(
+              active.words,
+              currentSec,
+              active.highlight,
+              theme.subtitleInk,
+              theme.subtitleAccent,
+            )
+          : renderPhraseHighlights(active.text, active.highlight, theme.subtitleAccent)}
       </div>
     </div>
   );

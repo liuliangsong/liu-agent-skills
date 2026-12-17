@@ -8,6 +8,8 @@ export interface StoryboardMeta {
   fps: number;
   theme?: ThemeId;
   audioSrc?: string;
+  bgmVolume?: number;
+  enableSfx?: boolean;
 }
 
 export interface ChapterItem {
@@ -56,6 +58,9 @@ export interface AssetShowcaseProps {
   focusBox?: FocusBox;
   zoomScale?: number;
   mockupLines?: string[];
+  mockupHeader?: string;
+  mockupStatus?: string;
+  mockupStyle?: 'timeline' | 'cards';
 }
 
 export interface MetricItem {
@@ -78,12 +83,43 @@ export interface ChapterCardProps {
   subtitle?: string;
 }
 
+export interface KineticTypoProps {
+  kicker?: string;
+  lines: string[];
+  emphasisWord?: string;
+  subnote?: string;
+  mood?: 'accent' | 'alert';
+}
+
+export interface ChatTypingProps {
+  appTitle: string;
+  promptText: string;
+  aiSteps: string[];
+  statusDone?: string;
+}
+
+export interface TidyFileItem {
+  name: string;
+  category: 0 | 1 | 2;
+  ext: string;
+}
+
+export interface DesktopTidyProps {
+  heading: string;
+  files: TidyFileItem[];
+  folders: [string, string, string];
+  doneBadge: string;
+}
+
 export type SceneType =
   | { type: 'hero-hook'; props: HeroHookProps }
   | { type: 'workflow-flow'; props: WorkflowFlowProps }
   | { type: 'asset-showcase'; props: AssetShowcaseProps }
   | { type: 'metric-compare'; props: MetricCompareProps }
-  | { type: 'chapter-card'; props: ChapterCardProps };
+  | { type: 'chapter-card'; props: ChapterCardProps }
+  | { type: 'kinetic-typo'; props: KineticTypoProps }
+  | { type: 'chat-typing'; props: ChatTypingProps }
+  | { type: 'desktop-tidy'; props: DesktopTidyProps };
 
 export type SceneItem = SceneType & {
   id: string;
@@ -92,11 +128,18 @@ export type SceneItem = SceneType & {
   endSec: number;
 };
 
+export interface WordTiming {
+  word: string;
+  startSec: number;
+  endSec: number;
+}
+
 export interface CaptionItem {
   startSec: number;
   endSec: number;
   text: string;
   highlight?: string[];
+  words?: WordTiming[];
 }
 
 export interface StoryboardData {

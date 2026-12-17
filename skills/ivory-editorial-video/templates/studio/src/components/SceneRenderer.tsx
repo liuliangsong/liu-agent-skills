@@ -1,31 +1,92 @@
 import React from 'react';
-import { Sequence, useVideoConfig } from 'remotion';
+import { AbsoluteFill, useVideoConfig } from 'remotion';
+import { TransitionSeries, springTiming } from '@remotion/transitions';
+import { slide } from '@remotion/transitions/slide';
+import { fade } from '@remotion/transitions/fade';
 import { SceneItem } from '../types/storyboard';
+import { CameraRig } from './CameraRig';
+import { SfxAudio } from './SfxAudio';
 import { HeroHookScene } from './scenes/HeroHookScene';
 import { WorkflowFlowScene } from './scenes/WorkflowFlowScene';
 import { AssetShowcaseScene } from './scenes/AssetShowcaseScene';
 import { MetricCompareScene } from './scenes/MetricCompareScene';
 import { ChapterCardScene } from './scenes/ChapterCardScene';
+import { KineticTypoScene } from './scenes/KineticTypoScene';
+import { ChatTypingScene } from './scenes/ChatTypingScene';
+import { DesktopTidyScene } from './scenes/DesktopTidyScene';
+
+const TRANSITION_FRAMES = 10;
+
+function renderSceneBody(scene: SceneItem): React.ReactNode {
+  switch (scene.type) {
+    case 'hero-hook':
+      return <HeroHookScene {...scene.props} />;
+    case 'workflow-flow':
+      return <WorkflowFlowScene {...scene.props} />;
+    case 'asset-showcase':
+      return <AssetShowcaseScene {...scene.props} />;
+    case 'metric-compare':
+      return <MetricCompareScene {...scene.props} />;
+    case 'chapter-card':
+      return <ChapterCardScene {...scene.props} />;
+    case 'kinetic-typo':
+      return <KineticTypoScene {...scene.props} />;
+    case 'chat-typing':
+      return <ChatTypingScene {...scene.props} />;
+    case 'desktop-tidy':
+      return <DesktopTidyScene {...scene.props} />;
+  }
+}
 
 export const SceneRenderer: React.FC<{ scenes: SceneItem[] }> = ({ scenes }) => {
   const { fps } = useVideoConfig();
 
-  return (
-    <>
-      {scenes.map((scene) => {
-        const from = Math.round(scene.startSec * fps);
-        const durationInFrames = Math.max(1, Math.round((scene.endSec - scene.startSec) * fps));
+  const whooshFrames: number[] = [];
+  let accumFrames = 0;
+  for (let i = 0; i < scenes.length - 1; i++) {
+    const baseDur = Math.max(
+      1,
+      Math.round(scenes[i].endSec * fps) - Math.round(scenes[i].startSec * fps),
+    );
+    accumFrames += baseDur;
+    whooshFrames.push(Math.max(0, accumFrames - 4));
+  }
 
-        return (
-          <Sequence key={scene.id} from={from} durationInFrames={durationInFrames}>
-            {scene.type === 'hero-hook' && <HeroHookScene {...scene.props} />}
-            {scene.type === 'workflow-flow' && <WorkflowFlowScene {...scene.props} />}
-            {scene.type === 'asset-showcase' && <AssetShowcaseScene {...scene.props} />}
-            {scene.type === 'metric-compare' && <MetricCompareScene {...scene.props} />}
-            {scene.type === 'chapter-card' && <ChapterCardScene {...scene.props} />}
-          </Sequence>
-        );
-      })}
-    </>
+  return (
+    <AbsoluteFill>
+      {whooshFrames.map((wf, idx) => (
+        <SfxAudio key={`w-${idx}`} name="whoosh.wav" fromFrame={wf} durationFrames={14} volume={0.2} />
+      ))}
+
+      <TransitionSeries>
+        {scenes.map((scene, idx) => {
+          const isLast = idx === scenes.length - 1;
+          const baseFrames = Math.max(
+            TRANSITION_FRAMES + 5,
+            Math.round(scene.endSec * fps) - Math.round(scene.startSec * fps),
+          );
+          const seqDuration = isLast ? baseFrames : baseFrames + TRANSITION_FRAMES;
+          const timing = springTiming({
+            config: { damping: 200 },
+            durationInFrames: TRANSITION_FRAMES,
+          });
+          const presentation =
+            idx % 2 === 0
+              ? (slide({ direction: 'from-right' }) as any)
+              : (fade() as any);
+
+          return (
+            <React.Fragment key={scene.id}>
+              <TransitionSeries.Sequence durationInFrames={seqDuration}>
+                <CameraRig seed={idx}>{renderSceneBody(scene)}</CameraRig>
+              </TransitionSeries.Sequence>
+              {!isLast && (
+                <TransitionSeries.Transition presentation={presentation} timing={timing} />
+              )}
+            </React.Fragment>
+          );
+        })}
+      </TransitionSeries>
+    </AbsoluteFill>
   );
 };

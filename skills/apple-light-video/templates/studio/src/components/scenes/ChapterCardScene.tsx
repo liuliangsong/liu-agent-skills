@@ -4,6 +4,7 @@ import { ChapterCardProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
 import { GlassPanel } from '../GlassPanel';
+import { SfxAudio } from '../SfxAudio';
 
 export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, subtitle }) => {
   const frame = useCurrentFrame();
@@ -24,6 +25,8 @@ export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, su
         fontFamily: VISION_GLASS.fonts.sans,
       }}
     >
+      <SfxAudio name="chime.wav" fromFrame={0} durationFrames={26} volume={0.28} />
+
       <div
         style={{
           position: 'relative',
@@ -32,17 +35,30 @@ export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, su
           justifyContent: 'center',
         }}
       >
-        <div
+        {/* Rotating segmented progress arc */}
+        <svg
+          width="560"
+          height="560"
+          viewBox="0 0 560 560"
           style={{
             position: 'absolute',
-            width: 520,
-            height: 520,
-            borderRadius: '50%',
-            border: `2px solid ${theme.accentBorder}`,
-            transform: `scale(${interpolate(ring, [0, 1], [0.75, 1.05])})`,
-            opacity: interpolate(ring, [0, 1], [0, 0.55]),
+            transform: `scale(${interpolate(ring, [0, 1], [0.75, 1.05])}) rotate(${frame * 1.4}deg)`,
+            opacity: interpolate(ring, [0, 1], [0, 0.65]),
+            pointerEvents: 'none',
           }}
-        />
+        >
+          <circle
+            cx="280"
+            cy="280"
+            r="260"
+            fill="none"
+            stroke={theme.accent}
+            strokeWidth="3"
+            strokeDasharray="180 90 60 90"
+            strokeLinecap="round"
+          />
+        </svg>
+
         <GlassPanel
           strong
           highlighted

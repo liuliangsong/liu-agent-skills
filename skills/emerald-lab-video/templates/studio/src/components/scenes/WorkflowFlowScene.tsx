@@ -5,6 +5,7 @@ import { WorkflowFlowProps, WorkflowNode } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
 import { GlassPanel } from '../GlassPanel';
+import { SfxAudio } from '../SfxAudio';
 
 function renderNodeIcon(icon: WorkflowNode['icon'] | undefined, color: string) {
   const props = { size: 38, strokeWidth: 2, color };
@@ -31,14 +32,11 @@ export const WorkflowFlowScene: React.FC<WorkflowFlowProps> = ({
   footerNote,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
   const theme = useTheme();
 
-  const lineProgress = spring({
-    frame: Math.max(0, frame - 8),
-    fps,
-    config: VISION_GLASS.spring.smooth,
-  });
+  const stepFrames = Math.max(12, Math.min(24, Math.floor((durationInFrames * 0.45) / Math.max(nodes.length, 1))));
+  const pulseX = interpolate((frame % 45) / 45, [0, 1], [6, 58]);
 
   return (
     <AbsoluteFill
@@ -50,6 +48,10 @@ export const WorkflowFlowScene: React.FC<WorkflowFlowProps> = ({
         gap: 36,
       }}
     >
+      {nodes.map((_, idx) => (
+        <SfxAudio key={idx} name="pop.wav" fromFrame={idx * stepFrames + 2} durationFrames={8} volume={0.22} />
+      ))}
+
       {heading && (
         <div
           style={{
@@ -78,10 +80,18 @@ export const WorkflowFlowScene: React.FC<WorkflowFlowProps> = ({
           const isLast = idx === nodes.length - 1;
           const tiltY = idx === 0 ? 4 : isLast ? -4 : 0;
           const iconColor = node.active ? theme.accent : theme.inkPrimary;
+          const delay = idx * stepFrames;
+          const lineProgress = spring({
+            frame: Math.max(0, frame - (delay + 6)),
+            fps,
+            config: VISION_GLASS.spring.smooth,
+          });
+          const activePulse = node.active ? 1 + 0.02 * Math.sin(frame * 0.12) : 1;
+
           return (
             <React.Fragment key={node.id}>
               <GlassPanel
-                delayFrames={idx * 6}
+                delayFrames={delay}
                 strong={Boolean(node.active)}
                 highlighted={Boolean(node.active)}
                 tiltDeg={{ x: 2, y: tiltY }}
@@ -95,6 +105,7 @@ export const WorkflowFlowScene: React.FC<WorkflowFlowProps> = ({
                   alignItems: 'center',
                   textAlign: 'center',
                   gap: 18,
+                  transform: `scale(${activePulse})`,
                 }}
               >
                 <div
@@ -148,6 +159,9 @@ export const WorkflowFlowScene: React.FC<WorkflowFlowProps> = ({
                     strokeWidth="3.5"
                     strokeLinecap="round"
                   />
+                  {lineProgress > 0.85 && (
+                    <circle cx={pulseX} cy="16" r="4.5" fill={theme.accent} opacity="0.9" />
+                  )}
                   <polyline
                     points="50,8 62,16 50,24"
                     fill="none"

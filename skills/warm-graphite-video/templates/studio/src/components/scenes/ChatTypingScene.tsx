@@ -1,0 +1,326 @@
+import React from 'react';
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { CheckCircle2, Send, Sparkles } from 'lucide-react';
+import { ChatTypingProps } from '../../types/storyboard';
+import { VISION_GLASS } from '../../theme/visionGlass';
+import { useTheme } from '../../theme/ThemeContext';
+import { GlassPanel } from '../GlassPanel';
+import { SfxAudio } from '../SfxAudio';
+
+export const ChatTypingScene: React.FC<ChatTypingProps> = ({
+  appTitle,
+  promptText,
+  aiSteps,
+  statusDone = '已自动开始执行 ✓',
+}) => {
+  const frame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
+  const theme = useTheme();
+
+  const total = Math.max(durationInFrames, 60);
+  const fClickInput = Math.round(total * 0.16);
+  const fTypeStart = Math.round(total * 0.22);
+  const fTypeEnd = Math.round(total * 0.56);
+  const fClickSend = Math.round(total * 0.62);
+  const fReplyStart = Math.round(total * 0.68);
+
+  // Typed characters
+  const typeProgress = interpolate(frame, [fTypeStart, fTypeEnd], [0, promptText.length], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const visibleChars = Math.floor(typeProgress);
+  const typedText = promptText.slice(0, visibleChars);
+  const showCaret = frame >= fClickInput && frame < fClickSend && Math.floor(frame / 10) % 2 === 0;
+  const sent = frame >= fClickSend;
+
+  // Cursor path: bottom-right -> input box -> send button
+  const curX = interpolate(
+    frame,
+    [0, fClickInput - 3, fClickInput + 4, fClickSend - 4],
+    [980, 420, 420, 1185],
+    { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
+  );
+  const curY = interpolate(
+    frame,
+    [0, fClickInput - 3, fClickInput + 4, fClickSend - 4],
+    [520, 588, 588, 588],
+    { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
+  );
+  const cursorOpacity = interpolate(frame, [fClickSend + 8, fClickSend + 18], [1, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+
+  // Ripple on click
+  const inputRipple =
+    frame >= fClickInput && frame <= fClickInput + 16
+      ? interpolate(frame, [fClickInput, fClickInput + 16], [0.3, 1.5])
+      : 0;
+  const sendRipple =
+    frame >= fClickSend && frame <= fClickSend + 16
+      ? interpolate(frame, [fClickSend, fClickSend + 16], [0.3, 1.5])
+      : 0;
+
+  // Keystroke sound frames
+  const keyFrames: number[] = [];
+  const keyCount = Math.min(6, Math.max(2, Math.floor(promptText.length / 2)));
+  for (let k = 0; k < keyCount; k++) {
+    keyFrames.push(Math.round(fTypeStart + ((fTypeEnd - fTypeStart) * k) / keyCount));
+  }
+
+  return (
+    <AbsoluteFill
+      style={{
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '90px 110px 132px',
+        fontFamily: VISION_GLASS.fonts.sans,
+      }}
+    >
+      <SfxAudio name="click.wav" fromFrame={fClickInput} durationFrames={8} volume={0.35} />
+      {keyFrames.map((kf, idx) => (
+        <SfxAudio key={idx} name="key.wav" fromFrame={kf} durationFrames={6} volume={0.22} />
+      ))}
+      <SfxAudio name="click.wav" fromFrame={fClickSend} durationFrames={8} volume={0.35} />
+      <SfxAudio name="chime.wav" fromFrame={fReplyStart + 8} durationFrames={26} volume={0.28} />
+
+      <GlassPanel
+        strong
+        tiltDeg={{ x: 1.4, y: -1.6 }}
+        borderRadius={theme.panelRadius + 6}
+        style={{
+          width: 1360,
+          height: 740,
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          position: 'relative',
+        }}
+      >
+        {/* Window Titlebar */}
+        <div
+          style={{
+            height: 62,
+            padding: '0 28px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderBottom: theme.border,
+            background: theme.cardSubtleSurface,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ width: 13, height: 13, borderRadius: '50%', background: '#FF5F57' }} />
+            <span style={{ width: 13, height: 13, borderRadius: '50%', background: '#FEBC2E' }} />
+            <span style={{ width: 13, height: 13, borderRadius: '50%', background: '#28C840' }} />
+            <span style={{ marginLeft: 14, fontSize: 22, fontWeight: 800, color: theme.inkPrimary }}>
+              {appTitle}
+            </span>
+          </div>
+          <div
+            style={{
+              padding: '6px 18px',
+              borderRadius: VISION_GLASS.radii.pill,
+              background: theme.accentSoft,
+              color: theme.accent,
+              fontSize: 18,
+              fontWeight: 700,
+            }}
+          >
+            {sent ? statusDone : '等待输入大白话指令'}
+          </div>
+        </div>
+
+        {/* Chat conversation body */}
+        <div
+          style={{
+            flex: 1,
+            padding: '34px 44px 24px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 24,
+            justifyContent: 'flex-start',
+          }}
+        >
+          {/* User bubble after send */}
+          {sent && (
+            <div
+              style={{
+                alignSelf: 'flex-end',
+                padding: '20px 30px',
+                borderRadius: '24px 24px 6px 24px',
+                background: theme.accent,
+                color: '#FFFFFF',
+                fontSize: 30,
+                fontWeight: 700,
+                boxShadow: `0 12px 30px ${theme.accentGlow}`,
+                transform: `scale(${spring({ frame: frame - fClickSend, fps, config: VISION_GLASS.spring.snappy })})`,
+              }}
+            >
+              {promptText}
+            </div>
+          )}
+
+          {/* AI response card */}
+          {frame >= fReplyStart && (
+            <div
+              style={{
+                alignSelf: 'flex-start',
+                width: '86%',
+                padding: '28px 34px',
+                borderRadius: 24,
+                background: theme.cardSubtleSurface,
+                border: `1.5px solid ${theme.accentBorder}`,
+                boxShadow: `0 16px 38px ${theme.accentGlow}`,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 18,
+                opacity: spring({ frame: frame - fReplyStart, fps, config: VISION_GLASS.spring.smooth }),
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: theme.accent, fontSize: 24, fontWeight: 800 }}>
+                <Sparkles size={26} />
+                <span>AI 智能体已接收任务，正在执行：</span>
+              </div>
+
+              {aiSteps.map((step, idx) => {
+                const stepFrame = fReplyStart + 6 + idx * 8;
+                const stepProg = spring({
+                  frame: Math.max(0, frame - stepFrame),
+                  fps,
+                  config: VISION_GLASS.spring.snappy,
+                });
+                return (
+                  <div
+                    key={idx}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 14,
+                      fontSize: 25,
+                      fontWeight: 600,
+                      color: theme.inkPrimary,
+                      opacity: stepProg,
+                      transform: `translateX(${interpolate(stepProg, [0, 1], [-18, 0])}px)`,
+                    }}
+                  >
+                    <CheckCircle2 size={24} color={theme.accent} />
+                    <span>{step}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Bottom prompt input bar */}
+        <div style={{ padding: '0 44px 38px' }}>
+          <div
+            style={{
+              height: 92,
+              padding: '0 22px 0 32px',
+              borderRadius: 24,
+              background: theme.cardSubtleSurface,
+              border: frame >= fClickInput && !sent ? `2px solid ${theme.accent}` : theme.border,
+              boxShadow: frame >= fClickInput && !sent ? `0 0 28px ${theme.accentGlow}` : 'none',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ fontSize: 30, fontWeight: 600, color: sent ? theme.inkMuted : theme.inkPrimary }}>
+              {sent ? '指令已发送...' : typedText || '点击输入你想让 AI 帮忙做的事...'}
+              {showCaret && (
+                <span
+                  style={{
+                    display: 'inline-block',
+                    width: 3,
+                    height: 32,
+                    background: theme.accent,
+                    marginLeft: 4,
+                    verticalAlign: 'middle',
+                  }}
+                />
+              )}
+            </div>
+
+            <div
+              style={{
+                width: 62,
+                height: 62,
+                borderRadius: 18,
+                background: visibleChars > 0 && !sent ? theme.accent : theme.accentSoft,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: visibleChars > 0 && !sent ? '#FFFFFF' : theme.accent,
+              }}
+            >
+              <Send size={28} />
+            </div>
+          </div>
+        </div>
+
+        {/* Click ripple rings */}
+        {inputRipple > 0 && (
+          <div
+            style={{
+              position: 'absolute',
+              left: 420 - 30,
+              top: 588 - 30,
+              width: 60,
+              height: 60,
+              borderRadius: '50%',
+              border: `3px solid ${theme.accent}`,
+              transform: `scale(${inputRipple})`,
+              opacity: 1.5 - inputRipple,
+              pointerEvents: 'none',
+            }}
+          />
+        )}
+        {sendRipple > 0 && (
+          <div
+            style={{
+              position: 'absolute',
+              left: 1185 - 30,
+              top: 588 - 30,
+              width: 60,
+              height: 60,
+              borderRadius: '50%',
+              border: `3px solid ${theme.accent}`,
+              transform: `scale(${sendRipple})`,
+              opacity: 1.5 - sendRipple,
+              pointerEvents: 'none',
+            }}
+          />
+        )}
+
+        {/* Oversized macOS pointer cursor */}
+        {cursorOpacity > 0 && (
+          <svg
+            width="44"
+            height="44"
+            viewBox="0 0 24 24"
+            style={{
+              position: 'absolute',
+              left: curX,
+              top: curY,
+              opacity: cursorOpacity,
+              filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.28))',
+              pointerEvents: 'none',
+            }}
+          >
+            <path
+              d="M4 2 L4 19 L8.8 14.8 L12.2 21 L14.8 19.7 L11.4 13.5 L18 13.5 Z"
+              fill="#FFFFFF"
+              stroke="#1A1D26"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
+      </GlassPanel>
+    </AbsoluteFill>
+  );
+};

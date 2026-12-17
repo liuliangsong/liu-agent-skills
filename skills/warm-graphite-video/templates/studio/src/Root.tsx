@@ -26,6 +26,16 @@ export const RemotionRoot: React.FC = () => {
         width={1920}
         height={1080}
         defaultProps={{ data }}
+        calculateMetadata={({ props }) => {
+          const d = props.data;
+          const epFps = d.meta.fps || 30;
+          const endSec = Math.max(
+            ...d.scenes.map((s) => s.endSec),
+            ...d.captions.map((c) => c.endSec),
+            15,
+          );
+          return { durationInFrames: Math.ceil(endSec * epFps), fps: epFps };
+        }}
       />
       <Composition
         id="Vertical9x16"
@@ -35,6 +45,16 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         defaultProps={{ data }}
+        calculateMetadata={({ props }) => {
+          const d = props.data;
+          const epFps = d.meta.fps || 30;
+          const endSec = Math.max(
+            ...d.scenes.map((s) => s.endSec),
+            ...d.captions.map((c) => c.endSec),
+            15,
+          );
+          return { durationInFrames: Math.ceil(endSec * epFps), fps: epFps };
+        }}
       />
       <Still
         id="Cover3x4"

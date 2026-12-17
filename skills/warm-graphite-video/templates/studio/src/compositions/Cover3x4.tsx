@@ -120,7 +120,7 @@ const Cover3x4Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
 };
 
 export const Cover3x4: React.FC<{ data: StoryboardData }> = ({ data }) => (
-  <ThemeProvider themeId={data.meta.theme}>
+  <ThemeProvider themeId={data.meta.theme} enableSfx={false}>
     <Cover3x4Inner data={data} />
   </ThemeProvider>
 );

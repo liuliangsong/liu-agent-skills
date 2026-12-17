@@ -4,6 +4,7 @@ import { AssetShowcaseProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
 import { GlassPanel } from '../GlassPanel';
+import { SfxAudio } from '../SfxAudio';
 
 export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
   windowTitle,
@@ -17,18 +18,27 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
     '00:04.80  [已自动删除重说段落] 重复卡顿片段',
     '00:08.15  自动对齐字幕与固定风格场景动画',
   ],
+  mockupHeader = 'AI 音频时间轴 & 画面同步轨道',
+  mockupStatus = '00:00:24 / 00:01:30',
+  mockupStyle = 'timeline',
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
   const theme = useTheme();
 
   const focusAnim = spring({
-    frame: Math.max(0, frame - 12),
+    frame: Math.max(0, frame - 14),
     fps,
     config: VISION_GLASS.spring.smooth,
   });
 
-  const activeScale = focusBox ? interpolate(focusAnim, [0, 1], [1, zoomScale]) : 1;
+  const activeScale = focusBox && mockupStyle !== 'cards' ? interpolate(focusAnim, [0, 1], [1, zoomScale]) : 1;
+  const rowDelay = Math.max(8, Math.min(18, Math.floor((durationInFrames * 0.36) / Math.max(mockupLines.length, 1))));
+
+  // Animated cursor pointing to focused card row when cards mode has a focusBox
+  const targetRowY = focusBox && focusBox.yPct < 40 ? 270 : focusBox && focusBox.hPct >= 50 ? 390 : 540;
+  const cursorX = interpolate(frame, [10, 28], [1220, 960], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const cursorY = interpolate(frame, [10, 28], [620, targetRowY], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
   const renderMedia = () => {
     if (mediaType === 'image' && assetSrc) {
@@ -48,6 +58,129 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
       );
     }
 
+    if (mockupStyle === 'cards') {
+      return (
+        <div
+          style={{
+            width: '100%',
+            height: '100%',
+            padding: '38px 46px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            background: theme.cardFill,
+            position: 'relative',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ fontSize: 30, fontWeight: 800, color: theme.inkPrimary }}>
+              {mockupHeader}
+            </div>
+            <div
+              style={{
+                padding: '8px 20px',
+                borderRadius: VISION_GLASS.radii.pill,
+                background: theme.accentSoft,
+                border: `1px solid ${theme.accentBorder}`,
+                color: theme.accent,
+                fontSize: 20,
+                fontWeight: 700,
+              }}
+            >
+              {mockupStatus}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, flex: 1, justifyContent: 'center' }}>
+            {mockupLines.map((line, i) => {
+              const rowEnter = spring({
+                frame: Math.max(0, frame - (4 + i * rowDelay)),
+                fps,
+                config: VISION_GLASS.spring.snappy,
+              });
+              const highlightAll = Boolean(focusBox && focusBox.hPct >= 50);
+              const highlightFirst = Boolean(focusBox && focusBox.hPct < 50 && focusBox.yPct < 40 && i === 0);
+              const highlightLast = Boolean(focusBox && focusBox.hPct < 50 && focusBox.yPct >= 40 && i === mockupLines.length - 1);
+              const isHighlighted = highlightAll || highlightFirst || highlightLast;
+              const showBadge = Boolean(focusBox?.label) && (
+                (highlightAll && i === 0) || highlightFirst || highlightLast
+              );
+              const isDimmed = Boolean(focusBox) && !isHighlighted;
+              return (
+                <div
+                  key={i}
+                  style={{
+                    position: 'relative',
+                    padding: '24px 30px',
+                    borderRadius: 20,
+                    background: isHighlighted
+                      ? theme.isDark
+                        ? theme.accentSoft
+                        : 'rgba(239, 245, 255, 0.92)'
+                      : theme.cardSubtleSurface,
+                    border: isHighlighted ? `2px solid ${theme.accent}` : theme.border,
+                    boxShadow: isHighlighted ? `0 12px 32px ${theme.accentGlow}` : 'none',
+                    opacity: interpolate(rowEnter, [0, 1], [0, isDimmed ? 0.55 : 1]),
+                    transform: `translateY(${interpolate(rowEnter, [0, 1], [20, 0])}px)`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 18,
+                    fontSize: 26,
+                    fontWeight: isHighlighted ? 700 : 600,
+                    color: isHighlighted ? theme.accent : theme.inkPrimary,
+                    lineHeight: 1.4,
+                  }}
+                >
+                  <span>{line}</span>
+                  {showBadge && focusBox?.label && (
+                    <span
+                      style={{
+                        flexShrink: 0,
+                        padding: '6px 16px',
+                        borderRadius: VISION_GLASS.radii.pill,
+                        background: theme.accent,
+                        color: theme.isDark ? '#0B0C10' : '#FFFFFF',
+                        fontSize: 18,
+                        fontWeight: 700,
+                        whiteSpace: 'nowrap',
+                        boxShadow: `0 6px 18px ${theme.accentGlow}`,
+                      }}
+                    >
+                      {focusBox.label}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {focusBox && frame >= 10 && (
+            <svg
+              width="40"
+              height="40"
+              viewBox="0 0 24 24"
+              style={{
+                position: 'absolute',
+                left: cursorX,
+                top: cursorY,
+                filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.28))',
+                pointerEvents: 'none',
+              }}
+            >
+              <path
+                d="M4 2 L4 19 L8.8 14.8 L12.2 21 L14.8 19.7 L11.4 13.5 L18 13.5 Z"
+                fill="#FFFFFF"
+                stroke="#1A1D26"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div
         style={{
@@ -62,7 +195,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ fontSize: 24, fontWeight: 700, color: theme.inkPrimary }}>
-            AI 音频时间轴 & 画面同步轨道
+            {mockupHeader}
           </div>
           <div
             style={{
@@ -72,13 +205,13 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
               fontWeight: 700,
             }}
           >
-            00:00:24 / 00:01:30
+            {mockupStatus}
           </div>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, height: 84, padding: '0 8px' }}>
           {Array.from({ length: 44 }).map((_, i) => {
-            const h = 18 + Math.abs(Math.sin(i * 0.65)) * 56;
+            const h = 18 + Math.abs(Math.sin(i * 0.65 + frame * 0.08)) * 56;
             const isHighlighted = i >= 14 && i <= 29;
             return (
               <div
@@ -132,6 +265,14 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
         fontFamily: VISION_GLASS.fonts.sans,
       }}
     >
+      {mockupStyle === 'cards' &&
+        mockupLines.map((_, i) => (
+          <SfxAudio key={i} name="pop.wav" fromFrame={4 + i * rowDelay} durationFrames={8} volume={0.18} />
+        ))}
+      {mockupStyle === 'cards' && focusBox && (
+        <SfxAudio name="click.wav" fromFrame={28} durationFrames={8} volume={0.25} />
+      )}
+
       <GlassPanel
         strong
         tiltDeg={{ x: 1.8, y: -2.2 }}
@@ -201,7 +342,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
             {renderMedia()}
           </div>
 
-          {focusBox && (
+          {focusBox && mockupStyle !== 'cards' && (
             <>
               <div
                 style={{

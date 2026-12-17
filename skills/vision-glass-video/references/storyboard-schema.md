@@ -1,4 +1,4 @@
-# Storyboard & EDL JSON Schemas
+# Storyboard & EDL JSON Schemas (2.0 Motion + Sound Edition)
 
 ## 1. `edl.json` (Input to `pipeline/cut_audio.py`)
 ```json
@@ -28,7 +28,10 @@ Remotion expects `{ "data": StoryboardData }`:
       "verticalHookLine2": "录音丢进去，直接出成片",
       "episodeTag": "EP.01 · VisionGlass",
       "fps": 30,
-      "audioSrc": "episodes/ep01/clean.wav"
+      "theme": "vision-glass",
+      "audioSrc": "episodes/ep01/clean.wav",
+      "bgmVolume": 0.12,
+      "enableSfx": true
     },
     "chapters": [
       { "id": "ch1", "number": "01", "title": "核心架构", "startSec": 0, "endSec": 12 }
@@ -52,31 +55,44 @@ Remotion expects `{ "data": StoryboardData }`:
         "id": "s2",
         "chapterId": "ch1",
         "startSec": 3.5,
-        "endSec": 8.0,
-        "type": "workflow-flow",
+        "endSec": 7.0,
+        "type": "kinetic-typo",
         "props": {
-          "heading": "自动化流程",
-          "nodes": [
-            { "id": "n1", "label": "原始口播", "sublabel": "直接重说", "icon": "mic" },
-            { "id": "n2", "label": "AI精剪", "sublabel": "去重与气口", "icon": "scissors", "active": true },
-            { "id": "n3", "label": "动画成片", "sublabel": "多平台导出", "icon": "film" }
-          ],
-          "footerNote": "可选底部说明"
+          "kicker": "重点提醒",
+          "lines": ["安装软件时", "千万别装到 C 盘！"],
+          "emphasisWord": "C 盘",
+          "subnote": "避免系统盘爆满卡顿",
+          "mood": "alert"
         }
       },
       {
         "id": "s3",
         "chapterId": "ch1",
-        "startSec": 8.0,
-        "endSec": 12.0,
-        "type": "asset-showcase",
+        "startSec": 7.0,
+        "endSec": 11.5,
+        "type": "chat-typing",
         "props": {
-          "windowTitle": "窗口标题",
-          "mediaType": "image",
-          "assetSrc": "episodes/ep01/screenshot.png",
-          "captionTag": "真实实测",
-          "focusBox": { "xPct": 10, "yPct": 25, "wPct": 60, "hPct": 30, "label": "重点区域" },
-          "zoomScale": 1.08
+          "appTitle": "WorkBuddy",
+          "promptText": "帮我整理电脑桌面",
+          "aiSteps": ["扫描桌面文件", "按类型自动归档"],
+          "statusDone": "已自动执行 ✓"
+        }
+      },
+      {
+        "id": "s4",
+        "chapterId": "ch1",
+        "startSec": 11.5,
+        "endSec": 16.0,
+        "type": "desktop-tidy",
+        "props": {
+          "heading": "凌乱桌面自动归类演示",
+          "files": [
+            { "name": "工作汇报", "category": 0, "ext": "DOCX" },
+            { "name": "桌面截图", "category": 1, "ext": "PNG" },
+            { "name": "安装包", "category": 2, "ext": "EXE" }
+          ],
+          "folders": ["文档资料", "图片截图", "安装包工具"],
+          "doneBadge": "桌面已整理完成 ✓"
         }
       }
     ],
@@ -85,10 +101,14 @@ Remotion expects `{ "data": StoryboardData }`:
         "startSec": 0.1,
         "endSec": 3.4,
         "text": "合并 aligned_captions.json 中的字幕条目",
-        "highlight": ["aligned_captions.json"]
+        "highlight": ["aligned_captions.json"],
+        "words": [
+          { "word": "合并", "startSec": 0.1, "endSec": 0.45 }
+        ]
       }
     ]
   }
 }
 ```
-Note: `asset-showcase` supports `mediaType: "image" | "video" | "mockup"`, and `metric-compare` / `chapter-card` are also supported (`src/types/storyboard.ts`).
+All 8 scene types supported in `studio/src/types/storyboard.ts`:
+`hero-hook`, `workflow-flow`, `asset-showcase` (`mediaType: "image" | "video" | "mockup"`, `mockupStyle: "timeline" | "cards"`), `metric-compare`, `chapter-card`, `kinetic-typo`, `chat-typing`, `desktop-tidy`.

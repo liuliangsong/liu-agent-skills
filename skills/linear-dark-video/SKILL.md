@@ -1,12 +1,12 @@
 ---
 name: linear-dark-video
 description: >-
-  Linear.app + Apple Keynote Dark Mode video template (#0A0B0F dot-grid, electric cyan #38BDF8) with Step 0 auto environment check/installer. Use for Linear深空风、暗黑科技视频、B站YouTube工作流拆解、口播自动精剪.
+  Linear.app + Apple Keynote Dark Mode 2.0 video template (#0A0B0F dot-grid, electric cyan #38BDF8, SFX/BGM, transitions, karaoke captions) with Step 0 auto environment check/installer. Use for Linear深空风、暗黑科技视频、B站YouTube工作流拆解、口播自动精剪.
 ---
 
-# Linear 深空微光风 · AI Self-Media Video Skill (`theme: "linear-dark"`)
+# Linear 深空微光风 · VisionGlass 2.0 AI Video Skill (`theme: "linear-dark"`)
 
-Self-contained skill with **Step 0 automated environment preflight & smart CUDA/CPU bootstrap**, Python audio rough-cut pipeline (`./scripts/`), and the bundled 7-theme Remotion 4 template (`./templates/studio/`).
+Self-contained 2.0 motion + sound video skill with **Step 0 automated environment preflight & smart CUDA/CPU bootstrap**, Python audio rough-cut pipeline (`./scripts/`), procedural SFX & ambient BGM (`./scripts/gen_sfx.py`), and the bundled 7-theme Remotion 4 template (`./templates/studio/`) featuring `@remotion/transitions`, `CameraRig`, word-level karaoke captions, and 8 interactive scene components.
 
 Locked Remotion theme ID: **`linear-dark`** (set `"theme": "linear-dark"` inside `meta` of `storyboard.json`).
 
@@ -21,14 +21,10 @@ Before running transcription or rendering, **always run a read-only check first*
 python ./scripts/setup_env.py --check --workspace <workspace> --json
 ```
 
-- If `ready` is `true`, skip installation and proceed to **Step 1** using `<workspace>\.venv\Scripts\python.exe` (or `<workspace>/.venv/bin/python` on macOS/Linux).
+- If `ready` is `true`, skip installation and proceed to **Step 1**.
 - If `ready` is `false`:
-  1. Tell the user clearly which items in `missing` will be installed, along with the detected profile (`gpu-cuda124` ~2.6 GB if an NVIDIA GPU is present, or `cpu-lightweight` ~250 MB if no NVIDIA GPU is detected).
-  2. Ask for quick confirmation (unless the user already asked for one-click auto setup), then run:
-     ```powershell
-     python ./scripts/setup_env.py --install --workspace <workspace>
-     ```
-  3. This automatically installs missing FFmpeg/Python/Node/pnpm, creates `.venv`, installs CUDA or CPU `faster-whisper`, copies `./templates/studio` into `<workspace>/studio`, and runs `pnpm install`.
+  1. Tell the user clearly which items in `missing` will be installed and the detected profile (`gpu-cuda124` ~2.6 GB if an NVIDIA GPU is present, or `cpu-lightweight` ~250 MB if no NVIDIA GPU is detected).
+  2. Confirm with the user, then run `python ./scripts/setup_env.py --install --workspace <workspace>`. This installs missing FFmpeg/Python/Node/pnpm, creates `.venv`, installs CUDA or CPU `faster-whisper`, scaffolds `<workspace>/studio`, runs `pnpm install`, and generates `public/sfx/` sound effects.
 
 ## Steps 1–5: Production Workflow
 
@@ -36,7 +32,6 @@ python ./scripts/setup_env.py --check --workspace <workspace> --json
 Create `<workspace>/episodes/<slug>/` with `raw/`, `assets/`, and `output/`. Place raw voiceover audio in `raw/` and screenshots/recordings in `assets/`.
 
 ### Step 2: Smart Voiceover Transcription (`scripts/transcribe.py`)
-`--device auto` automatically selects CUDA `float16` when an NVIDIA GPU is present or `cpu` `int8` otherwise:
 ```powershell
 <venv-python> ./scripts/transcribe.py --input <workspace>/episodes/<slug>/raw/voice.wav --output <workspace>/episodes/<slug>/output/transcript.json
 ```
@@ -47,9 +42,10 @@ Inspect `transcript.txt`, drop retakes/flubs/filler words/long silences into `ed
 <venv-python> ./scripts/cut_audio.py --input <workspace>/episodes/<slug>/raw/voice.wav --edl <workspace>/episodes/<slug>/output/edl.json --transcript <workspace>/episodes/<slug>/output/transcript.json --output-audio <workspace>/episodes/<slug>/output/clean.wav --output-captions <workspace>/episodes/<slug>/output/aligned_captions.json
 ```
 
-### Step 4: Author `storyboard.json` (`theme: "linear-dark"`)
+### Step 4: Author 2.0 `storyboard.json` (`theme: "linear-dark"`)
 Read [design-tokens.md](./references/design-tokens.md) and [storyboard-schema.md](./references/storyboard-schema.md).
-Set `"meta": { ..., "theme": "linear-dark" }` so Remotion renders every scene, subtitle bar, 9:16 wrapper, and 3:4 cover using **Linear 深空微光风**.
+- Preserve `words[]` on every caption in `aligned_captions.json` for word-by-word karaoke tracking.
+- Mix interactive 2.0 scenes (`kinetic-typo`, `chat-typing`, `desktop-tidy`) with `hero-hook`, `workflow-flow`, `asset-showcase`, `metric-compare`, and `chapter-card` (change scene every 3–8 seconds; set `"theme": "linear-dark"`, `"bgmVolume": 0.12`, `"enableSfx": true`).
 
 ### Step 5: Render Multi-Platform Outputs
 Inside `<workspace>/studio`:

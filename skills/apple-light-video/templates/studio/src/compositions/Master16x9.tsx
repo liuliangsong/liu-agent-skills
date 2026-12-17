@@ -18,8 +18,11 @@ export const Master16x9: React.FC<CompositionProps> = ({
   showSubtitle = true,
   compactChrome = false,
 }) => {
+  const enableSfx = data.meta.enableSfx ?? true;
+  const bgmVolume = data.meta.bgmVolume ?? 0.12;
+
   return (
-    <ThemeProvider themeId={data.meta.theme}>
+    <ThemeProvider themeId={data.meta.theme} enableSfx={enableSfx}>
       <AbsoluteFill>
         <SpatialBackground />
         {data.meta.audioSrc && (
@@ -30,6 +33,9 @@ export const Master16x9: React.FC<CompositionProps> = ({
                 : staticFile(data.meta.audioSrc)
             }
           />
+        )}
+        {bgmVolume > 0 && (
+          <Audio src={staticFile('sfx/bgm_ambient.mp3')} loop volume={bgmVolume} />
         )}
         <ChapterPill chapters={data.chapters} compact={compactChrome} />
         <SceneRenderer scenes={data.scenes} />

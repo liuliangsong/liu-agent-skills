@@ -4,6 +4,7 @@ import { HeroHookProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
 import { GlassPanel } from '../GlassPanel';
+import { SfxAudio } from '../SfxAudio';
 
 export const HeroHookScene: React.FC<HeroHookProps> = ({
   badge,
@@ -43,6 +44,11 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
         fontFamily: VISION_GLASS.fonts.sans,
       }}
     >
+      <SfxAudio name="chime.wav" fromFrame={2} durationFrames={26} volume={0.25} />
+      {pills.map((_, i) => (
+        <SfxAudio key={i} name="pop.wav" fromFrame={14 + i * 5} durationFrames={8} volume={0.18} />
+      ))}
+
       <div
         style={{
           position: 'absolute',
@@ -51,7 +57,7 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
           borderRadius: '50%',
           border: `2px solid ${theme.isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.72)'}`,
           boxShadow: `0 0 80px ${theme.accentGlow}`,
-          transform: `scale(${interpolate(ringScale, [0, 1], [0.82, 1])})`,
+          transform: `scale(${interpolate(ringScale, [0, 1], [0.82, 1])}) rotate(${frame * 0.2}deg)`,
           opacity: interpolate(ringScale, [0, 1], [0, 0.65]),
         }}
       />
@@ -113,22 +119,31 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
 
         {pills.length > 0 && (
           <div style={{ display: 'flex', gap: 16, marginTop: 10 }}>
-            {pills.map((pill, i) => (
-              <div
-                key={i}
-                style={{
-                  padding: '10px 22px',
-                  borderRadius: VISION_GLASS.radii.pill,
-                  background: theme.cardSubtleSurface,
-                  border: theme.border,
-                  color: theme.inkPrimary,
-                  fontSize: 22,
-                  fontWeight: 600,
-                }}
-              >
-                {pill}
-              </div>
-            ))}
+            {pills.map((pill, i) => {
+              const pSpring = spring({
+                frame: Math.max(0, frame - (14 + i * 5)),
+                fps,
+                config: VISION_GLASS.spring.snappy,
+              });
+              return (
+                <div
+                  key={i}
+                  style={{
+                    padding: '10px 22px',
+                    borderRadius: VISION_GLASS.radii.pill,
+                    background: theme.cardSubtleSurface,
+                    border: theme.border,
+                    color: theme.inkPrimary,
+                    fontSize: 22,
+                    fontWeight: 600,
+                    transform: `translateY(${interpolate(pSpring, [0, 1], [16, 0])}px) scale(${interpolate(pSpring, [0, 1], [0.9, 1])})`,
+                    opacity: pSpring,
+                  }}
+                >
+                  {pill}
+                </div>
+              );
+            })}
           </div>
         )}
       </GlassPanel>

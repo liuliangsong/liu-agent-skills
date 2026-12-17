@@ -308,6 +308,11 @@ def install_environment(workspace: Path, device_pref: str = "auto", mirror: str 
             raise RuntimeError("pnpm is required to install Remotion studio dependencies.")
         run_stream([pnpm_cmd, "install"], cwd=studio_dir)
 
+    sfx_dir = studio_dir / "public" / "sfx"
+    gen_sfx_script = Path(__file__).resolve().parent / "gen_sfx.py"
+    if gen_sfx_script.is_file() and not (sfx_dir / "whoosh.wav").is_file():
+        run_stream([str(venv_py), str(gen_sfx_script), "--out", str(sfx_dir)])
+
     return detect_environment(ws, device_pref=device_pref)
 
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, Audio, staticFile } from 'remotion';
+import { AbsoluteFill } from 'remotion';
 import { StoryboardData } from '../types/storyboard';
 import { ThemeProvider, useTheme } from '../theme/ThemeContext';
 import { SpatialBackground } from '../components/SpatialBackground';
@@ -16,16 +16,6 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
   return (
     <AbsoluteFill style={{ fontFamily: VISION_GLASS.fonts.sans }}>
       <SpatialBackground />
-
-      {data.meta.audioSrc && (
-        <Audio
-          src={
-            data.meta.audioSrc.startsWith('http')
-              ? data.meta.audioSrc
-              : staticFile(data.meta.audioSrc)
-          }
-        />
-      )}
 
       <div
         style={{
@@ -103,11 +93,8 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
             transformOrigin: 'top left',
           }}
         >
-          <Master16x9
-            data={{ ...data, meta: { ...data.meta, audioSrc: undefined } }}
-            showSubtitle={false}
-            compactChrome
-          />
+          {/* Single-track audio (voiceover + BGM + SFX) lives inside Master16x9 */}
+          <Master16x9 data={data} showSubtitle={false} compactChrome />
         </div>
       </div>
 
@@ -127,7 +114,7 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
 };
 
 export const Vertical9x16: React.FC<{ data: StoryboardData }> = ({ data }) => (
-  <ThemeProvider themeId={data.meta.theme}>
+  <ThemeProvider themeId={data.meta.theme} enableSfx={false}>
     <Vertical9x16Inner data={data} />
   </ThemeProvider>
 );
