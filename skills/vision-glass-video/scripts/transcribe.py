@@ -47,13 +47,36 @@ def format_ts(sec: float) -> str:
     return f"{mins:02d}:{rem:05.2f}"
 
 
+def resolve_runtime_device(device: str, compute_type: str) -> tuple[str, str]:
+    """Auto-select CUDA float16 when available, otherwise fall back to CPU int8."""
+    if device == "auto":
+        try:
+            import ctranslate2
+
+            if ctranslate2.get_cuda_device_count() > 0:
+                resolved_device = "cuda"
+            else:
+                resolved_device = "cpu"
+        except Exception:
+            resolved_device = "cpu"
+    else:
+        resolved_device = device
+
+    if compute_type == "auto":
+        resolved_compute = "float16" if resolved_device == "cuda" else "int8"
+    else:
+        resolved_compute = compute_type
+
+    return resolved_device, resolved_compute
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Transcribe voiceover audio with word timestamps.")
     parser.add_argument("--input", required=True, help="Path to raw audio or video file")
     parser.add_argument("--output", required=True, help="Path to output transcript.json")
     parser.add_argument("--model", default="large-v3-turbo", help="Whisper model name or local path")
-    parser.add_argument("--device", default="cuda", help="Inference device: cuda or cpu")
-    parser.add_argument("--compute-type", default="float16", help="ctranslate2 compute type")
+    parser.add_argument("--device", default="auto", help="Inference device: auto, cuda, or cpu")
+    parser.add_argument("--compute-type", default="auto", help="ctranslate2 compute type: auto, float16, or int8")
     parser.add_argument(
         "--prompt",
         default="以下是AI自媒体口播录音，包含人工智能、Agent、Remotion、ComfyUI、Apple VisionOS、抖音、小红书、B站等中英文科技词汇，请使用简体中文输出标点。",
@@ -64,12 +87,15 @@ def main() -> None:
     register_nvidia_dll_dirs()
     from faster_whisper import WhisperModel
 
+    resolved_device, resolved_compute = resolve_runtime_device(args.device, args.compute_type)
+    print(f"Whisper runtime: device={resolved_device}, compute_type={resolved_compute}")
+
     input_path = Path(args.input).resolve()
     output_path = Path(args.output).resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     duration = probe_duration(input_path)
-    model = WhisperModel(args.model, device=args.device, compute_type=args.compute_type)
+    model = WhisperModel(args.model, device=resolved_device, compute_type=resolved_compute)
     raw_segments, info = model.transcribe(
         str(input_path),
         language="zh",

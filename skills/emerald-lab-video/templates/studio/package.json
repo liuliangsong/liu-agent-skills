@@ -1,0 +1,28 @@
+{
+  "name": "vision-glass-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Apple VisionOS Spatial Liquid Glass Remotion video engine for AI self-media",
+  "scripts": {
+    "dev": "remotion studio",
+    "render:16x9": "remotion render Master16x9 out/master_16x9.mp4",
+    "render:9x16": "remotion render Vertical9x16 out/vertical_9x16.mp4",
+    "render:cover": "remotion still Cover3x4 out/cover_3x4.png",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "^4.0.280",
+    "@remotion/cli": "^4.0.280",
+    "@remotion/media-utils": "^4.0.280",
+    "lucide-react": "^0.475.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.280"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.7.3"
+  }
+}

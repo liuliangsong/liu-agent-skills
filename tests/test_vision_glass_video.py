@@ -10,6 +10,7 @@ DOCS_IMG_DIR = REPO_ROOT / "docs" / "vision-glass-video"
 
 sys.path.insert(0, str(SCRIPTS_DIR))
 import cut_audio  # noqa: E402
+import setup_env  # noqa: E402
 
 VIDEO_SKILLS = {
     "linear-dark-video": "linear-dark",
@@ -32,25 +33,40 @@ class VisionGlassSkillTests(unittest.TestCase):
             self.assertTrue(text.startswith("---\n"), f"YAML frontmatter missing in {slug}")
             self.assertIn(f"name: {slug}", text)
             self.assertIn("description:", text)
+            self.assertIn("setup_env.py", text)
             self.assertIn(theme_id, text)
 
             for rel in [
                 "references/design-tokens.md",
                 "references/storyboard-schema.md",
+                "scripts/setup_env.py",
                 "scripts/transcribe.py",
                 "scripts/cut_audio.py",
                 "scripts/requirements.txt",
+                "templates/studio/package.json",
+                "templates/studio/src/Root.tsx",
             ]:
                 target = s_dir / rel
                 self.assertTrue(target.is_file(), f"Missing required skill file in {slug}: {rel}")
                 self.assertGreater(target.stat().st_size, 0)
 
         studio_root = SKILLS_ROOT / "vision-glass-video" / "templates" / "studio"
-        self.assertTrue((studio_root / "package.json").is_file())
-        self.assertTrue((studio_root / "src" / "Root.tsx").is_file())
         themes_ts = (studio_root / "src" / "theme" / "themes.ts").read_text(encoding="utf-8")
         for theme_id in VIDEO_SKILLS.values():
             self.assertIn(f"'{theme_id}'", themes_ts)
+
+    def test_setup_env_device_routing(self) -> None:
+        cuda_plan = setup_env.resolve_device_plan({"present": True, "name": "RTX 4060"}, "auto")
+        self.assertEqual(cuda_plan["device"], "cuda")
+        self.assertEqual(cuda_plan["compute_type"], "float16")
+
+        cpu_plan = setup_env.resolve_device_plan({"present": False, "name": None}, "auto")
+        self.assertEqual(cpu_plan["device"], "cpu")
+        self.assertEqual(cpu_plan["compute_type"], "int8")
+
+        report = setup_env.detect_environment(REPO_ROOT)
+        self.assertIn("ready", report)
+        self.assertIn("missing", report)
 
     def test_showcase_and_render_images_exist(self) -> None:
         expected = [

@@ -87,7 +87,17 @@ npx skills add ./ --skill vision-glass-video
 # 或按需安装任意指定风格：linear-dark-video / apple-light-video / warm-graphite-video / ivory-editorial-video / monochrome-vercel-video / emerald-lab-video
 ```
 
-### 2. 配置音频精剪与 Remotion 环境
+### 2. AI 自动体检与智能分流一键安装（推荐）
+全部 7 款 Skill 均自带纯标准库脚本 `scripts/setup_env.py` 与完整 `templates/studio/` 源码——安装后让 AI 自动执行 **Step 0 体检**即可（有 N 卡自动走 CUDA 加速，无独显自动切轻量 CPU `int8`）：
+
+```powershell
+# 只读体检
+python ./skills/vision-glass-video/scripts/setup_env.py --check --workspace ./my-studio --json
+# 确认后一键安装（FFmpeg / Python / Node / pnpm / .venv / Remotion 工程）
+python ./skills/vision-glass-video/scripts/setup_env.py --install --workspace ./my-studio
+```
+
+### 3. 手动配置（可选）
 * 安装 **FFmpeg** 与 **Python 3.10+**（Windows 可运行 `winget install Gyan.FFmpeg` 与 `winget install Python.Python.3.11`）。
 * 在本地虚拟环境中安装 `torch`（NVIDIA 显卡推荐 CUDA 12.4）与 `skills/vision-glass-video/scripts/requirements.txt`。
 * 将 `skills/vision-glass-video/templates/studio/` 复制到本地工作目录后执行：

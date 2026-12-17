@@ -1,30 +1,50 @@
 ---
 name: ivory-editorial-video
 description: >-
-  Swiss Magazine / Notion warm ivory paper editorial video template (#FAF8F3 graph grid, 1px black borders, vermilion #E14D2A). Use for 瑞士纸感杂志风、方法论拆解、小红书图文同步视频.
+  Swiss Magazine / Notion warm ivory paper editorial video template (#FAF8F3 graph grid, 1px black borders, vermilion #E14D2A) with Step 0 auto environment check/installer. Use for 瑞士纸感杂志风、方法论拆解、小红书图文同步视频.
 ---
 
 # 瑞士纸感杂志风 · AI Self-Media Video Skill (`theme: "ivory-editorial"`)
+
+Self-contained skill with **Step 0 automated environment preflight & smart CUDA/CPU bootstrap**, Python audio rough-cut pipeline (`./scripts/`), and the bundled 7-theme Remotion 4 template (`./templates/studio/`).
 
 Locked Remotion theme ID: **`ivory-editorial`** (set `"theme": "ivory-editorial"` inside `meta` of `storyboard.json`).
 
 - Design concept reference: [skin_5_ivory_editorial.png](./resources/skin_5_ivory_editorial.png)
 - Verified Remotion render reference: [render_5_ivory_editorial.png](./resources/render_5_ivory_editorial.png)
 
-## 5-Step Production Workflow
+## Step 0: Environment Preflight & Smart One-Click Bootstrap
 
-### Step 1: Prepare Episode Workspace
-Create `episodes/<slug>/` with `raw/`, `assets/`, and `output/`. Place raw voiceover audio in `raw/` and screenshots/recordings in `assets/`.
+Before running transcription or rendering, **always run a read-only check first** against the target workspace (use `E:\ai自媒体` if present, otherwise `./ai-video-workspace`):
 
-### Step 2: GPU Voiceover Transcription (`scripts/transcribe.py`)
 ```powershell
-python ./scripts/transcribe.py --input ./episodes/<slug>/raw/voice.wav --output ./episodes/<slug>/output/transcript.json
+python ./scripts/setup_env.py --check --workspace <workspace> --json
 ```
 
-### Step 3: Smart Retake Removal & Audio Splicing (`scripts/cut_audio.py`)
-Inspect `transcript.txt`, drop flubs/retakes/filler words/long silences into `edl.json`, confirm with the user, and run:
+- If `ready` is `true`, skip installation and proceed to **Step 1** using `<workspace>\.venv\Scripts\python.exe` (or `<workspace>/.venv/bin/python` on macOS/Linux).
+- If `ready` is `false`:
+  1. Tell the user clearly which items in `missing` will be installed, along with the detected profile (`gpu-cuda124` ~2.6 GB if an NVIDIA GPU is present, or `cpu-lightweight` ~250 MB if no NVIDIA GPU is detected).
+  2. Ask for quick confirmation (unless the user already asked for one-click auto setup), then run:
+     ```powershell
+     python ./scripts/setup_env.py --install --workspace <workspace>
+     ```
+  3. This automatically installs missing FFmpeg/Python/Node/pnpm, creates `.venv`, installs CUDA or CPU `faster-whisper`, copies `./templates/studio` into `<workspace>/studio`, and runs `pnpm install`.
+
+## Steps 1–5: Production Workflow
+
+### Step 1: Prepare Episode Workspace
+Create `<workspace>/episodes/<slug>/` with `raw/`, `assets/`, and `output/`. Place raw voiceover audio in `raw/` and screenshots/recordings in `assets/`.
+
+### Step 2: Smart Voiceover Transcription (`scripts/transcribe.py`)
+`--device auto` automatically selects CUDA `float16` when an NVIDIA GPU is present or `cpu` `int8` otherwise:
 ```powershell
-python ./scripts/cut_audio.py --input ./episodes/<slug>/raw/voice.wav --edl ./episodes/<slug>/output/edl.json --transcript ./episodes/<slug>/output/transcript.json --output-audio ./episodes/<slug>/output/clean.wav --output-captions ./episodes/<slug>/output/aligned_captions.json
+<venv-python> ./scripts/transcribe.py --input <workspace>/episodes/<slug>/raw/voice.wav --output <workspace>/episodes/<slug>/output/transcript.json
+```
+
+### Step 3: Retake Removal & Audio Splicing (`scripts/cut_audio.py`)
+Inspect `transcript.txt`, drop retakes/flubs/filler words/long silences into `edl.json`, confirm with the user, and run:
+```powershell
+<venv-python> ./scripts/cut_audio.py --input <workspace>/episodes/<slug>/raw/voice.wav --edl <workspace>/episodes/<slug>/output/edl.json --transcript <workspace>/episodes/<slug>/output/transcript.json --output-audio <workspace>/episodes/<slug>/output/clean.wav --output-captions <workspace>/episodes/<slug>/output/aligned_captions.json
 ```
 
 ### Step 4: Author `storyboard.json` (`theme: "ivory-editorial"`)
@@ -32,8 +52,9 @@ Read [design-tokens.md](./references/design-tokens.md) and [storyboard-schema.md
 Set `"meta": { ..., "theme": "ivory-editorial" }` so Remotion renders every scene, subtitle bar, 9:16 wrapper, and 3:4 cover using **瑞士纸感杂志风**.
 
 ### Step 5: Render Multi-Platform Outputs
-Inside the Remotion `studio/` directory (copy from repository `studio/` or use `E:\ai自媒体\studio`):
+Inside `<workspace>/studio`:
 ```powershell
+pnpm run typecheck
 pnpm exec remotion render Master16x9 ../episodes/<slug>/output/master_16x9.mp4 --props=../episodes/<slug>/output/render_props.json
 pnpm exec remotion render Vertical9x16 ../episodes/<slug>/output/vertical_9x16.mp4 --props=../episodes/<slug>/output/render_props.json
 pnpm exec remotion still Cover3x4 ../episodes/<slug>/output/cover_3x4.png --props=../episodes/<slug>/output/render_props.json

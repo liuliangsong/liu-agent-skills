@@ -1,0 +1,166 @@
+{
+  "meta": {
+    "title": "VisionOS 液态玻璃 AI 视频自动化工作流",
+    "verticalHookLine1": "AI 全自动视频模板",
+    "verticalHookLine2": "录音丢进去，直接出成片",
+    "episodeTag": "EP.01 · VisionGlass 固定模板引擎",
+    "fps": 30
+  },
+  "chapters": [
+    {
+      "id": "ch1",
+      "number": "01",
+      "title": "空间交互演示",
+      "startSec": 0,
+      "endSec": 7
+    },
+    {
+      "id": "ch2",
+      "number": "02",
+      "title": "素材自动装裱",
+      "startSec": 7,
+      "endSec": 14
+    },
+    {
+      "id": "ch3",
+      "number": "03",
+      "title": "全平台一键输出",
+      "startSec": 14,
+      "endSec": 18
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "chapterId": "ch1",
+      "startSec": 0,
+      "endSec": 3.5,
+      "type": "hero-hook",
+      "props": {
+        "badge": "Apple VisionOS 空间液态玻璃",
+        "title": "口播录完，动画自动对齐",
+        "highlight": "自动对齐",
+        "subtitle": "固定视觉风格 · 自动删重说与气口 · 多平台一鱼多吃",
+        "pills": ["B站 / YouTube 16:9", "抖音 / 小红书 9:16", "小红书 3:4 封面"]
+      }
+    },
+    {
+      "id": "s2",
+      "chapterId": "ch1",
+      "startSec": 3.5,
+      "endSec": 7.5,
+      "type": "workflow-flow",
+      "props": {
+        "heading": "端到端自动化视频流水线",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "原始口播",
+            "sublabel": "说错不用停，直接重说",
+            "icon": "mic"
+          },
+          {
+            "id": "n2",
+            "label": "AI 智能精剪",
+            "sublabel": "RTX 4060 秒级删重与去气口",
+            "icon": "scissors",
+            "active": true
+          },
+          {
+            "id": "n3",
+            "label": "液态玻璃成片",
+            "sublabel": "固定组件模板自动渲染",
+            "icon": "film"
+          }
+        ],
+        "footerNote": "由 faster-whisper + FFmpeg + Remotion 驱动"
+      }
+    },
+    {
+      "id": "s3",
+      "chapterId": "ch2",
+      "startSec": 7.5,
+      "endSec": 11.5,
+      "type": "asset-showcase",
+      "props": {
+        "windowTitle": "AI 精剪与时间轴对齐预览",
+        "mediaType": "mockup",
+        "captionTag": "Spotlight 聚光灯聚焦",
+        "focusBox": {
+          "xPct": 4,
+          "yPct": 70,
+          "wPct": 92,
+          "hPct": 22,
+          "label": "已自动对齐字幕与动画"
+        },
+        "zoomScale": 1.04
+      }
+    },
+    {
+      "id": "s4",
+      "chapterId": "ch2",
+      "startSec": 11.5,
+      "endSec": 14,
+      "type": "chapter-card",
+      "props": {
+        "number": "03",
+        "title": "全平台一键输出",
+        "subtitle": "一套母版同时适配横屏与竖屏"
+      }
+    },
+    {
+      "id": "s5",
+      "chapterId": "ch3",
+      "startSec": 14,
+      "endSec": 18,
+      "type": "metric-compare",
+      "props": {
+        "heading": "后期剪辑效率对比",
+        "left": {
+          "label": "传统手动剪辑",
+          "value": "3 小时",
+          "note": "逐句听打、删气口、手动做动画和双尺寸适配"
+        },
+        "right": {
+          "label": "VisionGlass 流水线",
+          "value": "10 分钟",
+          "note": "录音丢入自动精剪，固定模板直接出片",
+          "accent": true
+        },
+        "bottomBadge": "效率提升 18x · 风格 100% 统一"
+      }
+    }
+  ],
+  "captions": [
+    {
+      "startSec": 0.2,
+      "endSec": 3.4,
+      "text": "轻盈通透的玻璃质感，小红书和抖音极其吸睛",
+      "highlight": ["轻盈通透的玻璃质感"]
+    },
+    {
+      "startSec": 3.6,
+      "endSec": 7.4,
+      "text": "说错不用暂停，AI自动删掉重说和卡顿",
+      "highlight": ["AI自动删掉重说和卡顿"]
+    },
+    {
+      "startSec": 7.6,
+      "endSec": 11.4,
+      "text": "把你的真实素材，自动装进空间液态玻璃画框",
+      "highlight": ["空间液态玻璃画框"]
+    },
+    {
+      "startSec": 11.6,
+      "endSec": 13.9,
+      "text": "一套母版同时适配横屏与竖屏安全区",
+      "highlight": ["一套母版"]
+    },
+    {
+      "startSec": 14.1,
+      "endSec": 17.8,
+      "text": "原来三小时的后期，现在十分钟一键出片",
+      "highlight": ["十分钟一键出片"]
+    }
+  ]
+}
