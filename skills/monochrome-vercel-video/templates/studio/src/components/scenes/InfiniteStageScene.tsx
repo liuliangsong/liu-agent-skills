@@ -4,6 +4,7 @@ import { Cpu, Film, Layers, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 import { InfiniteStageNode, InfiniteStageProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
+import { HEADLINE_FONT_STACKS } from '../../theme/themes';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
 import { cueSecToFrame, useSceneTiming } from '../SceneTimingContext';
@@ -155,10 +156,11 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
             <div
               style={{
                 padding: '7px 20px',
-                borderRadius: VISION_GLASS.radii.pill,
+                borderRadius: theme.styleProfile.badgeRadius,
                 background: theme.cardFillStrong,
                 border: `1.5px solid ${theme.accentBorder}`,
                 color: theme.accent,
+                fontFamily: HEADLINE_FONT_STACKS[theme.styleProfile.headlineFont],
                 fontSize: isPortrait ? 22 : 20,
                 fontWeight: 800,
               }}
@@ -169,6 +171,7 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
           {heading && (
             <div
               style={{
+                fontFamily: HEADLINE_FONT_STACKS[theme.styleProfile.headlineFont],
                 fontSize: isPortrait ? 48 : 52,
                 fontWeight: 900,
                 color: theme.inkPrimary,
@@ -256,27 +259,39 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
             { x: 430, y: -290, z: 110, w: 140, h: 86, rot: 14 },
             { x: -120, y: 310, z: 110, w: 160, h: 92, rot: 8 },
             { x: 960, y: 240, z: -180, w: 210, h: 120, rot: -9 },
-          ].map((sh, sIdx) => (
-            <div
-              key={`shard-${sIdx}`}
-              style={{
-                position: 'absolute',
-                left: sh.x,
-                top: sh.y,
-                width: sh.w,
-                height: sh.h,
-                borderRadius: 24,
-                background: theme.isDark
-                  ? 'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%)'
-                  : 'linear-gradient(135deg, rgba(255,255,255,0.62) 0%, rgba(219,234,254,0.28) 100%)',
-                border: theme.isDark ? '1px solid rgba(255,255,255,0.14)' : '1px solid rgba(255,255,255,0.75)',
-                boxShadow: theme.isDark ? '0 16px 38px rgba(0,0,0,0.35)' : '0 16px 38px rgba(37,99,235,0.10)',
-                transform: `translate3d(-50%, -50%, ${sh.z}px) rotate(${sh.rot + Math.sin(frame * 0.04 + sIdx) * 3}deg)`,
-                opacity: sh.z < 0 ? 0.55 : 0.72,
-                filter: sh.z < 0 ? 'blur(2.5px)' : 'blur(1px)',
-              }}
-            />
-          ))}
+          ].map((sh, sIdx) => {
+            const sharpShard =
+              theme.styleProfile.chrome === 'swiss-brutalist' ||
+              theme.styleProfile.chrome === 'vercel-hud' ||
+              theme.styleProfile.chrome === 'emerald-terminal';
+            return (
+              <div
+                key={`shard-${sIdx}`}
+                style={{
+                  position: 'absolute',
+                  left: sh.x,
+                  top: sh.y,
+                  width: sh.w,
+                  height: sh.h,
+                  borderRadius: sharpShard ? 4 : 24,
+                  background: sharpShard
+                    ? theme.cardFill
+                    : theme.isDark
+                      ? 'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%)'
+                      : 'linear-gradient(135deg, rgba(255,255,255,0.62) 0%, rgba(219,234,254,0.28) 100%)',
+                  border: sharpShard
+                    ? theme.border
+                    : theme.isDark
+                      ? '1px solid rgba(255,255,255,0.14)'
+                      : '1px solid rgba(255,255,255,0.75)',
+                  boxShadow: theme.isDark ? '0 16px 38px rgba(0,0,0,0.35)' : '0 16px 38px rgba(37,99,235,0.10)',
+                  transform: `translate3d(-50%, -50%, ${sh.z}px) rotate(${sh.rot + Math.sin(frame * 0.04 + sIdx) * 3}deg)`,
+                  opacity: sh.z < 0 ? 0.5 : theme.styleProfile.chrome === 'ceramic-clean' ? 0.35 : 0.72,
+                  filter: sharpShard ? undefined : sh.z < 0 ? 'blur(2.5px)' : 'blur(1px)',
+                }}
+              />
+            );
+          })}
 
           {/* Spatial World Stations */}
           {nodes.map((node, idx) => {
@@ -286,6 +301,8 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
             const nodeOpacity = isActive ? 1 : 0.56;
             const dofBlur = isActive ? 0 : 1.6;
             const rotY = node.rotateY ?? 0;
+            const { chrome, badgeRadius, headlineFont } = theme.styleProfile;
+            const sharpStation = chrome === 'swiss-brutalist' || chrome === 'vercel-hud';
 
             return (
               <div
@@ -305,7 +322,7 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
                     style={{
                       position: 'absolute',
                       inset: -38,
-                      borderRadius: 48,
+                      borderRadius: sharpStation ? 8 : 48,
                       background: `radial-gradient(circle, ${node.tone === 'alert' ? 'rgba(244,63,94,0.16)' : theme.accentGlow} 0%, transparent 72%)`,
                       pointerEvents: 'none',
                     }}
@@ -314,11 +331,19 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
                 <GlassPanel
                   strong={isActive}
                   highlighted={isActive}
-                  borderRadius={32}
+                  borderRadius={chrome === 'spatial-glass' ? 32 : theme.panelRadius}
                   style={{
                     padding: isPortrait ? '38px 40px' : '36px 46px',
-                    border: isActive ? `2px solid ${toneColor}` : `1.5px solid ${theme.accentBorder}`,
-                    boxShadow: isActive ? `0 26px 64px ${theme.accentGlow}, ${theme.shadowSpatial}` : theme.shadowFloating,
+                    border: sharpStation
+                      ? undefined
+                      : isActive
+                        ? `2px solid ${toneColor}`
+                        : `1.5px solid ${theme.accentBorder}`,
+                    boxShadow: sharpStation
+                      ? undefined
+                      : isActive
+                        ? `0 26px 64px ${theme.accentGlow}, ${theme.shadowSpatial}`
+                        : theme.shadowFloating,
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 18,
@@ -330,9 +355,10 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
                         style={{
                           width: 56,
                           height: 56,
-                          borderRadius: 18,
+                          borderRadius: badgeRadius > 12 ? 18 : Math.max(4, badgeRadius + 2),
                           background: node.tone === 'alert' ? 'rgba(225, 29, 72, 0.12)' : theme.accentSoft,
                           border: `1.5px solid ${toneColor}`,
+                          fontFamily: HEADLINE_FONT_STACKS[headlineFont],
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',

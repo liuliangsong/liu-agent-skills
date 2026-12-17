@@ -5,9 +5,12 @@ import { ThemeProvider, useTheme } from '../theme/ThemeContext';
 import { SpatialBackground } from '../components/SpatialBackground';
 import { GlassPanel } from '../components/GlassPanel';
 import { VISION_GLASS } from '../theme/visionGlass';
+import { HEADLINE_FONT_STACKS } from '../theme/themes';
 
 const Cover3x4Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
   const theme = useTheme();
+  const { headlineFont, badgeRadius } = theme.styleProfile;
+  const headlineFamily = HEADLINE_FONT_STACKS[headlineFont];
 
   return (
     <AbsoluteFill
@@ -26,10 +29,11 @@ const Cover3x4Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
           style={{
             alignSelf: 'flex-start',
             padding: '12px 26px',
-            borderRadius: VISION_GLASS.radii.pill,
+            borderRadius: badgeRadius,
             background: theme.cardFillStrong,
             border: theme.border,
             boxShadow: theme.shadowFloating,
+            fontFamily: headlineFamily,
             fontSize: 28,
             fontWeight: 700,
             color: theme.accent,
@@ -40,7 +44,8 @@ const Cover3x4Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
 
         <div
           style={{
-            fontSize: 88,
+            fontFamily: headlineFamily,
+            fontSize: 86,
             fontWeight: 800,
             lineHeight: 1.15,
             color: theme.inkPrimary,
@@ -51,7 +56,8 @@ const Cover3x4Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
 
         <div
           style={{
-            fontSize: 72,
+            fontFamily: headlineFamily,
+            fontSize: 70,
             fontWeight: 800,
             lineHeight: 1.2,
             color: theme.accent,
@@ -65,7 +71,7 @@ const Cover3x4Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
         animate={false}
         strong
         highlighted
-        tiltDeg={{ x: 2, y: -2 }}
+        tiltDeg={theme.styleProfile.chrome === 'swiss-brutalist' ? undefined : { x: 2, y: -2 }}
         borderRadius={theme.panelRadius + 6}
         style={{
           padding: '48px 52px',
@@ -75,7 +81,7 @@ const Cover3x4Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
           zIndex: 10,
         }}
       >
-        <div style={{ fontSize: 32, fontWeight: 800, color: theme.inkPrimary }}>
+        <div style={{ fontFamily: headlineFamily, fontSize: 32, fontWeight: 800, color: theme.inkPrimary }}>
           本期核心拆解
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -96,7 +102,7 @@ const Cover3x4Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
                 style={{
                   width: 44,
                   height: 44,
-                  borderRadius: '50%',
+                  borderRadius: badgeRadius > 12 ? '50%' : Math.max(4, badgeRadius),
                   background: theme.accentSoft,
                   color: theme.accent,
                   display: 'flex',

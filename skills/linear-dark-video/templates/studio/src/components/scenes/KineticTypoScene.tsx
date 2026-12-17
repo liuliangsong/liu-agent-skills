@@ -3,6 +3,7 @@ import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } fr
 import { KineticTypoProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
+import { HEADLINE_FONT_STACKS } from '../../theme/themes';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
 import { AnimatedPathAccent } from '../AnimatedPathAccent';
@@ -23,10 +24,13 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
   const { fps, width, height } = useVideoConfig();
   const theme = useTheme();
   const isPortrait = height > width;
+  const { align, headlineFont, badgeRadius, chrome } = theme.styleProfile;
+  const isLeft = align === 'left';
+  const headlineFamily = HEADLINE_FONT_STACKS[headlineFont];
 
   const isAlert = mood === 'alert';
-  const accentColor = isAlert ? '#E11D48' : theme.accent;
-  const accentSoft = isAlert ? 'rgba(225, 29, 72, 0.12)' : theme.accentSoft;
+  const accentColor = isAlert ? (chrome === 'swiss-brutalist' ? theme.accent : '#E11D48') : theme.accent;
+  const accentSoft = isAlert && chrome !== 'swiss-brutalist' ? 'rgba(225, 29, 72, 0.12)' : theme.accentSoft;
   const accentGlow = isAlert ? 'rgba(244, 63, 94, 0.24)' : theme.accentGlow;
 
   const shock = spring({
@@ -54,17 +58,18 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
         <div
           key={lineIdx}
           style={{
-            fontSize: isPortrait ? (lines.length <= 2 ? 72 : 62) : lines.length <= 2 ? 86 : 72,
+            fontFamily: headlineFamily,
+            fontSize: isPortrait ? (lines.length <= 2 ? 70 : 60) : lines.length <= 2 ? 84 : 70,
             fontWeight: 900,
             lineHeight: 1.28,
             letterSpacing: '-0.02em',
             color: theme.inkPrimary,
             transform: `scale(${scale})`,
-            textAlign: 'center',
+            textAlign: isLeft ? 'left' : 'center',
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
-            justifyContent: 'center',
+            justifyContent: isLeft ? 'flex-start' : 'center',
           }}
         >
           <SplitTextReveal
@@ -78,7 +83,7 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
               display: 'inline-block',
               padding: isPortrait ? '4px 22px' : '4px 24px',
               margin: '0 8px',
-              borderRadius: 20,
+              borderRadius: badgeRadius > 12 ? 20 : Math.max(4, badgeRadius + 2),
               background: accentColor,
               color: '#FFFFFF',
               boxShadow: `0 14px 36px ${accentGlow}`,
@@ -104,13 +109,14 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
       <div
         key={lineIdx}
         style={{
-          fontSize: isPortrait ? (lines.length <= 2 ? 72 : 62) : lines.length <= 2 ? 86 : 72,
+          fontFamily: headlineFamily,
+          fontSize: isPortrait ? (lines.length <= 2 ? 70 : 60) : lines.length <= 2 ? 84 : 70,
           fontWeight: 900,
           lineHeight: 1.28,
           letterSpacing: '-0.02em',
           color: theme.inkPrimary,
           transform: `scale(${scale})`,
-          textAlign: 'center',
+          textAlign: isLeft ? 'left' : 'center',
         }}
       >
         <SplitTextReveal
@@ -122,6 +128,10 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
       </div>
     );
   };
+
+  const showShockRing =
+    chrome === 'spatial-glass' || chrome === 'linear-nebula' || chrome === 'emerald-terminal';
+  const showSharpCardChrome = chrome === 'swiss-brutalist' || chrome === 'vercel-hud';
 
   return (
     <AbsoluteFill
@@ -135,20 +145,21 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
       <SfxAudio name="sub_drop.wav" fromFrame={0} durationFrames={22} volume={0.32} />
       {subnote && <SfxAudio name="pop.wav" fromFrame={18} durationFrames={12} volume={0.22} />}
 
-      {/* Soft Pastel Spotlight Ring behind floating card */}
-      <div
-        style={{
-          position: 'absolute',
-          width: isPortrait ? 840 : 780,
-          height: isPortrait ? 840 : 780,
-          borderRadius: '50%',
-          background: `radial-gradient(circle, ${accentSoft} 0%, rgba(255,255,255,0) 68%)`,
-          border: `2.5px solid ${accentColor}`,
-          transform: `scale(${interpolate(shock, [0, 1], [0.55, 1.22])})`,
-          opacity: interpolate(shock, [0, 0.3, 1], [0.6, 0.35, 0]),
-          pointerEvents: 'none',
-        }}
-      />
+      {showShockRing && (
+        <div
+          style={{
+            position: 'absolute',
+            width: isPortrait ? 840 : 780,
+            height: isPortrait ? 840 : 780,
+            borderRadius: chrome === 'emerald-terminal' ? 28 : '50%',
+            background: `radial-gradient(circle, ${accentSoft} 0%, rgba(255,255,255,0) 68%)`,
+            border: `2.5px solid ${accentColor}`,
+            transform: `scale(${interpolate(shock, [0, 1], [0.55, 1.22])})`,
+            opacity: interpolate(shock, [0, 0.3, 1], [0.6, 0.35, 0]),
+            pointerEvents: 'none',
+          }}
+        />
+      )}
 
       <AbsoluteFill
         style={{
@@ -161,27 +172,28 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
             strong
             highlighted
             sheen={false}
-            borderRadius={36}
+            borderRadius={chrome === 'spatial-glass' ? 36 : theme.panelRadius + 4}
             style={{
               width: isPortrait ? '100%' : 1380,
               maxWidth: isPortrait ? 960 : 1380,
               padding: isPortrait ? '64px 42px' : '60px 72px',
               display: 'flex',
               flexDirection: 'column',
-              alignItems: 'center',
+              alignItems: isLeft ? 'flex-start' : 'center',
               gap: isPortrait ? 28 : 24,
-              border: `2px solid ${accentColor}`,
-              boxShadow: `0 28px 68px ${accentGlow}, ${theme.shadowSpatial}`,
+              border: showSharpCardChrome ? undefined : `2px solid ${accentColor}`,
+              boxShadow: showSharpCardChrome ? undefined : `0 28px 68px ${accentGlow}, ${theme.shadowSpatial}`,
             }}
           >
             {kicker && (
               <div
                 style={{
                   padding: '10px 28px',
-                  borderRadius: VISION_GLASS.radii.pill,
+                  borderRadius: badgeRadius,
                   background: accentSoft,
                   border: `1.5px solid ${accentColor}`,
                   color: accentColor,
+                  fontFamily: headlineFamily,
                   fontSize: isPortrait ? 26 : 24,
                   fontWeight: 800,
                   letterSpacing: '0.06em',
@@ -191,11 +203,25 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
               </div>
             )}
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 16,
+                alignItems: isLeft ? 'flex-start' : 'center',
+                width: '100%',
+              }}
+            >
               {lines.map((l, i) => renderLine(l, i))}
             </div>
 
-            <AnimatedPathAccent width={280} height={18} pathD="M 8 13 Q 140 2 272 11" color={accentColor} delayFrames={10} />
+            <AnimatedPathAccent
+              width={280}
+              height={18}
+              pathD={showSharpCardChrome ? 'M 2 9 L 278 9' : 'M 8 13 Q 140 2 272 11'}
+              color={accentColor}
+              delayFrames={10}
+            />
 
             {subnote && (
               <div
@@ -203,7 +229,7 @@ export const KineticTypoScene: React.FC<KineticTypoProps> = ({
                   fontSize: isPortrait ? 31 : 30,
                   fontWeight: 600,
                   color: theme.inkSecondary,
-                  textAlign: 'center',
+                  textAlign: isLeft ? 'left' : 'center',
                   lineHeight: 1.45,
                 }}
               >

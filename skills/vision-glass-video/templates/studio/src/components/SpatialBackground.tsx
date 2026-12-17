@@ -33,6 +33,7 @@ export const SpatialBackground: React.FC<{ subtle?: boolean; enableShader?: bool
   const driftX = noise2D('orb-x', t * 1.4, 1) * 56;
   const driftY = noise2D('orb-y', t * 1.4, 2) * 42;
   const gridShiftY = (frame * 1.6) % 72;
+  const { useSilkShader, useParticles, useFloorGrid, chrome } = theme.styleProfile;
 
   return (
     <AbsoluteFill
@@ -44,14 +45,14 @@ export const SpatialBackground: React.FC<{ subtle?: boolean; enableShader?: bool
         isolation: 'isolate',
       }}
     >
-      {/* 7.0 Frame-Deterministic GLSL Liquid Silk Background */}
-      {enableShader && !subtle && <LiquidSilkShader />}
+      {/* 7.0 Frame-Deterministic GLSL Liquid Silk Background (only on atmospheric/spatial themes) */}
+      {enableShader && !subtle && useSilkShader && <LiquidSilkShader />}
 
       {/* Subtle @remotion/light-leaks layered BEHIND foreground cards & text */}
-      {!subtle && (
+      {!subtle && (useSilkShader || chrome === 'emerald-terminal') && (
         <AbsoluteFill
           style={{
-            opacity: theme.isDark ? 0.18 : 0.14,
+            opacity: theme.isDark ? 0.16 : 0.14,
             mixBlendMode: 'screen',
             pointerEvents: 'none',
             zIndex: 1,
@@ -61,36 +62,49 @@ export const SpatialBackground: React.FC<{ subtle?: boolean; enableShader?: bool
         </AbsoluteFill>
       )}
 
-      {/* 3D Perspective Spatial Floor Grid */}
-      <div
-        style={{
-          position: 'absolute',
-          left: '-35%',
-          right: '-35%',
-          bottom: '-18%',
-          height: '62%',
-          perspective: '580px',
-          pointerEvents: 'none',
-          zIndex: 1,
-        }}
-      >
+      {/* 3D Perspective Spatial Floor Grid (tech / HUD themes only) */}
+      {useFloorGrid && (
         <div
           style={{
-            width: '100%',
-            height: '150%',
-            transform: 'rotateX(68deg)',
-            transformOrigin: '50% 100%',
-            backgroundImage: theme.isDark
-              ? `linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, ${theme.accentBorder} 1px, transparent 1px)`
-              : `linear-gradient(to right, rgba(37,99,235,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(37,99,235,0.09) 1px, transparent 1px)`,
-            backgroundSize: '72px 72px',
-            backgroundPosition: `0px ${gridShiftY}px`,
-            WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.8) 15%, rgba(0,0,0,0) 92%)',
-            maskImage: 'linear-gradient(to top, rgba(0,0,0,0.8) 15%, rgba(0,0,0,0) 92%)',
-            opacity: subtle ? 0.5 : 0.78,
+            position: 'absolute',
+            left: '-35%',
+            right: '-35%',
+            bottom: '-18%',
+            height: '62%',
+            perspective: '580px',
+            pointerEvents: 'none',
+            zIndex: 1,
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              height: '150%',
+              transform: 'rotateX(68deg)',
+              transformOrigin: '50% 100%',
+              backgroundImage: `linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, ${theme.accentBorder} 1px, transparent 1px)`,
+              backgroundSize: '72px 72px',
+              backgroundPosition: `0px ${gridShiftY}px`,
+              WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.8) 15%, rgba(0,0,0,0) 92%)',
+              maskImage: 'linear-gradient(to top, rgba(0,0,0,0.8) 15%, rgba(0,0,0,0) 92%)',
+              opacity: subtle ? 0.5 : 0.78,
+            }}
+          />
+        </div>
+      )}
+
+      {theme.bgType === 'warm-vignette' && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background:
+              'radial-gradient(ellipse at 50% 42%, rgba(245,158,11,0.06) 0%, transparent 56%, rgba(0,0,0,0.52) 100%)',
+            pointerEvents: 'none',
+            zIndex: 1,
           }}
         />
-      </div>
+      )}
 
       {theme.bgType === 'linear-dots' && (
         <div
@@ -106,16 +120,29 @@ export const SpatialBackground: React.FC<{ subtle?: boolean; enableShader?: bool
       )}
 
       {theme.bgType === 'paper-grid' && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage:
-              'linear-gradient(to right, rgba(20,20,20,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(20,20,20,0.045) 1px, transparent 1px)',
-            backgroundSize: '42px 42px',
-            zIndex: 1,
-          }}
-        />
+        <>
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              backgroundImage:
+                'linear-gradient(to right, rgba(20,20,20,0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(20,20,20,0.055) 1px, transparent 1px)',
+              backgroundSize: '42px 42px',
+              zIndex: 1,
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              bottom: 0,
+              left: '5.5%',
+              width: 2,
+              background: 'rgba(225,77,42,0.30)',
+              zIndex: 1,
+            }}
+          />
+        </>
       )}
 
       {theme.bgType === 'vercel-grid' && (
@@ -154,71 +181,96 @@ export const SpatialBackground: React.FC<{ subtle?: boolean; enableShader?: bool
         />
       )}
 
-      <div
-        style={{
-          position: 'absolute',
-          top: -180 + driftY,
-          left: -140 + driftX,
-          width: 980,
-          height: 980,
-          borderRadius: '50%',
-          background: `radial-gradient(circle, ${theme.orbColors[0]} 0%, rgba(0,0,0,0) 70%)`,
-          filter: 'blur(44px)',
-          opacity: subtle ? 0.65 : 0.72,
-          zIndex: 1,
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          top: -120 - driftY * 0.6,
-          right: -180 - driftX * 0.5,
-          width: 1050,
-          height: 1050,
-          borderRadius: '50%',
-          background: `radial-gradient(circle, ${theme.orbColors[1]} 0%, rgba(0,0,0,0) 70%)`,
-          filter: 'blur(48px)',
-          opacity: subtle ? 0.6 : 0.68,
-          zIndex: 1,
-        }}
-      />
-
-      {PARTICLES.map((p, idx) => {
-        const depthFactor = idx >= 10 ? 1.8 : 1.0;
-        const nx = noise2D(`px-${idx}`, frame * 0.008, p.phase) * 2.8 * depthFactor;
-        const ny = noise2D(`py-${idx}`, frame * 0.008, p.phase + 4) * 2.8 * depthFactor;
-        const alpha = 0.28 + 0.22 * (0.5 + 0.5 * noise2D(`pa-${idx}`, frame * 0.015, p.phase));
-        const circle = makeCircle({ radius: p.size / 2 });
-        const isRing = idx % 3 === 0;
-        return (
-          <svg
-            key={idx}
-            width={p.size + 4}
-            height={p.size + 4}
-            viewBox={`0 0 ${p.size + 4} ${p.size + 4}`}
+      {chrome !== 'swiss-brutalist' && chrome !== 'vercel-hud' && (
+        <>
+          <div
             style={{
               position: 'absolute',
-              left: `${p.x + nx}%`,
-              top: `${p.y + ny}%`,
-              opacity: theme.isDark ? alpha * 0.5 : alpha * 0.72,
-              filter:
-                idx >= 10
-                  ? `blur(2px) drop-shadow(0 0 ${p.size}px ${theme.accentGlow})`
-                  : `drop-shadow(0 0 ${p.size}px ${theme.accentGlow})`,
-              zIndex: 2,
+              top: -180 + driftY,
+              left: -140 + driftX,
+              width: 980,
+              height: 980,
+              borderRadius: '50%',
+              background: `radial-gradient(circle, ${theme.orbColors[0]} 0%, rgba(0,0,0,0) 70%)`,
+              filter: chrome === 'ceramic-clean' ? 'blur(72px)' : 'blur(44px)',
+              opacity: subtle ? 0.65 : chrome === 'ceramic-clean' ? 0.45 : 0.72,
+              zIndex: 1,
             }}
-          >
-            <g transform="translate(2,2)">
-              <path
-                d={circle.path}
-                fill={isRing ? 'none' : theme.accent}
-                stroke={isRing ? theme.accent : 'none'}
-                strokeWidth={isRing ? 2 : 0}
+          />
+          {chrome !== 'ceramic-clean' && (
+            <div
+              style={{
+                position: 'absolute',
+                top: -120 - driftY * 0.6,
+                right: -180 - driftX * 0.5,
+                width: 1050,
+                height: 1050,
+                borderRadius: '50%',
+                background: `radial-gradient(circle, ${theme.orbColors[1]} 0%, rgba(0,0,0,0) 70%)`,
+                filter: 'blur(48px)',
+                opacity: subtle ? 0.6 : 0.68,
+                zIndex: 1,
+              }}
+            />
+          )}
+        </>
+      )}
+
+      {useParticles &&
+        PARTICLES.map((p, idx) => {
+          const depthFactor = idx >= 10 ? 1.8 : 1.0;
+          const nx = noise2D(`px-${idx}`, frame * 0.008, p.phase) * 2.8 * depthFactor;
+          const ny = noise2D(`py-${idx}`, frame * 0.008, p.phase + 4) * 2.8 * depthFactor;
+          const alpha = 0.28 + 0.22 * (0.5 + 0.5 * noise2D(`pa-${idx}`, frame * 0.015, p.phase));
+          const circle = makeCircle({ radius: p.size / 2 });
+          const isRing = idx % 3 === 0;
+          if (chrome === 'emerald-terminal') {
+            return (
+              <div
+                key={idx}
+                style={{
+                  position: 'absolute',
+                  left: `${p.x + nx}%`,
+                  top: `${p.y + ny}%`,
+                  width: Math.max(5, Math.round(p.size * 0.45)),
+                  height: Math.max(5, Math.round(p.size * 0.45)),
+                  border: `1.5px solid ${theme.accent}`,
+                  background: isRing ? 'transparent' : theme.accent,
+                  opacity: alpha * 0.55,
+                  zIndex: 2,
+                }}
               />
-            </g>
-          </svg>
-        );
-      })}
+            );
+          }
+          return (
+            <svg
+              key={idx}
+              width={p.size + 4}
+              height={p.size + 4}
+              viewBox={`0 0 ${p.size + 4} ${p.size + 4}`}
+              style={{
+                position: 'absolute',
+                left: `${p.x + nx}%`,
+                top: `${p.y + ny}%`,
+                opacity: theme.isDark ? alpha * 0.5 : alpha * 0.72,
+                filter:
+                  idx >= 10
+                    ? `blur(2px) drop-shadow(0 0 ${p.size}px ${theme.accentGlow})`
+                    : `drop-shadow(0 0 ${p.size}px ${theme.accentGlow})`,
+                zIndex: 2,
+              }}
+            >
+              <g transform="translate(2,2)">
+                <path
+                  d={circle.path}
+                  fill={isRing ? 'none' : theme.accent}
+                  stroke={isRing ? theme.accent : 'none'}
+                  strokeWidth={isRing ? 2 : 0}
+                />
+              </g>
+            </svg>
+          );
+        })}
     </AbsoluteFill>
   );
 };

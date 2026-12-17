@@ -16,6 +16,44 @@ export type BgTextureType =
   | 'spatial-orbs'
   | 'emerald-blueprint';
 
+export type CardChrome =
+  | 'spatial-glass'
+  | 'linear-nebula'
+  | 'ceramic-clean'
+  | 'editorial-frame'
+  | 'swiss-brutalist'
+  | 'vercel-hud'
+  | 'emerald-terminal';
+
+export type HeadlineFont = 'sans' | 'serif' | 'mono';
+
+export type SubtitleChrome =
+  | 'floating-pill'
+  | 'editorial-ribbon'
+  | 'terminal-bar'
+  | 'brutalist-box'
+  | 'minimal-caption';
+
+export type DefaultTransition = 'flip' | 'slide-up' | 'wipe-right' | 'fade';
+
+export interface ThemeStyleProfile {
+  chrome: CardChrome;
+  align: 'center' | 'left';
+  headlineFont: HeadlineFont;
+  badgeRadius: number;
+  useSilkShader: boolean;
+  useParticles: boolean;
+  useFloorGrid: boolean;
+  subtitleChrome: SubtitleChrome;
+  defaultTransition: DefaultTransition;
+}
+
+export const HEADLINE_FONT_STACKS: Record<HeadlineFont, string> = {
+  sans: '"SF Pro Display", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
+  serif: '"Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif',
+  mono: '"JetBrains Mono", "Fira Code", "Cascadia Mono", "SFMono-Regular", Consolas, monospace',
+};
+
 export interface ThemeConfig {
   id: ThemeId;
   label: string;
@@ -47,6 +85,7 @@ export interface ThemeConfig {
   shadowSpatial: string;
   shadowFloating: string;
   blurPx: number;
+  styleProfile: ThemeStyleProfile;
 }
 
 export const THEMES: Record<ThemeId, ThemeConfig> = {
@@ -81,6 +120,17 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     shadowSpatial: '0 24px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.10)',
     shadowFloating: '0 18px 42px rgba(0,0,0,0.48), 0 0 28px rgba(56,189,248,0.14), inset 0 1px 0 rgba(255,255,255,0.12)',
     blurPx: 22,
+    styleProfile: {
+      chrome: 'linear-nebula',
+      align: 'left',
+      headlineFont: 'sans',
+      badgeRadius: 8,
+      useSilkShader: true,
+      useParticles: true,
+      useFloorGrid: true,
+      subtitleChrome: 'floating-pill',
+      defaultTransition: 'fade',
+    },
   },
   'apple-light': {
     id: 'apple-light',
@@ -113,6 +163,17 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     shadowSpatial: '0 24px 56px rgba(15,23,42,0.08), 0 6px 18px rgba(15,23,42,0.04)',
     shadowFloating: '0 20px 44px rgba(15,23,42,0.10), 0 4px 16px rgba(0,102,204,0.10)',
     blurPx: 18,
+    styleProfile: {
+      chrome: 'ceramic-clean',
+      align: 'center',
+      headlineFont: 'sans',
+      badgeRadius: 999,
+      useSilkShader: false,
+      useParticles: false,
+      useFloorGrid: false,
+      subtitleChrome: 'minimal-caption',
+      defaultTransition: 'slide-up',
+    },
   },
   'warm-graphite': {
     id: 'warm-graphite',
@@ -145,6 +206,17 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     shadowSpatial: '0 24px 58px rgba(0,0,0,0.52), inset 0 1px 0 rgba(245,244,240,0.08)',
     shadowFloating: '0 18px 42px rgba(0,0,0,0.45), 0 0 26px rgba(245,158,11,0.14)',
     blurPx: 20,
+    styleProfile: {
+      chrome: 'editorial-frame',
+      align: 'left',
+      headlineFont: 'serif',
+      badgeRadius: 6,
+      useSilkShader: true,
+      useParticles: true,
+      useFloorGrid: false,
+      subtitleChrome: 'editorial-ribbon',
+      defaultTransition: 'fade',
+    },
   },
   'ivory-editorial': {
     id: 'ivory-editorial',
@@ -177,6 +249,17 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     shadowSpatial: '6px 8px 0 rgba(20,20,20,0.08)',
     shadowFloating: '8px 10px 0 rgba(225,77,42,0.14)',
     blurPx: 0,
+    styleProfile: {
+      chrome: 'swiss-brutalist',
+      align: 'left',
+      headlineFont: 'serif',
+      badgeRadius: 2,
+      useSilkShader: false,
+      useParticles: false,
+      useFloorGrid: false,
+      subtitleChrome: 'brutalist-box',
+      defaultTransition: 'wipe-right',
+    },
   },
   'monochrome-vercel': {
     id: 'monochrome-vercel',
@@ -209,6 +292,17 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     shadowSpatial: '0 18px 48px rgba(0,0,0,0.75)',
     shadowFloating: '0 18px 48px rgba(0,0,0,0.8), 0 0 24px rgba(239,68,68,0.18)',
     blurPx: 8,
+    styleProfile: {
+      chrome: 'vercel-hud',
+      align: 'left',
+      headlineFont: 'mono',
+      badgeRadius: 4,
+      useSilkShader: false,
+      useParticles: false,
+      useFloorGrid: true,
+      subtitleChrome: 'terminal-bar',
+      defaultTransition: 'wipe-right',
+    },
   },
   'vision-glass': {
     id: 'vision-glass',
@@ -243,6 +337,17 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     shadowFloating:
       '0 20px 44px rgba(31, 45, 76, 0.12), 0 4px 14px rgba(37, 99, 235, 0.08), inset 0 1.5px 0 rgba(255,255,255,0.95)',
     blurPx: 28,
+    styleProfile: {
+      chrome: 'spatial-glass',
+      align: 'center',
+      headlineFont: 'sans',
+      badgeRadius: 999,
+      useSilkShader: true,
+      useParticles: true,
+      useFloorGrid: false,
+      subtitleChrome: 'floating-pill',
+      defaultTransition: 'flip',
+    },
   },
   'emerald-lab': {
     id: 'emerald-lab',
@@ -275,6 +380,17 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     shadowSpatial: '0 24px 60px rgba(0,0,0,0.58), inset 0 1px 0 rgba(52,211,153,0.12)',
     shadowFloating: '0 18px 44px rgba(0,0,0,0.52), 0 0 30px rgba(16,185,129,0.18)',
     blurPx: 20,
+    styleProfile: {
+      chrome: 'emerald-terminal',
+      align: 'left',
+      headlineFont: 'mono',
+      badgeRadius: 6,
+      useSilkShader: false,
+      useParticles: true,
+      useFloorGrid: true,
+      subtitleChrome: 'terminal-bar',
+      defaultTransition: 'slide-up',
+    },
   },
 };
 

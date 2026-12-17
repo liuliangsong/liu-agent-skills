@@ -26,8 +26,8 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
   const isPortrait = height > width;
 
   const total = Math.max(durationInFrames, 60);
-  const fClickInput = useCueFrame(clickInputAtSec, Math.round(total * 0.16));
-  const fTypeStart = Math.max(fClickInput + 4, useCueFrame(typeStartSec, Math.round(total * 0.22)));
+  const fClickInput = Math.max(4, useCueFrame(clickInputAtSec, Math.round(total * 0.16)));
+  const fTypeStart = Math.max(fClickInput + 5, useCueFrame(typeStartSec, Math.round(total * 0.22)));
   const fTypeEnd = Math.max(fTypeStart + 18, useCueFrame(typeEndSec, Math.round(total * 0.56)));
   const fClickSend = Math.max(fTypeEnd + 4, useCueFrame(sendAtSec, Math.round(total * 0.62)));
   const fReplyStart = Math.max(fClickSend + 4, useCueFrame(replyAtSec, Math.round(total * 0.68)));

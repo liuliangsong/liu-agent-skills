@@ -64,11 +64,15 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
         <div
           style={{
             padding: '10px 22px',
-            borderRadius: VISION_GLASS.radii.pill,
+            borderRadius: theme.styleProfile.badgeRadius,
             background: isDarkChrome ? 'rgba(15, 23, 42, 0.72)' : theme.cardFillStrong,
             border: isDarkChrome ? '1px solid rgba(255,255,255,0.2)' : theme.border,
-            backdropFilter: 'blur(18px)',
-            WebkitBackdropFilter: 'blur(18px)',
+            borderLeft:
+              theme.styleProfile.chrome === 'editorial-frame'
+                ? `4px solid ${theme.accent}`
+                : undefined,
+            backdropFilter: theme.styleProfile.chrome === 'swiss-brutalist' ? undefined : 'blur(18px)',
+            WebkitBackdropFilter: theme.styleProfile.chrome === 'swiss-brutalist' ? undefined : 'blur(18px)',
             boxShadow: theme.shadowFloating,
             display: 'flex',
             alignItems: 'center',
@@ -105,13 +109,14 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
               : isActive
                 ? Math.min(100, Math.max(8, ((tSec - ch.startSec) / Math.max(ch.endSec - ch.startSec, 0.1)) * 100))
                 : 0;
+            const segRadius = theme.styleProfile.badgeRadius > 12 ? 99 : 2;
             return (
               <div
                 key={ch.id}
                 style={{
                   flex: 1,
                   height: 7,
-                  borderRadius: 99,
+                  borderRadius: segRadius,
                   background: isDarkChrome ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.12)',
                   overflow: 'hidden',
                 }}
@@ -120,7 +125,7 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
                   style={{
                     width: `${segProgress}%`,
                     height: '100%',
-                    borderRadius: 99,
+                    borderRadius: segRadius,
                     background: isDarkChrome ? '#60A5FA' : theme.accent,
                   }}
                 />

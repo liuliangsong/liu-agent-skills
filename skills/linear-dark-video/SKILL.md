@@ -6,7 +6,7 @@ description: >-
 
 # Linear 深空微光风 · 8.1 Studio Pro AI Video Skill (`theme: "linear-dark"`)
 
-All 7 theme skills run on the **same unified VisionGlass 8.1 Studio Pro Multi-Engine Pipeline**—differing only by the locked visual theme token set (`theme: "linear-dark"` and `--theme linear-dark`):
+All 7 theme skills run on the **same unified VisionGlass 8.1 Studio Pro Multi-Engine Pipeline**, while each template enforces its own **independent architectural design system** (`ThemeStyleProfile`: bespoke card chrome, typography family, layout alignment, backdrop geometry, subtitle chrome, and transition style) locked to `theme: "linear-dark"` and `--theme linear-dark`:
 
 - **8.1 P1 · RTX 4060 Blender Cycles OptiX Prismatic 3D (`scripts/gen_blender_3d.py --theme linear-dark`)**: headless `bpy` script renders 3-channel RGB dispersion crystal glass, titanium bezels, camera-invisible contrast flags/strips, and cyclorama floors tuned natively to `linear-dark`.
 - **8.1 P2 · `InfiniteStageScene` + Velocity SVG Directional Motion Blur (`whip-pan`, `match-zoom`)**: continuous 3D spatial camera flight with AE anticipation/overshoot curves, depth-layered parallax shards, and peripheral DoF.

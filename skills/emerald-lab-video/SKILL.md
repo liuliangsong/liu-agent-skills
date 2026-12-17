@@ -6,7 +6,7 @@ description: >-
 
 # 现代翡翠极客实验室风 · 8.1 Studio Pro AI Video Skill (`theme: "emerald-lab"`)
 
-All 7 theme skills run on the **same unified VisionGlass 8.1 Studio Pro Multi-Engine Pipeline**—differing only by the locked visual theme token set (`theme: "emerald-lab"` and `--theme emerald-lab`):
+All 7 theme skills run on the **same unified VisionGlass 8.1 Studio Pro Multi-Engine Pipeline**, while each template enforces its own **independent architectural design system** (`ThemeStyleProfile`: bespoke card chrome, typography family, layout alignment, backdrop geometry, subtitle chrome, and transition style) locked to `theme: "emerald-lab"` and `--theme emerald-lab`:
 
 - **8.1 P1 · RTX 4060 Blender Cycles OptiX Prismatic 3D (`scripts/gen_blender_3d.py --theme emerald-lab`)**: headless `bpy` script renders 3-channel RGB dispersion crystal glass, titanium bezels, camera-invisible contrast flags/strips, and cyclorama floors tuned natively to `emerald-lab`.
 - **8.1 P2 · `InfiniteStageScene` + Velocity SVG Directional Motion Blur (`whip-pan`, `match-zoom`)**: continuous 3D spatial camera flight with AE anticipation/overshoot curves, depth-layered parallax shards, and peripheral DoF.

@@ -3,6 +3,7 @@ import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { ChapterItem } from '../types/storyboard';
 import { VISION_GLASS } from '../theme/visionGlass';
 import { useTheme } from '../theme/ThemeContext';
+import { HEADLINE_FONT_STACKS } from '../theme/themes';
 
 interface ChapterPillProps {
   chapters: ChapterItem[];
@@ -31,7 +32,9 @@ export const ChapterPill: React.FC<ChapterPillProps> = ({ chapters, compact = fa
   if (!activeChapter) return null;
 
   const backdrop = theme.blurPx > 0 ? `blur(${Math.min(theme.blurPx, 24)}px) saturate(160%)` : undefined;
-  const badgeRadius = theme.id === 'monochrome-vercel' ? 8 : VISION_GLASS.radii.pill;
+  const { badgeRadius, chrome, headlineFont } = theme.styleProfile;
+  const isSharp = badgeRadius <= 10;
+  const headlineFamily = HEADLINE_FONT_STACKS[headlineFont];
 
   return (
     <>
@@ -73,7 +76,8 @@ export const ChapterPill: React.FC<ChapterPillProps> = ({ chapters, compact = fa
           WebkitBackdropFilter: backdrop,
           border: theme.border,
           boxShadow: theme.shadowFloating,
-          fontFamily: VISION_GLASS.fonts.sans,
+          fontFamily: headlineFamily,
+          borderLeft: chrome === 'editorial-frame' ? `3.5px solid ${theme.accent}` : undefined,
           transform: `translateY(${interpolate(pop, [0, 1], [-10, 0])}px) scale(${interpolate(pop, [0, 1], [0.95, 1])})`,
           opacity: interpolate(pop, [0, 1], [0.5, 1]),
         }}
@@ -85,7 +89,7 @@ export const ChapterPill: React.FC<ChapterPillProps> = ({ chapters, compact = fa
             justifyContent: 'center',
             width: compact ? 28 : 34,
             height: compact ? 28 : 34,
-            borderRadius: theme.id === 'monochrome-vercel' ? 6 : '50%',
+            borderRadius: isSharp ? Math.max(2, badgeRadius) : '50%',
             background: theme.accentSoft,
             color: theme.accent,
             fontWeight: 700,

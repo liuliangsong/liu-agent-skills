@@ -3,6 +3,7 @@ import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 're
 import { CaptionItem, SubtitleStyleMode } from '../types/storyboard';
 import { VISION_GLASS } from '../theme/visionGlass';
 import { useTheme } from '../theme/ThemeContext';
+import { HEADLINE_FONT_STACKS } from '../theme/themes';
 
 interface SubtitleBarProps {
   captions: CaptionItem[];
@@ -123,8 +124,9 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
     : 1;
 
   const isVertical = variant === 'vertical';
-  const radius = theme.id === 'monochrome-vercel' ? 10 : VISION_GLASS.radii.pill;
+  const subChrome = theme.styleProfile.subtitleChrome;
   const highlightColor = getHighContrastHighlightColor(theme.id, styleMode, theme.accent);
+  const subFont = HEADLINE_FONT_STACKS[theme.styleProfile.headlineFont];
 
   if (styleMode === 'minimal') {
     return (
@@ -140,7 +142,7 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
         <div
           style={{
             maxWidth: isVertical ? 960 : 1480,
-            fontFamily: VISION_GLASS.fonts.sans,
+            fontFamily: subFont,
             fontSize: isVertical ? 38 : 40,
             fontWeight: 800,
             lineHeight: 1.38,
@@ -160,13 +162,34 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
     );
   }
 
-  const isDarkPill = styleMode === 'dark-pill';
-  const boxBg = isDarkPill ? 'rgba(15, 20, 32, 0.90)' : theme.subtitleBg;
-  const boxInk = isDarkPill ? '#FFFFFF' : theme.inkPrimary;
-  const boxBorder = isDarkPill ? '1px solid rgba(255, 255, 255, 0.16)' : theme.subtitleBorder;
+  const isDarkPill = styleMode === 'dark-pill' && subChrome === 'floating-pill';
+  const isPorcelain = subChrome === 'minimal-caption';
+  const isRibbon = subChrome === 'editorial-ribbon';
+  const isBrutalist = subChrome === 'brutalist-box';
+  const isTerminal = subChrome === 'terminal-bar';
+
+  const radius = isBrutalist ? 2 : isTerminal ? 4 : isRibbon ? 6 : isPorcelain ? 18 : VISION_GLASS.radii.pill;
+  const boxBg = isDarkPill
+    ? 'rgba(15, 20, 32, 0.90)'
+    : isPorcelain
+      ? 'rgba(255, 255, 255, 0.92)'
+      : isRibbon
+        ? 'rgba(22, 21, 19, 0.94)'
+        : theme.subtitleBg;
+  const boxInk = isDarkPill ? '#FFFFFF' : isPorcelain ? '#1D1D1F' : theme.subtitleInk;
+  const boxBorder = isDarkPill
+    ? '1px solid rgba(255, 255, 255, 0.16)'
+    : isPorcelain
+      ? '1px solid rgba(15, 23, 42, 0.08)'
+      : theme.subtitleBorder;
   const boxShadow = isDarkPill
     ? '0 18px 42px rgba(10, 15, 28, 0.28), inset 0 1px 0 rgba(255,255,255,0.12)'
-    : theme.shadowFloating;
+    : isBrutalist
+      ? `4px 5px 0 ${theme.accent}`
+      : isPorcelain
+        ? '0 12px 30px rgba(15, 23, 42, 0.08)'
+        : theme.shadowFloating;
+  const effectiveHighlight = isPorcelain ? theme.accent : theme.subtitleAccent;
 
   return (
     <div
@@ -185,11 +208,12 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
             padding: isVertical ? '16px 36px' : '16px 42px',
             borderRadius: radius,
             background: boxBg,
-            backdropFilter: 'blur(22px) saturate(160%)',
-            WebkitBackdropFilter: 'blur(22px) saturate(160%)',
+            backdropFilter: isBrutalist ? undefined : 'blur(22px) saturate(160%)',
+            WebkitBackdropFilter: isBrutalist ? undefined : 'blur(22px) saturate(160%)',
             border: boxBorder,
+            borderLeft: isRibbon ? `5px solid ${theme.accent}` : undefined,
             boxShadow,
-            fontFamily: VISION_GLASS.fonts.sans,
+            fontFamily: subFont,
             fontSize: isVertical ? 34 : 36,
             fontWeight: 700,
             lineHeight: 1.38,
@@ -201,7 +225,7 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
             overflow: 'hidden',
           }}
         >
-          {isDarkPill && (
+          {(isDarkPill || subChrome === 'floating-pill') && (
             <div
               style={{
                 position: 'absolute',
@@ -214,7 +238,19 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
               }}
             />
           )}
-          {renderCleanHighlights(active.text, active.highlight, highlightColor, underlineProgress, false, kwPopScale)}
+          {isTerminal && (
+            <span style={{ color: theme.accent, marginRight: 10, fontWeight: 800 }}>
+              {theme.id === 'monochrome-vercel' ? '//' : '>_'}
+            </span>
+          )}
+          {renderCleanHighlights(
+            active.text,
+            active.highlight,
+            isDarkPill ? highlightColor : effectiveHighlight,
+            underlineProgress,
+            false,
+            kwPopScale,
+          )}
         </div>
     </div>
   );
