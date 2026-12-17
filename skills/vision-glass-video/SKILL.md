@@ -18,7 +18,9 @@ Locked Remotion theme ID: **`vision-glass`** (set `"theme": "vision-glass"` in `
 
 - Design concept reference: [skin_7_vision_glass.png](./resources/skin_7_vision_glass.png)
 - Verified 8.1 Remotion render preview: [render_7_vision_glass.png](./resources/render_7_vision_glass.png)
-- 6-second 8.1 Showcase Demo Video: [demo_7_vision_glass.mp4](./resources/demo_7_vision_glass.mp4)
+- 6-second 8.1 Showcase Demo Video (with SFX): [demo_7_vision_glass.mp4](./resources/demo_7_vision_glass.mp4)
+
+![8.1 动态演示预览](./resources/demo_7_vision_glass.gif)
 
 ## Step 0: Environment Preflight & Smart One-Click Bootstrap
 

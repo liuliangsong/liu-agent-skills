@@ -64,6 +64,11 @@ class VisionGlassSkillTests(unittest.TestCase):
             self.assertGreaterEqual(len(res_mp4s), 1, f"Missing 8.1 demo MP4 in {slug}/resources")
             self.assertGreater(res_mp4s[0].stat().st_size, 100_000)
 
+            res_gifs = list((s_dir / "resources").glob("demo_*.gif"))
+            self.assertGreaterEqual(len(res_gifs), 1, f"Missing 8.1 demo GIF in {slug}/resources")
+            self.assertGreater(res_gifs[0].stat().st_size, 50_000)
+            self.assertLess(res_gifs[0].stat().st_size, 4_500_000)
+
             reqs = (s_dir / "scripts" / "requirements.txt").read_text(encoding="utf-8")
             self.assertIn("transformers", reqs)
             self.assertIn("pillow", reqs)

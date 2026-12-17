@@ -18,7 +18,9 @@ Locked Remotion theme ID: **`emerald-lab`** (set `"theme": "emerald-lab"` in `st
 
 - Design concept reference: [skin_8_emerald_lab.png](./resources/skin_8_emerald_lab.png)
 - Verified 8.1 Remotion render preview: [render_8_emerald_lab.png](./resources/render_8_emerald_lab.png)
-- 6-second 8.1 Showcase Demo Video: [demo_8_emerald_lab.mp4](./resources/demo_8_emerald_lab.mp4)
+- 6-second 8.1 Showcase Demo Video (with SFX): [demo_8_emerald_lab.mp4](./resources/demo_8_emerald_lab.mp4)
+
+![8.1 动态演示预览](./resources/demo_8_emerald_lab.gif)
 
 ## Step 0: Environment Preflight & Smart One-Click Bootstrap
 

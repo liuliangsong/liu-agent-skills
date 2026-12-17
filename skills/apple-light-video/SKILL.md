@@ -18,7 +18,9 @@ Locked Remotion theme ID: **`apple-light`** (set `"theme": "apple-light"` in `st
 
 - Design concept reference: [skin_2_apple_light.png](./resources/skin_2_apple_light.png)
 - Verified 8.1 Remotion render preview: [render_2_apple_light.png](./resources/render_2_apple_light.png)
-- 6-second 8.1 Showcase Demo Video: [demo_2_apple_light.mp4](./resources/demo_2_apple_light.mp4)
+- 6-second 8.1 Showcase Demo Video (with SFX): [demo_2_apple_light.mp4](./resources/demo_2_apple_light.mp4)
+
+![8.1 动态演示预览](./resources/demo_2_apple_light.gif)
 
 ## Step 0: Environment Preflight & Smart One-Click Bootstrap
 

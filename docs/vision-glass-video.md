@@ -14,57 +14,57 @@
 * **独立 Skill**：[`skills/linear-dark-video`](../skills/linear-dark-video/SKILL.md) · **6 秒 8.1 Demo**：[`demo_1_linear_dark.mp4`](vision-glass-video/demos/demo_1_linear_dark.mp4)
 * **适合场景**：AI 工作流拆解、SaaS 工具链评测、B站 / YouTube / X 科技向视频
 
-| 设计概念参考 | Remotion 代码实机渲染 |
-| :---: | :---: |
-| ![Linear 深空概念](vision-glass-video/themes/skin_1_linear_dark.png) | ![Linear 深空渲染](vision-glass-video/renders/render_1_linear_dark.png) |
+| 设计概念参考 | 8.1 实机静态渲染 | 6 秒动态 GIF 预览 |
+| :---: | :---: | :---: |
+| ![Linear 深空概念](vision-glass-video/themes/skin_1_linear_dark.png) | ![Linear 深空渲染](vision-glass-video/renders/render_1_linear_dark.png) | ![Linear 动态演示](vision-glass-video/demos/demo_1_linear_dark.gif) |
 
 ### 方案 2 · `apple-light`（Apple 暖瓷极简风）
 * **独立 Skill**：[`skills/apple-light-video`](../skills/apple-light-video/SKILL.md) · **6 秒 8.1 Demo**：[`demo_2_apple_light.mp4`](vision-glass-video/demos/demo_2_apple_light.mp4)
 * **适合场景**：软件教程、效率对比实测、小红书 / 视频号大众科普
 
-| 设计概念参考 | Remotion 代码实机渲染 |
-| :---: | :---: |
-| ![Apple 暖瓷概念](vision-glass-video/themes/skin_2_apple_light.png) | ![Apple 暖瓷渲染](vision-glass-video/renders/render_2_apple_light.png) |
+| 设计概念参考 | 8.1 实机静态渲染 | 6 秒动态 GIF 预览 |
+| :---: | :---: | :---: |
+| ![Apple 暖瓷概念](vision-glass-video/themes/skin_2_apple_light.png) | ![Apple 暖瓷渲染](vision-glass-video/renders/render_2_apple_light.png) | ![Apple 动态演示](vision-glass-video/demos/demo_2_apple_light.gif) |
 
 ### 方案 3 · `warm-graphite`（暖炭编辑部琥珀风）
 * **独立 Skill**：[`skills/warm-graphite-video`](../skills/warm-graphite-video/SKILL.md) · **6 秒 8.1 Demo**：[`demo_3_warm_graphite.mp4`](vision-glass-video/demos/demo_3_warm_graphite.mp4)
 * **适合场景**：深度商业观察、AI 行业长评、硬件质感解说
 
-| 设计概念参考 | Remotion 代码实机渲染 |
-| :---: | :---: |
-| ![暖炭琥珀概念](vision-glass-video/themes/skin_3_warm_graphite.png) | ![暖炭琥珀渲染](vision-glass-video/renders/render_3_warm_graphite.png) |
+| 设计概念参考 | 8.1 实机静态渲染 | 6 秒动态 GIF 预览 |
+| :---: | :---: | :---: |
+| ![暖炭琥珀概念](vision-glass-video/themes/skin_3_warm_graphite.png) | ![暖炭琥珀渲染](vision-glass-video/renders/render_3_warm_graphite.png) | ![暖炭动态演示](vision-glass-video/demos/demo_3_warm_graphite.gif) |
 
 ### 方案 5 · `ivory-editorial`（瑞士纸感杂志风）
 * **独立 Skill**：[`skills/ivory-editorial-video`](../skills/ivory-editorial-video/SKILL.md) · **6 秒 8.1 Demo**：[`demo_5_ivory_editorial.mp4`](vision-glass-video/demos/demo_5_ivory_editorial.mp4)
 * **适合场景**：方法论拆解、知识笔记、小红书干货图文双发
 
-| 设计概念参考 | Remotion 代码实机渲染 |
-| :---: | :---: |
-| ![瑞士纸感概念](vision-glass-video/themes/skin_5_ivory_editorial.png) | ![瑞士纸感渲染](vision-glass-video/renders/render_5_ivory_editorial.png) |
+| 设计概念参考 | 8.1 实机静态渲染 | 6 秒动态 GIF 预览 |
+| :---: | :---: | :---: |
+| ![瑞士纸感概念](vision-glass-video/themes/skin_5_ivory_editorial.png) | ![瑞士纸感渲染](vision-glass-video/renders/render_5_ivory_editorial.png) | ![瑞士动态演示](vision-glass-video/demos/demo_5_ivory_editorial.gif) |
 
 ### 方案 6 · `monochrome-vercel`（Vercel / Nothing 极致黑白风）
 * **独立 Skill**：[`skills/monochrome-vercel-video`](../skills/monochrome-vercel-video/SKILL.md) · **6 秒 8.1 Demo**：[`demo_6_monochrome_vercel.mp4`](vision-glass-video/demos/demo_6_monochrome_vercel.mp4)
 * **适合场景**：强对比结论、短平快观点冲击（半秒建立强烈频道记忆）
 
-| 设计概念参考 | Remotion 代码实机渲染 |
-| :---: | :---: |
-| ![极致黑白概念](vision-glass-video/themes/skin_6_monochrome_vercel.png) | ![极致黑白渲染](vision-glass-video/renders/render_6_monochrome_vercel.png) |
+| 设计概念参考 | 8.1 实机静态渲染 | 6 秒动态 GIF 预览 |
+| :---: | :---: | :---: |
+| ![极致黑白概念](vision-glass-video/themes/skin_6_monochrome_vercel.png) | ![极致黑白渲染](vision-glass-video/renders/render_6_monochrome_vercel.png) | ![黑白动态演示](vision-glass-video/demos/demo_6_monochrome_vercel.gif) |
 
 ### 方案 7 · `vision-glass`（Apple VisionOS 空间液态玻璃 · 旗舰推荐）
 * **独立 Skill**：[`skills/vision-glass-video`](../skills/vision-glass-video/SKILL.md) · **6 秒 8.1 Demo**：[`demo_7_vision_glass.mp4`](vision-glass-video/demos/demo_7_vision_glass.mp4)
 * **适合场景**：全平台通吃主力风格，柔光渐变背景 + 28px 空间毛玻璃 + 宝石蓝关键词高亮
 
-| 设计概念参考 | Remotion 代码实机渲染 |
-| :---: | :---: |
-| ![液态玻璃概念](vision-glass-video/skin_7_vision_glass.png) | ![液态玻璃渲染](vision-glass-video/renders/render_7_vision_glass.png) |
+| 设计概念参考 | 8.1 实机静态渲染 | 6 秒动态 GIF 预览 |
+| :---: | :---: | :---: |
+| ![液态玻璃概念](vision-glass-video/skin_7_vision_glass.png) | ![液态玻璃渲染](vision-glass-video/renders/render_7_vision_glass.png) | ![液态玻璃动态演示](vision-glass-video/demos/demo_7_vision_glass.gif) |
 
 ### 方案 8 · `emerald-lab`（现代翡翠极客实验室风）
 * **独立 Skill**：[`skills/emerald-lab-video`](../skills/emerald-lab-video/SKILL.md) · **6 秒 8.1 Demo**：[`demo_8_emerald_lab.mp4`](vision-glass-video/demos/demo_8_emerald_lab.mp4)
 * **适合场景**：Agent 自动化实战、开源项目精读、技术专家向科普
 
-| 设计概念参考 | Remotion 代码实机渲染 |
-| :---: | :---: |
-| ![翡翠实验室概念](vision-glass-video/themes/skin_8_emerald_lab.png) | ![翡翠实验室渲染](vision-glass-video/renders/render_8_emerald_lab.png) |
+| 设计概念参考 | 8.1 实机静态渲染 | 6 秒动态 GIF 预览 |
+| :---: | :---: | :---: |
+| ![翡翠实验室概念](vision-glass-video/themes/skin_8_emerald_lab.png) | ![翡翠实验室渲染](vision-glass-video/renders/render_8_emerald_lab.png) | ![翡翠动态演示](vision-glass-video/demos/demo_8_emerald_lab.gif) |
 
 ---
 

@@ -18,7 +18,9 @@ Locked Remotion theme ID: **`monochrome-vercel`** (set `"theme": "monochrome-ver
 
 - Design concept reference: [skin_6_monochrome_vercel.png](./resources/skin_6_monochrome_vercel.png)
 - Verified 8.1 Remotion render preview: [render_6_monochrome_vercel.png](./resources/render_6_monochrome_vercel.png)
-- 6-second 8.1 Showcase Demo Video: [demo_6_monochrome_vercel.mp4](./resources/demo_6_monochrome_vercel.mp4)
+- 6-second 8.1 Showcase Demo Video (with SFX): [demo_6_monochrome_vercel.mp4](./resources/demo_6_monochrome_vercel.mp4)
+
+![8.1 动态演示预览](./resources/demo_6_monochrome_vercel.gif)
 
 ## Step 0: Environment Preflight & Smart One-Click Bootstrap
 

@@ -18,7 +18,9 @@ Locked Remotion theme ID: **`ivory-editorial`** (set `"theme": "ivory-editorial"
 
 - Design concept reference: [skin_5_ivory_editorial.png](./resources/skin_5_ivory_editorial.png)
 - Verified 8.1 Remotion render preview: [render_5_ivory_editorial.png](./resources/render_5_ivory_editorial.png)
-- 6-second 8.1 Showcase Demo Video: [demo_5_ivory_editorial.mp4](./resources/demo_5_ivory_editorial.mp4)
+- 6-second 8.1 Showcase Demo Video (with SFX): [demo_5_ivory_editorial.mp4](./resources/demo_5_ivory_editorial.mp4)
+
+![8.1 动态演示预览](./resources/demo_5_ivory_editorial.gif)
 
 ## Step 0: Environment Preflight & Smart One-Click Bootstrap
 

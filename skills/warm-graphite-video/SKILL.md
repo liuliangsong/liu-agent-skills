@@ -18,7 +18,9 @@ Locked Remotion theme ID: **`warm-graphite`** (set `"theme": "warm-graphite"` in
 
 - Design concept reference: [skin_3_warm_graphite.png](./resources/skin_3_warm_graphite.png)
 - Verified 8.1 Remotion render preview: [render_3_warm_graphite.png](./resources/render_3_warm_graphite.png)
-- 6-second 8.1 Showcase Demo Video: [demo_3_warm_graphite.mp4](./resources/demo_3_warm_graphite.mp4)
+- 6-second 8.1 Showcase Demo Video (with SFX): [demo_3_warm_graphite.mp4](./resources/demo_3_warm_graphite.mp4)
+
+![8.1 动态演示预览](./resources/demo_3_warm_graphite.gif)
 
 ## Step 0: Environment Preflight & Smart One-Click Bootstrap
 

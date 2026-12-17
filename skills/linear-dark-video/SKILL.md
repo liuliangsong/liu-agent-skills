@@ -18,7 +18,9 @@ Locked Remotion theme ID: **`linear-dark`** (set `"theme": "linear-dark"` in `st
 
 - Design concept reference: [skin_1_linear_dark.png](./resources/skin_1_linear_dark.png)
 - Verified 8.1 Remotion render preview: [render_1_linear_dark.png](./resources/render_1_linear_dark.png)
-- 6-second 8.1 Showcase Demo Video: [demo_1_linear_dark.mp4](./resources/demo_1_linear_dark.mp4)
+- 6-second 8.1 Showcase Demo Video (with SFX): [demo_1_linear_dark.mp4](./resources/demo_1_linear_dark.mp4)
+
+![8.1 动态演示预览](./resources/demo_1_linear_dark.gif)
 
 ## Step 0: Environment Preflight & Smart One-Click Bootstrap
 
