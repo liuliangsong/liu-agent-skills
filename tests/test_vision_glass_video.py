@@ -56,17 +56,24 @@ class VisionGlassSkillTests(unittest.TestCase):
             self.assertIn(f"'{theme_id}'", themes_ts)
 
         pkg = json.loads((studio_root / "package.json").read_text(encoding="utf-8"))
-        self.assertIn("@remotion/lottie", pkg.get("dependencies", {}))
-        for rel_v4 in [
+        for dep in ["@remotion/lottie", "@remotion/light-leaks", "@remotion/three", "roughjs"]:
+            self.assertIn(dep, pkg.get("dependencies", {}))
+        for rel_v5 in [
             "src/components/LottieBadge.tsx",
             "src/components/VoiceVisualizer.tsx",
             "src/components/VoiceCalloutOverlay.tsx",
             "src/components/SceneTimingContext.tsx",
+            "src/components/RoughAnnotation.tsx",
+            "src/components/SparkBurst.tsx",
+            "src/components/ThreeHeroAccent.tsx",
+            "src/utils/transitions.tsx",
             "src/components/scenes/CardCarouselScene.tsx",
             "src/assets/lottie/checkmark.json",
             "src/assets/lottie/alert-triangle.json",
         ]:
-            self.assertTrue((studio_root / rel_v4).is_file(), f"Missing 4.0 artifact: {rel_v4}")
+            self.assertTrue((studio_root / rel_v5).is_file(), f"Missing 5.0 artifact: {rel_v5}")
+        for script_name in ["record_browser.py", "capture_window.py"]:
+            self.assertTrue((SCRIPTS_DIR / script_name).is_file(), f"Missing script: {script_name}")
 
     def test_setup_env_device_routing(self) -> None:
         cuda_plan = setup_env.resolve_device_plan({"present": True, "name": "RTX 4060"}, "auto")

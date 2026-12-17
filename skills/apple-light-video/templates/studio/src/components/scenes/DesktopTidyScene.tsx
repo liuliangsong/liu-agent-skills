@@ -8,6 +8,7 @@ import { useCueFrame } from '../SceneTimingContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
 import { LottieBadge } from '../LottieBadge';
+import { SparkBurst } from '../SparkBurst';
 
 const SCATTER_SLOTS = [
   { x: 110, y: 120, rot: -9 },
@@ -93,6 +94,7 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
 
       <GlassPanel
         strong
+        highlighted
         tiltDeg={{ x: 1.5, y: -1.4 }}
         borderRadius={theme.panelRadius + 6}
         style={{
@@ -102,6 +104,48 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
           position: 'relative',
         }}
       >
+        {/* Subtle desktop wallpaper grid + ambient radial tint */}
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundImage: theme.isDark
+              ? 'radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)'
+              : 'radial-gradient(rgba(37,99,235,0.11) 1.2px, transparent 1.2px)',
+            backgroundSize: '30px 30px',
+            backgroundColor: theme.isDark ? 'rgba(15, 22, 36, 0.35)' : 'rgba(239, 244, 255, 0.42)',
+            pointerEvents: 'none',
+          }}
+        />
+
+        {/* Mac-style desktop status strip */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 44,
+            padding: '0 24px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderBottom: theme.border,
+            background: theme.cardSubtleSurface,
+            fontSize: 16,
+            fontWeight: 700,
+            color: theme.inkSecondary,
+            zIndex: 8,
+          }}
+        >
+          <span>Desktop · WorkBuddy 智能归档引擎</span>
+          <span style={{ color: theme.accent }}>
+            {frame >= fDone ? '✓ 整理完毕 · 桌面已清爽' : frame >= fFlyStart ? '⚡ 正在智能分类归档...' : '扫描桌面散落文件...'}
+          </span>
+        </div>
+
+        <SparkBurst fromFrame={fDone} xPct={50} yPct={32} color={theme.accent} radius={220} durationFrames={30} />
+
         {items.map((file, idx) => {
           const slot = SCATTER_SLOTS[idx];
           const startF = popFrames[idx];
@@ -165,7 +209,7 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
           <div
             style={{
               position: 'absolute',
-              top: 0,
+              top: 44,
               bottom: 0,
               left: scanX,
               width: 110,
@@ -199,9 +243,9 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
                   flex: 1,
                   padding: '24px 28px',
                   borderRadius: 24,
-                  background: isComplete ? theme.accentSoft : theme.cardSubtleSurface,
+                  background: isComplete ? theme.accentSoft : theme.cardFillStrong,
                   border: isComplete ? `2px solid ${theme.accent}` : theme.border,
-                  boxShadow: isComplete ? `0 14px 36px ${theme.accentGlow}` : 'none',
+                  boxShadow: isComplete ? `0 14px 36px ${theme.accentGlow}` : theme.shadowFloating,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',

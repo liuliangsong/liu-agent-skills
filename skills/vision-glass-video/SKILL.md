@@ -1,18 +1,17 @@
 ---
 name: vision-glass-video
 description: >-
-  Apple VisionOS Spatial Liquid Glass 4.0 flagship video template (#EEF2F9 pastel mist, frosted glass, sapphire blue #2563EB, @remotion/lottie MIT micro-animations, FFT VoiceVisualizer, 3D CardCarousel, cue-point motion sync, VoiceCalloutOverlay, SFX/BGM) with Step 0 auto environment check/installer. Use for 方案7、液态玻璃模板、VisionGlass、口播精剪、AI自媒体视频.
+  Apple VisionOS Spatial Liquid Glass 5.0 flagship video template (#EEF2F9 pastel mist, 3D floor grid, Conic Border Beam, @remotion/three, @remotion/light-leaks, roughjs hand-drawn highlights, @remotion/lottie MIT micro-animations, FFT VoiceVisualizer, 3D CardCarousel, Playwright auto-recording with Screen-Studio focusCues, 9:16 bottom chapter/takeaway dock) with Step 0 auto environment check/installer. Use for 方案7、液态玻璃模板、VisionGlass、口播精剪、AI自媒体视频.
 ---
 
-# Apple VisionOS 空间液态玻璃风 · VisionGlass 4.0 Voice-Locked AI Video Skill (`theme: "vision-glass"`)
+# Apple VisionOS 空间液态玻璃风 · VisionGlass 5.0 Cinema VFX & Browser Recorder Skill (`theme: "vision-glass"`)
 
-Self-contained **4.0 Voice-Locked Motion** video skill with **Step 0 automated environment preflight & smart CUDA/CPU bootstrap**, Python audio rough-cut & sidechain BGM pipeline (`./scripts/`), and the bundled 7-theme Remotion 4 template (`./templates/studio/`) featuring:
-- **`@remotion/lottie` + MIT `react-useanimations`** (`src/assets/lottie/*.json` + `LottieBadge` with theme auto-recoloring)
-- **Audio-Reactive FFT Voice Waveform** (`VoiceVisualizer` driven by `useAudioData` + `visualizeAudio` on pure voice track `clean.wav`)
-- **Cue-Point Motion Sync (`triggerSec`)** aligning every node, checklist item, typing keystroke, flying file, and SFX to exact spoken words
-- **Keyframe Camera (`cameraCues`)** smoothly zooming & panning `CameraRig` onto active elements mid-scene
-- **3D Depth-of-Field Carousel (`CardCarouselScene`)** & **Timed Voice Callout Overlays (`VoiceCalloutOverlay` — stamps, glass pills, `@remotion/paths` hand-drawn circles)**
-- **Clean High-Contrast Chinese Subtitles (`dark-pill` default)** with `Noto Sans SC` + `@remotion/captions`
+Self-contained **5.0 Cinema VFX + Automated Browser Recording** video skill with **Step 0 automated environment preflight & smart CUDA/CPU bootstrap**, Python audio rough-cut + sidechain BGM + Playwright/FFmpeg capture pipeline (`./scripts/`), and the bundled 7-theme Remotion 4 template (`./templates/studio/`) featuring:
+- **Cinema Transitions & WebGL Atmosphere**: `@remotion/transitions` (`zoom-whip`, `cube`, `flip`, `iris`, `wipe`) + `@remotion/light-leaks` + `@remotion/three` 3D floating geometry (`ThreeHeroAccent`) + 3D perspective floor grid (`SpatialBackground`)
+- **Hand-Drawn & Particle VFX**: `roughjs` + `@remotion/paths` (`RoughAnnotation` highlighter, red circles, boxes), radial celebration particles (`SparkBurst`), Conic Border Beam & Glass Sheen (`GlassPanel`)
+- **Lottie & Voice-Locked Motion**: `@remotion/lottie` + MIT `react-useanimations` (`src/assets/lottie/*.json`), FFT `VoiceVisualizer`, 3D `CardCarouselScene`, `CameraRig` `cameraCues`, per-element `triggerSec` cues, and timed `VoiceCalloutOverlay`
+- **9:16 Bottom Editorial Dock**: live 4-chapter stepper + dynamic frosted `takeaway` card + overall progress track (eliminating empty vertical void while keeping clear of Douyin/XHS platform UI)
+- **Automated Web & App Capture (`scripts/record_browser.py`, `scripts/capture_window.py`)**: Playwright automated browser walkthrough recorder exporting frame-accurate H.264 MP4s + exact DOM `focusCues` coordinates for Screen-Studio pointer glide & spotlight zoom
 
 Locked Remotion theme ID: **`vision-glass`** (set `"theme": "vision-glass"` inside `meta` of `storyboard.json`).
 
@@ -30,13 +29,20 @@ python ./scripts/setup_env.py --check --workspace <workspace> --json
 - If `ready` is `true`, skip installation and proceed to **Step 1**.
 - If `ready` is `false`:
   1. Tell the user clearly which items in `missing` will be installed and the detected profile (`gpu-cuda124` ~2.6 GB if an NVIDIA GPU is present, or `cpu-lightweight` ~250 MB if no NVIDIA GPU is detected).
-  2. Confirm with the user, then run `python ./scripts/setup_env.py --install --workspace <workspace>`. This installs missing FFmpeg/Python/Node/pnpm, creates `.venv`, installs CUDA or CPU `faster-whisper`, scaffolds `<workspace>/studio`, runs `pnpm install`, and generates `public/sfx/` sound effects.
+  2. Confirm with the user, then run `python ./scripts/setup_env.py --install --workspace <workspace>`.
 
 ## Steps 1–5: Production Workflow
 
-### Step 1: Prepare Episode Workspace & Real App Captures
+### Step 1: Prepare Episode Workspace & Automated Web/App Recordings
 Create `<workspace>/episodes/<slug>/` with `raw/`, `assets/`, and `output/`.
-- Place raw voiceover audio in `raw/` and real app screenshots/screen recordings in `assets/` (frame UI captures at `1440x810` / `16:9` and mask personal usernames before copying to `studio/public/episodes/<slug>/`).
+- **Web walkthrough recording (`scripts/record_browser.py`)** using local Chrome/Edge + Playwright (auto-exports MP4 + normalized `focusCues` DOM bounding boxes):
+  ```powershell
+  <venv-python> ./scripts/record_browser.py --script <actions.json> --output-video <workspace>/episodes/<slug>/assets/web_demo.mp4 --output-events <workspace>/episodes/<slug>/assets/web_events.json --screenshots-dir <workspace>/episodes/<slug>/assets
+  ```
+- **Desktop app screenshot / recording (`scripts/capture_window.py`)** with optional privacy mask:
+  ```powershell
+  <venv-python> ./scripts/capture_window.py --process WorkBuddy --mode screenshot --mask 52,766,115,34 --output <workspace>/studio/public/episodes/<slug>/app_main.png
+  ```
 
 ### Step 2: Smart Voiceover Transcription (`scripts/transcribe.py`)
 ```powershell
@@ -48,16 +54,15 @@ Inspect `transcript.txt`, drop retakes/flubs/filler words/long silences into `ed
 ```powershell
 <venv-python> ./scripts/cut_audio.py --input <workspace>/episodes/<slug>/raw/voice.wav --edl <workspace>/episodes/<slug>/output/edl.json --transcript <workspace>/episodes/<slug>/output/transcript.json --output-audio <workspace>/episodes/<slug>/output/clean.wav --output-captions <workspace>/episodes/<slug>/output/aligned_captions.json
 ```
-
-Recommended: create true voice-ducked BGM mix (`mixed_master.wav`, set `bgmVolume: 0` when pre-mixed, and point `voiceAudioSrc` to `episodes/<slug>/clean.wav` so FFT waveform visuals track only speech):
+Optional true voice-ducked BGM mix (`mixed_master.wav`, set `bgmVolume: 0` when pre-mixed, and point `voiceAudioSrc` to `episodes/<slug>/clean.wav`):
 ```powershell
 <venv-python> ./scripts/mix_audio.py --voice <workspace>/episodes/<slug>/output/clean.wav --bgm <workspace>/studio/public/sfx/bgm_ambient.mp3 --output <workspace>/episodes/<slug>/output/mixed_master.wav
 ```
 
-### Step 4: Author 4.0 Voice-Locked `storyboard.json` (`theme: "vision-glass"`)
+### Step 4: Author 5.0 `storyboard.json` (`theme: "vision-glass"`)
 Read [design-tokens.md](./references/design-tokens.md) and [storyboard-schema.md](./references/storyboard-schema.md).
-- Preserve `words[]` on every caption in `aligned_captions.json` and read exact `startSec` timestamps to wire `triggerSec`, `focusAtSec`, `focusCues`, `cameraCues`, and `callouts`.
-- Mix all 9 scene components (`hero-hook`, `workflow-flow`, `asset-showcase`, `metric-compare`, `chapter-card`, `kinetic-typo`, `chat-typing`, `desktop-tidy`, `card-carousel`) with bundled MIT `LottieBadge` icons (`checkmark`, `check-circle`, `alert-triangle`, `alert-circle`, `download`, `folder`, `explore`, `activity`, `star`, `thumb-up`).
+- Preserve `words[]` on captions and bind exact `startSec` timestamps to `triggerSec`, `focusAtSec`, `focusCues` (`clickRipple`, `roughOutline`), `cameraCues`, and `callouts` (`rough`, `burst`).
+- Populate concise `takeawayTag` & `takeaway` on every scene so the 9:16 bottom editorial dock stays informative and cohesive.
 
 ### Step 5: Render Multi-Platform Outputs
 Inside `<workspace>/studio`:

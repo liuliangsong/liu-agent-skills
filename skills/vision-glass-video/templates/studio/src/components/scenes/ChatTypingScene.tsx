@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
-import { CheckCircle2, Send, Sparkles } from 'lucide-react';
+import { CheckCircle2, FolderKanban, MessageSquarePlus, Send, Sparkles } from 'lucide-react';
 import { ChatTypingProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
@@ -8,6 +8,7 @@ import { useCueFrame } from '../SceneTimingContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
 import { LottieBadge } from '../LottieBadge';
+import { SparkBurst } from '../SparkBurst';
 
 export const ChatTypingScene: React.FC<ChatTypingProps> = ({
   appTitle,
@@ -43,7 +44,7 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
   const curX = interpolate(
     frame,
     [0, fClickInput - 3, fClickInput + 4, fClickSend - 4],
-    [980, 420, 420, 1185],
+    [1060, 560, 560, 1215],
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
   );
   const curY = interpolate(
@@ -90,10 +91,11 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
 
       <GlassPanel
         strong
+        highlighted
         tiltDeg={{ x: 1.4, y: -1.6 }}
         borderRadius={theme.panelRadius + 6}
         style={{
-          width: 1360,
+          width: 1380,
           height: 740,
           overflow: 'hidden',
           display: 'flex',
@@ -138,128 +140,212 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
           </div>
         </div>
 
-        <div
-          style={{
-            flex: 1,
-            padding: '34px 44px 24px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 24,
-            justifyContent: 'flex-start',
-          }}
-        >
-          {sent && (
-            <div
-              style={{
-                alignSelf: 'flex-end',
-                padding: '20px 30px',
-                borderRadius: '24px 24px 6px 24px',
-                background: theme.accent,
-                color: '#FFFFFF',
-                fontSize: 30,
-                fontWeight: 700,
-                boxShadow: `0 12px 30px ${theme.accentGlow}`,
-                transform: `scale(${spring({ frame: frame - fClickSend, fps, config: VISION_GLASS.spring.snappy })})`,
-              }}
-            >
-              {promptText}
-            </div>
-          )}
-
-          {frame >= fReplyStart && (
-            <div
-              style={{
-                alignSelf: 'flex-start',
-                width: '86%',
-                padding: '28px 34px',
-                borderRadius: 24,
-                background: theme.cardSubtleSurface,
-                border: `1.5px solid ${theme.accentBorder}`,
-                boxShadow: `0 16px 38px ${theme.accentGlow}`,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 18,
-                opacity: spring({ frame: frame - fReplyStart, fps, config: VISION_GLASS.spring.smooth }),
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: theme.accent, fontSize: 24, fontWeight: 800 }}>
-                <Sparkles size={26} />
-                <span>AI 智能体已接收任务，正在执行：</span>
-              </div>
-
-              {aiSteps.map((step, idx) => {
-                const stepFrame = fReplyStart + 6 + idx * 8;
-                const stepProg = spring({
-                  frame: Math.max(0, frame - stepFrame),
-                  fps,
-                  config: VISION_GLASS.spring.snappy,
-                });
-                return (
-                  <div
-                    key={idx}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 14,
-                      fontSize: 25,
-                      fontWeight: 600,
-                      color: theme.inkPrimary,
-                      opacity: stepProg,
-                      transform: `translateX(${interpolate(stepProg, [0, 1], [-18, 0])}px)`,
-                    }}
-                  >
-                    <CheckCircle2 size={24} color={theme.accent} />
-                    <span>{step}</span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        <div style={{ padding: '0 44px 38px' }}>
+        <div style={{ flex: 1, display: 'flex', minHeight: 0, position: 'relative' }}>
+          {/* Compact realistic WorkBuddy left sidebar */}
           <div
             style={{
-              height: 92,
-              padding: '0 22px 0 32px',
-              borderRadius: 24,
+              width: 240,
+              borderRight: theme.border,
               background: theme.cardSubtleSurface,
-              border: frame >= fClickInput && !sent ? `2px solid ${theme.accent}` : theme.border,
-              boxShadow: frame >= fClickInput && !sent ? `0 0 28px ${theme.accentGlow}` : 'none',
+              padding: '22px 16px',
               display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
+              flexDirection: 'column',
+              gap: 12,
             }}
           >
-            <div style={{ fontSize: 30, fontWeight: 600, color: sent ? theme.inkMuted : theme.inkPrimary }}>
-              {sent ? '指令已发送...' : typedText || '点击输入你想让 AI 帮忙做的事...'}
-              {showCaret && (
-                <span
+            <div
+              style={{
+                padding: '12px 14px',
+                borderRadius: 14,
+                background: theme.accentSoft,
+                border: `1px solid ${theme.accentBorder}`,
+                color: theme.accent,
+                fontSize: 17,
+                fontWeight: 800,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              <MessageSquarePlus size={18} />
+              <span>新建任务</span>
+            </div>
+            <div
+              style={{
+                padding: '10px 14px',
+                borderRadius: 12,
+                color: theme.inkSecondary,
+                fontSize: 16,
+                fontWeight: 600,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              <FolderKanban size={17} />
+              <span>桌面目录已授权</span>
+            </div>
+            <div
+              style={{
+                marginTop: 'auto',
+                padding: '12px 14px',
+                borderRadius: 14,
+                border: theme.border,
+                background: theme.cardFill,
+                fontSize: 15,
+                fontWeight: 600,
+                color: theme.inkMuted,
+                lineHeight: 1.45,
+              }}
+            >
+              无需复杂提示词 · 直接说自然语言
+            </div>
+          </div>
+
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', position: 'relative' }}>
+            <SparkBurst fromFrame={fReplyStart} xPct={45} yPct={45} color={theme.accent} radius={160} />
+
+            <div
+              style={{
+                flex: 1,
+                padding: '30px 38px 20px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 22,
+                justifyContent: 'flex-start',
+              }}
+            >
+              {!sent && (
+                <div
                   style={{
-                    display: 'inline-block',
-                    width: 3,
-                    height: 32,
-                    background: theme.accent,
-                    marginLeft: 4,
-                    verticalAlign: 'middle',
+                    padding: '18px 24px',
+                    borderRadius: 20,
+                    background: theme.cardSubtleSurface,
+                    border: theme.border,
+                    color: theme.inkSecondary,
+                    fontSize: 22,
+                    fontWeight: 600,
+                    alignSelf: 'flex-start',
                   }}
-                />
+                >
+                  👋 你好！告诉我你现在想让 AI 帮你干点什么？
+                </div>
+              )}
+
+              {sent && (
+                <div
+                  style={{
+                    alignSelf: 'flex-end',
+                    padding: '18px 28px',
+                    borderRadius: '24px 24px 6px 24px',
+                    background: theme.accent,
+                    color: '#FFFFFF',
+                    fontSize: 28,
+                    fontWeight: 700,
+                    boxShadow: `0 12px 30px ${theme.accentGlow}`,
+                    transform: `scale(${spring({ frame: frame - fClickSend, fps, config: VISION_GLASS.spring.snappy })})`,
+                  }}
+                >
+                  {promptText}
+                </div>
+              )}
+
+              {frame >= fReplyStart && (
+                <div
+                  style={{
+                    alignSelf: 'flex-start',
+                    width: '92%',
+                    padding: '24px 30px',
+                    borderRadius: 22,
+                    background: theme.cardSubtleSurface,
+                    border: `1.5px solid ${theme.accentBorder}`,
+                    boxShadow: `0 16px 38px ${theme.accentGlow}`,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 15,
+                    opacity: spring({ frame: frame - fReplyStart, fps, config: VISION_GLASS.spring.smooth }),
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: theme.accent, fontSize: 22, fontWeight: 800 }}>
+                    <Sparkles size={24} />
+                    <span>AI 智能体已接收任务，正在执行：</span>
+                  </div>
+
+                  {aiSteps.map((step, idx) => {
+                    const stepFrame = fReplyStart + 6 + idx * 8;
+                    const stepProg = spring({
+                      frame: Math.max(0, frame - stepFrame),
+                      fps,
+                      config: VISION_GLASS.spring.snappy,
+                    });
+                    return (
+                      <div
+                        key={idx}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 12,
+                          fontSize: 23,
+                          fontWeight: 600,
+                          color: theme.inkPrimary,
+                          opacity: stepProg,
+                          transform: `translateX(${interpolate(stepProg, [0, 1], [-18, 0])}px)`,
+                        }}
+                      >
+                        <CheckCircle2 size={22} color={theme.accent} />
+                        <span>{step}</span>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
             </div>
 
-            <div
-              style={{
-                width: 62,
-                height: 62,
-                borderRadius: 18,
-                background: visibleChars > 0 && !sent ? theme.accent : theme.accentSoft,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: visibleChars > 0 && !sent ? '#FFFFFF' : theme.accent,
-              }}
-            >
-              <Send size={28} />
+            <div style={{ padding: '0 38px 34px' }}>
+              <div
+                style={{
+                  height: 88,
+                  padding: '0 20px 0 28px',
+                  borderRadius: 22,
+                  background: theme.cardSubtleSurface,
+                  border: frame >= fClickInput && !sent ? `2px solid ${theme.accent}` : theme.border,
+                  boxShadow: frame >= fClickInput && !sent ? `0 0 28px ${theme.accentGlow}` : 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <div style={{ fontSize: 28, fontWeight: 600, color: sent ? theme.inkMuted : theme.inkPrimary }}>
+                  {sent ? '指令已发送...' : typedText || '点击输入你想让 AI 帮忙做的事...'}
+                  {showCaret && (
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        width: 3,
+                        height: 30,
+                        background: theme.accent,
+                        marginLeft: 4,
+                        verticalAlign: 'middle',
+                      }}
+                    />
+                  )}
+                </div>
+
+                <div
+                  style={{
+                    width: 58,
+                    height: 58,
+                    borderRadius: 16,
+                    background: visibleChars > 0 && !sent ? theme.accent : theme.accentSoft,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: visibleChars > 0 && !sent ? '#FFFFFF' : theme.accent,
+                  }}
+                >
+                  <Send size={26} />
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -268,7 +354,7 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
           <div
             style={{
               position: 'absolute',
-              left: 420 - 30,
+              left: 560 - 30,
               top: 588 - 30,
               width: 60,
               height: 60,
@@ -284,7 +370,7 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
           <div
             style={{
               position: 'absolute',
-              left: 1185 - 30,
+              left: 1215 - 30,
               top: 588 - 30,
               width: 60,
               height: 60,

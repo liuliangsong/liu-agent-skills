@@ -6,6 +6,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { cueSecToFrame, useCueFrame, useSceneTiming } from '../SceneTimingContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
+import { RoughAnnotation } from '../RoughAnnotation';
 
 const FOCUS_SWITCH_FRAMES = 14;
 
@@ -38,7 +39,6 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
   const rowFrames = mockupLines.map((_, i) => cueSecToFrame(lineTriggerSecs?.[i], startSec, fps, 4 + i * rowDelay));
   const cardsFocusFrame = useCueFrame(focusTriggerSec, 28);
 
-  // Multi-step dynamic focusCues (for real WorkBuddy / screen recording walkthroughs)
   const sortedCues = React.useMemo(
     () => (focusCues && focusCues.length > 0 ? [...focusCues].sort((a, b) => a.atSec - b.atSec) : []),
     [focusCues],
@@ -48,6 +48,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
   let resolvedBox: (FocusCue | undefined) = focusBox ? { ...focusBox, atSec: startSec, zoomScale } : undefined;
   let activeZoom = zoomScale;
   let focusOpacity = 0;
+  let activeCueAge = 999;
 
   if (sortedCues.length > 0) {
     const firstFrame = cueSwitchFrames[0];
@@ -58,11 +59,13 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
       });
       let box = { ...sortedCues[0] };
       let zScale = sortedCues[0].zoomScale ?? zoomScale;
+      activeCueAge = frame - firstFrame;
 
       for (let i = 1; i < sortedCues.length; i++) {
         const sf = cueSwitchFrames[i];
         const target = sortedCues[i];
         if (frame >= sf) {
+          activeCueAge = frame - sf;
           const p = interpolate(frame, [sf, sf + FOCUS_SWITCH_FRAMES], [0, 1], {
             easing: Easing.inOut(Easing.cubic),
             extrapolateLeft: 'clamp',
@@ -112,6 +115,14 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
+
+  // Screen-Studio pointer & click ripple inside media stage for focusCues
+  const pointerXPct = resolvedBox ? resolvedBox.xPct + resolvedBox.wPct * 0.62 : 50;
+  const pointerYPct = resolvedBox ? resolvedBox.yPct + resolvedBox.hPct * 0.56 : 50;
+  const rippleProgress =
+    resolvedBox?.clickRipple && activeCueAge >= 4 && activeCueAge <= 22
+      ? interpolate(activeCueAge, [4, 22], [0.25, 1.55], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+      : 0;
 
   const renderMedia = () => {
     if (mediaType === 'image' && assetSrc) {
@@ -356,6 +367,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
 
       <GlassPanel
         strong
+        highlighted
         tiltDeg={{ x: 1.8, y: -2.2 }}
         borderRadius={theme.panelRadius + 4}
         style={{
@@ -424,40 +436,96 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
             {renderMedia()}
 
             {resolvedBox && mockupStyle !== 'cards' && focusOpacity > 0.01 && (
-              <div
-                style={{
-                  position: 'absolute',
-                  left: `${resolvedBox.xPct}%`,
-                  top: `${resolvedBox.yPct}%`,
-                  width: `${resolvedBox.wPct}%`,
-                  height: `${resolvedBox.hPct}%`,
-                  borderRadius: 16,
-                  border: `3px solid ${theme.accent}`,
-                  boxShadow: `0 0 0 9999px rgba(15, 22, 38, ${(0.34 * focusOpacity).toFixed(3)}), 0 0 32px ${theme.accentGlow}`,
-                  opacity: focusOpacity,
-                  pointerEvents: 'none',
-                }}
-              >
-                {resolvedBox.label && (
+              <>
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: `${resolvedBox.xPct}%`,
+                    top: `${resolvedBox.yPct}%`,
+                    width: `${resolvedBox.wPct}%`,
+                    height: `${resolvedBox.hPct}%`,
+                    borderRadius: 16,
+                    border: resolvedBox.roughOutline ? '2px dashed transparent' : `3px solid ${theme.accent}`,
+                    boxShadow: `0 0 0 9999px rgba(15, 22, 38, ${(0.34 * focusOpacity).toFixed(3)}), 0 0 32px ${theme.accentGlow}`,
+                    opacity: focusOpacity,
+                    pointerEvents: 'none',
+                  }}
+                >
+                  {resolvedBox.roughOutline && (
+                    <RoughAnnotation
+                      kind="box"
+                      width={Math.max(120, Math.round((resolvedBox.wPct / 100) * 1420))}
+                      height={Math.max(54, Math.round((resolvedBox.hPct / 100) * 702))}
+                      color={theme.accent}
+                      progress={Math.min(1, activeCueAge / 14)}
+                      strokeWidth={4}
+                      seed={31}
+                      style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }}
+                    />
+                  )}
+                  {resolvedBox.label && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: resolvedBox.yPct > 65 ? -44 : 'calc(100% + 10px)',
+                        left: 0,
+                        padding: '6px 18px',
+                        borderRadius: VISION_GLASS.radii.pill,
+                        background: theme.accent,
+                        color: theme.isDark ? '#0B0C10' : '#FFFFFF',
+                        fontSize: 18,
+                        fontWeight: 800,
+                        whiteSpace: 'nowrap',
+                        boxShadow: `0 8px 20px ${theme.accentGlow}`,
+                      }}
+                    >
+                      {resolvedBox.label}
+                    </div>
+                  )}
+                </div>
+
+                {/* Screen-Studio pointer & click ripple */}
+                {rippleProgress > 0 && (
                   <div
                     style={{
                       position: 'absolute',
-                      top: resolvedBox.yPct > 65 ? -44 : 'calc(100% + 10px)',
-                      left: 0,
-                      padding: '6px 18px',
-                      borderRadius: VISION_GLASS.radii.pill,
-                      background: theme.accent,
-                      color: theme.isDark ? '#0B0C10' : '#FFFFFF',
-                      fontSize: 18,
-                      fontWeight: 800,
-                      whiteSpace: 'nowrap',
-                      boxShadow: `0 8px 20px ${theme.accentGlow}`,
+                      left: `${pointerXPct}%`,
+                      top: `${pointerYPct}%`,
+                      width: 64,
+                      height: 64,
+                      marginLeft: -32,
+                      marginTop: -32,
+                      borderRadius: '50%',
+                      border: `3.5px solid ${theme.accent}`,
+                      transform: `scale(${rippleProgress})`,
+                      opacity: Math.max(0, 1.55 - rippleProgress),
+                      pointerEvents: 'none',
+                    }}
+                  />
+                )}
+                {sortedCues.length > 0 && (
+                  <svg
+                    width="34"
+                    height="34"
+                    viewBox="0 0 24 24"
+                    style={{
+                      position: 'absolute',
+                      left: `${pointerXPct}%`,
+                      top: `${pointerYPct}%`,
+                      filter: 'drop-shadow(0 5px 10px rgba(0,0,0,0.3))',
+                      pointerEvents: 'none',
                     }}
                   >
-                    {resolvedBox.label}
-                  </div>
+                    <path
+                      d="M4 2 L4 19 L8.8 14.8 L12.2 21 L14.8 19.7 L11.4 13.5 L18 13.5 Z"
+                      fill="#FFFFFF"
+                      stroke="#1A1D26"
+                      strokeWidth="1.5"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 )}
-              </div>
+              </>
             )}
           </div>
         </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
+import { LightLeak } from '@remotion/light-leaks';
 import { useTheme } from '../theme/ThemeContext';
 
 export const FilmOverlay: React.FC = () => {
@@ -16,6 +17,17 @@ export const FilmOverlay: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ pointerEvents: 'none', zIndex: 45, overflow: 'hidden' }}>
+      {/* Subtle breathing @remotion/light-leaks atmospheric overlay */}
+      <AbsoluteFill
+        style={{
+          opacity: theme.isDark ? 0.16 : 0.11,
+          mixBlendMode: 'screen',
+          pointerEvents: 'none',
+        }}
+      >
+        <LightLeak seed={Math.floor(frame / 180) + 1} hueShift={theme.isDark ? 195 : 215} />
+      </AbsoluteFill>
+
       {/* Diagonal luminous specular light sheen */}
       {sweepOpacity > 0 && (
         <div

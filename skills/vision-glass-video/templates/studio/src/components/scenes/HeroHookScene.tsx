@@ -5,6 +5,8 @@ import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
+import { ThreeHeroAccent } from '../ThreeHeroAccent';
+import { RoughAnnotation } from '../RoughAnnotation';
 
 export const HeroHookScene: React.FC<HeroHookProps> = ({
   badge,
@@ -12,6 +14,7 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
   highlight,
   subtitle,
   pills = [],
+  show3D = true,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -23,13 +26,34 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
     config: VISION_GLASS.spring.smooth,
   });
 
+  const highlightProg = interpolate(frame, [10, 28], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+
   const renderTitle = () => {
     if (!highlight || !title.includes(highlight)) return title;
     const parts = title.split(highlight);
     return (
       <>
         {parts[0]}
-        <span style={{ color: theme.accent }}>{highlight}</span>
+        <span style={{ color: theme.accent, position: 'relative', display: 'inline-block' }}>
+          <span style={{ position: 'relative', zIndex: 2 }}>{highlight}</span>
+          <RoughAnnotation
+            kind="highlight"
+            width={Math.max(160, highlight.length * 56)}
+            height={34}
+            color={theme.accent}
+            progress={highlightProg}
+            seed={9}
+            style={{
+              position: 'absolute',
+              left: -6,
+              bottom: 2,
+              zIndex: 1,
+            }}
+          />
+        </span>
         {parts.slice(1).join(highlight)}
       </>
     );
@@ -49,11 +73,13 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
         <SfxAudio key={i} name="pop.wav" fromFrame={14 + i * 5} durationFrames={8} volume={0.18} />
       ))}
 
+      {show3D && <ThreeHeroAccent />}
+
       <div
         style={{
           position: 'absolute',
-          width: 680,
-          height: 680,
+          width: 700,
+          height: 700,
           borderRadius: '50%',
           border: `2px solid ${theme.isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.72)'}`,
           boxShadow: `0 0 80px ${theme.accentGlow}`,
@@ -64,6 +90,7 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
 
       <GlassPanel
         strong
+        highlighted
         tiltDeg={{ x: 1.5, y: -1.5 }}
         borderRadius={theme.panelRadius + 8}
         style={{
@@ -74,6 +101,7 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
           flexDirection: 'column',
           alignItems: 'center',
           gap: 24,
+          zIndex: 5,
         }}
       >
         {badge && (

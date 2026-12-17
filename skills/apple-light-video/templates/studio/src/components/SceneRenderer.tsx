@@ -3,11 +3,16 @@ import { AbsoluteFill, useVideoConfig } from 'remotion';
 import { TransitionSeries, springTiming } from '@remotion/transitions';
 import { slide } from '@remotion/transitions/slide';
 import { fade } from '@remotion/transitions/fade';
-import { SceneItem } from '../types/storyboard';
+import { cube } from '@remotion/transitions/cube';
+import { flip } from '@remotion/transitions/flip';
+import { iris } from '@remotion/transitions/iris';
+import { wipe } from '@remotion/transitions/wipe';
+import { SceneItem, SceneTransitionKind } from '../types/storyboard';
 import { SceneTimingProvider } from './SceneTimingContext';
 import { CameraRig } from './CameraRig';
 import { SfxAudio } from './SfxAudio';
 import { VoiceCalloutOverlay } from './VoiceCalloutOverlay';
+import { zoomWhip } from '../utils/transitions';
 import { HeroHookScene } from './scenes/HeroHookScene';
 import { WorkflowFlowScene } from './scenes/WorkflowFlowScene';
 import { AssetShowcaseScene } from './scenes/AssetShowcaseScene';
@@ -19,6 +24,47 @@ import { DesktopTidyScene } from './scenes/DesktopTidyScene';
 import { CardCarouselScene } from './scenes/CardCarouselScene';
 
 const TRANSITION_FRAMES = 10;
+
+function pickPresentation(
+  scene: SceneItem,
+  idx: number,
+  width: number,
+  height: number,
+) {
+  const kind: SceneTransitionKind =
+    scene.transition ??
+    (scene.type === 'kinetic-typo'
+      ? 'zoom-whip'
+      : scene.type === 'chapter-card'
+        ? 'cube'
+        : scene.type === 'card-carousel'
+          ? 'flip'
+          : scene.type === 'metric-compare'
+            ? 'wipe'
+            : idx % 3 === 0
+              ? 'zoom-whip'
+              : idx % 2 === 0
+                ? 'slide'
+                : 'fade');
+
+  switch (kind) {
+    case 'zoom-whip':
+      return zoomWhip({ maxBlurPx: 8, zoomScale: 1.15 }) as any;
+    case 'cube':
+      return cube({ direction: 'from-right', perspective: 1500 }) as any;
+    case 'flip':
+      return flip({ direction: 'from-right', perspective: 1400 }) as any;
+    case 'iris':
+      return iris({ width, height }) as any;
+    case 'wipe':
+      return wipe({ direction: 'from-right' }) as any;
+    case 'slide':
+      return slide({ direction: 'from-right' }) as any;
+    case 'fade':
+    default:
+      return fade() as any;
+  }
+}
 
 function renderSceneBody(scene: SceneItem): React.ReactNode {
   switch (scene.type) {
@@ -44,7 +90,7 @@ function renderSceneBody(scene: SceneItem): React.ReactNode {
 }
 
 export const SceneRenderer: React.FC<{ scenes: SceneItem[] }> = ({ scenes }) => {
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
 
   const whooshFrames: number[] = [];
   let accumFrames = 0;
@@ -75,10 +121,7 @@ export const SceneRenderer: React.FC<{ scenes: SceneItem[] }> = ({ scenes }) => 
             config: { damping: 200 },
             durationInFrames: TRANSITION_FRAMES,
           });
-          const presentation =
-            idx % 2 === 0
-              ? (slide({ direction: 'from-right' }) as any)
-              : (fade() as any);
+          const presentation = pickPresentation(scene, idx, width, height);
 
           return (
             <React.Fragment key={scene.id}>

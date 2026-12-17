@@ -3,6 +3,15 @@ import { LottieIconName } from '../utils/lottie';
 
 export type SubtitleStyleMode = 'dark-pill' | 'light-glass' | 'minimal';
 
+export type SceneTransitionKind =
+  | 'zoom-whip'
+  | 'cube'
+  | 'flip'
+  | 'wipe'
+  | 'iris'
+  | 'slide'
+  | 'fade';
+
 export interface StoryboardMeta {
   title: string;
   verticalHookLine1: string;
@@ -45,6 +54,10 @@ export interface VoiceCallout {
   yPct?: number;
   lottie?: LottieIconName;
   sfx?: 'pop.wav' | 'hit.wav' | 'chime.wav' | 'click.wav';
+  /** Use authentic hand-drawn Rough.js stroke when kind === 'circle' */
+  rough?: boolean;
+  /** Trigger celebratory radial particle burst on entry */
+  burst?: boolean;
 }
 
 export interface HeroHookProps {
@@ -53,6 +66,8 @@ export interface HeroHookProps {
   highlight?: string;
   subtitle: string;
   pills?: string[];
+  /** Show subtle 3D wireframe spatial accent behind the hero card */
+  show3D?: boolean;
 }
 
 export interface WorkflowNode {
@@ -82,6 +97,8 @@ export interface FocusBox {
 export interface FocusCue extends FocusBox {
   atSec: number;
   zoomScale?: number;
+  clickRipple?: boolean;
+  roughOutline?: boolean;
 }
 
 export interface AssetShowcaseProps {
@@ -193,8 +210,12 @@ export type SceneItem = SceneType & {
   chapterId: string;
   startSec: number;
   endSec: number;
+  transition?: SceneTransitionKind;
   cameraCues?: CameraCue[];
   callouts?: VoiceCallout[];
+  /** Concise key takeaway displayed in the 9:16 bottom editorial dock */
+  takeaway?: string;
+  takeawayTag?: string;
 };
 
 export interface WordTiming {

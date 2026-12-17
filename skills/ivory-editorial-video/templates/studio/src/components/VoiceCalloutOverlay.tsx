@@ -6,6 +6,8 @@ import { useTheme } from '../theme/ThemeContext';
 import { VISION_GLASS } from '../theme/visionGlass';
 import { SfxAudio } from './SfxAudio';
 import { LottieBadge } from './LottieBadge';
+import { RoughAnnotation } from './RoughAnnotation';
+import { SparkBurst } from './SparkBurst';
 
 export const VoiceCalloutOverlay: React.FC<{
   callouts?: VoiceCallout[];
@@ -50,13 +52,15 @@ export const VoiceCalloutOverlay: React.FC<{
         const yPct = c.yPct ?? 18;
         const rotDeg = c.kind === 'stamp' ? -5 : 0;
 
-        // Hand-drawn oval path for kind === 'circle'
         const ovalPath = 'M 18 42 C 18 14, 342 14, 342 42 C 342 72, 18 72, 18 42 Z';
         const evolved = evolvePath(Math.min(1, localFrame / 14), ovalPath);
 
         return (
           <React.Fragment key={idx}>
             <SfxAudio name={sfxName} fromFrame={atFrame} durationFrames={16} volume={0.28} />
+            {c.burst && (
+              <SparkBurst fromFrame={atFrame} xPct={xPct} yPct={yPct} color={fg} radius={160} />
+            )}
             {isVisible && (
               <div
                 style={{
@@ -87,31 +91,48 @@ export const VoiceCalloutOverlay: React.FC<{
                   whiteSpace: 'nowrap',
                 }}
               >
-                {c.kind === 'circle' && (
-                  <svg
-                    width="360"
-                    height="84"
-                    viewBox="0 0 360 84"
-                    style={{
-                      position: 'absolute',
-                      left: '50%',
-                      top: '50%',
-                      transform: 'translate(-50%, -50%)',
-                      overflow: 'visible',
-                      pointerEvents: 'none',
-                    }}
-                  >
-                    <path
-                      d={ovalPath}
-                      fill={bg}
-                      stroke={fg}
-                      strokeWidth="4.5"
-                      strokeLinecap="round"
-                      strokeDasharray={evolved.strokeDasharray}
-                      strokeDashoffset={evolved.strokeDashoffset}
+                {c.kind === 'circle' &&
+                  (c.rough ? (
+                    <RoughAnnotation
+                      kind="ellipse"
+                      width={370}
+                      height={92}
+                      color={fg}
+                      progress={Math.min(1, localFrame / 15)}
+                      strokeWidth={4.5}
+                      seed={idx + 17}
+                      style={{
+                        position: 'absolute',
+                        left: '50%',
+                        top: '50%',
+                        transform: 'translate(-50%, -50%)',
+                      }}
                     />
-                  </svg>
-                )}
+                  ) : (
+                    <svg
+                      width="360"
+                      height="84"
+                      viewBox="0 0 360 84"
+                      style={{
+                        position: 'absolute',
+                        left: '50%',
+                        top: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        overflow: 'visible',
+                        pointerEvents: 'none',
+                      }}
+                    >
+                      <path
+                        d={ovalPath}
+                        fill={bg}
+                        stroke={fg}
+                        strokeWidth="4.5"
+                        strokeLinecap="round"
+                        strokeDasharray={evolved.strokeDasharray}
+                        strokeDashoffset={evolved.strokeDashoffset}
+                      />
+                    </svg>
+                  ))}
 
                 {c.lottie && (
                   <LottieBadge

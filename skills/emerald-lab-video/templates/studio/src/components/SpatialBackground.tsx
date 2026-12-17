@@ -15,6 +15,8 @@ const PARTICLES = [
   { x: 16, y: 48, size: 9, phase: 2.5 },
   { x: 76, y: 46, size: 13, phase: 3.3 },
   { x: 46, y: 58, size: 10, phase: 1.1 },
+  { x: 6, y: 88, size: 28, phase: 4.1 },
+  { x: 88, y: 14, size: 26, phase: 3.7 },
 ];
 
 export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = false }) => {
@@ -25,6 +27,7 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
   const t = frame / Math.max(durationInFrames, 1);
   const driftX = noise2D('orb-x', t * 1.4, 1) * 56;
   const driftY = noise2D('orb-y', t * 1.4, 2) * 42;
+  const gridShiftY = (frame * 1.6) % 72;
 
   return (
     <AbsoluteFill
@@ -34,6 +37,36 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
         overflow: 'hidden',
       }}
     >
+      {/* 5.0 Animated 3D Perspective Spatial Floor Grid */}
+      <div
+        style={{
+          position: 'absolute',
+          left: '-35%',
+          right: '-35%',
+          bottom: '-18%',
+          height: '62%',
+          perspective: '580px',
+          pointerEvents: 'none',
+        }}
+      >
+        <div
+          style={{
+            width: '100%',
+            height: '150%',
+            transform: 'rotateX(68deg)',
+            transformOrigin: '50% 100%',
+            backgroundImage: theme.isDark
+              ? `linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, ${theme.accentBorder} 1px, transparent 1px)`
+              : `linear-gradient(to right, rgba(37,99,235,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(37,99,235,0.10) 1px, transparent 1px)`,
+            backgroundSize: '72px 72px',
+            backgroundPosition: `0px ${gridShiftY}px`,
+            WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.85) 15%, rgba(0,0,0,0) 92%)',
+            maskImage: 'linear-gradient(to top, rgba(0,0,0,0.85) 15%, rgba(0,0,0,0) 92%)',
+            opacity: subtle ? 0.55 : 0.9,
+          }}
+        />
+      </div>
+
       {theme.bgType === 'linear-dots' && (
         <div
           style={{
@@ -132,11 +165,12 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
         }}
       />
 
-      {/* Organic Perlin-noise drifting @remotion/shapes spatial rings & bokeh */}
+      {/* Dual-layer organic Perlin-noise drifting @remotion/shapes spatial rings & bokeh */}
       {PARTICLES.map((p, idx) => {
-        const nx = noise2D(`px-${idx}`, frame * 0.008, p.phase) * 2.4;
-        const ny = noise2D(`py-${idx}`, frame * 0.008, p.phase + 4) * 2.6;
-        const alpha = 0.24 + 0.2 * (0.5 + 0.5 * noise2D(`pa-${idx}`, frame * 0.015, p.phase));
+        const depthFactor = idx >= 10 ? 1.8 : 1.0;
+        const nx = noise2D(`px-${idx}`, frame * 0.008, p.phase) * 2.8 * depthFactor;
+        const ny = noise2D(`py-${idx}`, frame * 0.008, p.phase + 4) * 2.8 * depthFactor;
+        const alpha = 0.28 + 0.22 * (0.5 + 0.5 * noise2D(`pa-${idx}`, frame * 0.015, p.phase));
         const circle = makeCircle({ radius: p.size / 2 });
         const isRing = idx % 3 === 0;
         return (
@@ -149,8 +183,8 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
               position: 'absolute',
               left: `${p.x + nx}%`,
               top: `${p.y + ny}%`,
-              opacity: theme.isDark ? alpha * 0.5 : alpha * 0.72,
-              filter: `drop-shadow(0 0 ${p.size}px ${theme.accentGlow})`,
+              opacity: theme.isDark ? alpha * 0.55 : alpha * 0.78,
+              filter: idx >= 10 ? `blur(2px) drop-shadow(0 0 ${p.size}px ${theme.accentGlow})` : `drop-shadow(0 0 ${p.size}px ${theme.accentGlow})`,
             }}
           >
             <g transform="translate(2,2)">
@@ -158,7 +192,7 @@ export const SpatialBackground: React.FC<{ subtle?: boolean }> = ({ subtle = fal
                 d={circle.path}
                 fill={isRing ? 'none' : theme.accent}
                 stroke={isRing ? theme.accent : 'none'}
-                strokeWidth={isRing ? 1.8 : 0}
+                strokeWidth={isRing ? 2 : 0}
               />
             </g>
           </svg>

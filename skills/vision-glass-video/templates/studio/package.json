@@ -11,9 +11,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@react-three/fiber": "8.17.10",
     "@remotion/bundler": "^4.0.280",
     "@remotion/captions": "4.0.550",
     "@remotion/cli": "^4.0.280",
+    "@remotion/light-leaks": "4.0.550",
     "@remotion/lottie": "4.0.550",
     "@remotion/media-utils": "^4.0.280",
     "@remotion/motion-blur": "4.0.550",
@@ -21,18 +23,22 @@
     "@remotion/paths": "4.0.550",
     "@remotion/sfx": "4.0.550",
     "@remotion/shapes": "4.0.550",
+    "@remotion/three": "4.0.550",
     "@remotion/transitions": "4.0.550",
     "lottie-web": "^5.12.2",
     "lucide-react": "^0.475.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-useanimations": "3.1.1",
-    "remotion": "^4.0.280"
+    "remotion": "^4.0.280",
+    "roughjs": "4.6.6",
+    "three": "0.170.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
+    "@types/three": "0.170.0",
     "typescript": "^5.7.3"
   }
 }

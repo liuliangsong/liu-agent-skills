@@ -1,4 +1,4 @@
-# Storyboard & EDL JSON Schemas (4.0 Voice-Locked Motion + Lottie Edition)
+# Storyboard & EDL JSON Schemas (5.0 Cinema VFX + Browser Recorder Edition)
 
 ## 1. `edl.json` (Input to `pipeline/cut_audio.py`)
 ```json
@@ -14,7 +14,6 @@
   ]
 }
 ```
-- You can supply `keep_segment_ids: [1, 3, 5]` directly from `transcript.json`, OR supply explicit `keep` objects to override cleaned text and specify `highlight` keywords.
 
 ## 2. `render_props.json` (Passed to Remotion `--props`)
 Remotion expects `{ "data": StoryboardData }`:
@@ -44,20 +43,26 @@ Remotion expects `{ "data": StoryboardData }`:
         "chapterId": "ch1",
         "startSec": 0,
         "endSec": 4.0,
+        "transition": "zoom-whip",
+        "takeawayTag": "核心亮点",
+        "takeaway": "口播自动精剪 + 3D 玻璃特效一步到位",
         "type": "hero-hook",
         "props": {
           "badge": "Apple VisionOS 空间液态玻璃",
           "title": "口播录完，动画自动对齐",
           "highlight": "自动对齐",
           "subtitle": "一句话副标题",
-          "pills": ["标签1", "标签2"]
+          "pills": ["标签1", "标签2"],
+          "show3D": true
         },
         "callouts": [
           {
             "atSec": 2.1,
             "durationSec": 2.0,
-            "kind": "stamp",
-            "text": "核心亮点",
+            "kind": "circle",
+            "rough": true,
+            "burst": true,
+            "text": "零基础也能学会",
             "tone": "accent",
             "xPct": 78,
             "yPct": 18,
@@ -70,50 +75,29 @@ Remotion expects `{ "data": StoryboardData }`:
         "id": "s2",
         "chapterId": "ch1",
         "startSec": 4.0,
-        "endSec": 9.5,
-        "type": "card-carousel",
+        "endSec": 10.0,
+        "transition": "cube",
+        "takeawayTag": "官网实操",
+        "takeaway": "Playwright 自动录屏 + Screen-Studio 追焦框选下载按钮",
+        "type": "asset-showcase",
         "props": {
-          "heading": "3 步避坑指南",
-          "cards": [
+          "windowTitle": "WorkBuddy 官网实录",
+          "mediaType": "video",
+          "assetSrc": "episodes/ep01/workbuddy_web.mp4",
+          "focusCues": [
             {
-              "id": "c1",
-              "tag": "01 · 官网渠道",
-              "title": "认准官方安装包",
-              "body": "核对对应系统版本",
-              "tone": "accent",
-              "lottie": "check-circle",
-              "focusAtSec": 4.1
-            },
-            {
-              "id": "c2",
-              "tag": "02 · 安全警告",
-              "title": "谨防第三方捆绑软件",
-              "body": "切勿从陌生下载站获取",
-              "tone": "alert",
-              "lottie": "alert-triangle",
-              "focusAtSec": 6.8
+              "atSec": 5.5,
+              "xPct": 40.5,
+              "yPct": 44.5,
+              "wPct": 19.0,
+              "hPct": 9.2,
+              "label": "点击立即下载电脑版",
+              "zoomScale": 1.24,
+              "clickRipple": true,
+              "roughOutline": true
             }
           ]
         }
-      },
-      {
-        "id": "s3",
-        "chapterId": "ch1",
-        "startSec": 9.5,
-        "endSec": 15.0,
-        "type": "asset-showcase",
-        "props": {
-          "windowTitle": "WorkBuddy 实机导览",
-          "mediaType": "image",
-          "assetSrc": "episodes/ep01/workbuddy_main.png",
-          "focusCues": [
-            { "atSec": 10.2, "xPct": 10, "yPct": 10, "wPct": 18.5, "hPct": 29, "label": "功能菜单", "zoomScale": 1.15 },
-            { "atSec": 12.6, "xPct": 31, "yPct": 76.5, "wPct": 57, "hPct": 18.5, "label": "主对话输入框", "zoomScale": 1.24 }
-          ]
-        },
-        "cameraCues": [
-          { "atSec": 12.6, "scale": 1.08, "xPct": 55, "yPct": 68 }
-        ]
       }
     ],
     "captions": [
@@ -131,21 +115,8 @@ Remotion expects `{ "data": StoryboardData }`:
 }
 ```
 
-## 3. Supported 4.0 Scene Types & Capabilities
-All 9 scene types in `studio/src/types/storyboard.ts`:
-- `hero-hook`
-- `workflow-flow` (supports `node.triggerSec` & `node.lottie`)
-- `asset-showcase` (`mediaType: "image" | "video" | "mockup"`, `mockupStyle: "timeline" | "cards"`, `lineTriggerSecs[]`, `focusCues[]`)
-- `metric-compare` (supports `leftTriggerSec`, `rightTriggerSec`, `badgeTriggerSec`, `left.lottie`, `right.lottie`)
-- `chapter-card`
-- `kinetic-typo` (`@remotion/motion-blur` `<Trail>` + `@remotion/paths` underline)
-- `chat-typing` (supports `clickInputAtSec`, `typeStartSec`, `typeEndSec`, `sendAtSec`, `replyAtSec`)
-- `desktop-tidy` (supports `scanStartSec`, `flyStartSec`, `doneAtSec` + Lottie checkmark)
-- `card-carousel` (3D tilted frosted glass cards with depth-of-field blur & `focusAtSec` voice sync)
-
-Scene-level modifiers on any `SceneItem`:
-- `cameraCues`: `[{ atSec, scale, xPct, yPct }]`
-- `callouts`: `[{ atSec, durationSec, kind: "stamp" | "pill" | "circle", text, tone: "accent" | "alert", xPct, yPct, lottie, sfx }]`
-
-Bundled MIT `LottieIconName` icons (`src/assets/lottie/`):
-`activity`, `alert-circle`, `alert-triangle`, `check-circle`, `checkmark`, `download`, `explore`, `folder`, `star`, `thumb-up`.
+## 3. Supported 5.0 Transitions, Scene Types & VFX Capabilities
+- **Scene Transitions (`SceneItem.transition`)**: `'zoom-whip' | 'cube' | 'flip' | 'wipe' | 'iris' | 'slide' | 'fade'`
+- **9 Scene Types**: `hero-hook` (`show3D`, Rough highlighter), `workflow-flow` (`triggerSec`, `lottie`), `asset-showcase` (`image | video | mockup`, `focusCues` with `clickRipple` & `roughOutline`), `metric-compare` (`leftTriggerSec`, `rightTriggerSec`, `badgeTriggerSec`, `lottie`), `chapter-card`, `kinetic-typo` (`@remotion/motion-blur` `<Trail>` + `@remotion/paths`), `chat-typing` (`typeStartSec`, `sendAtSec`, `replyAtSec`, `SparkBurst`), `desktop-tidy` (`flyStartSec`, `doneAtSec`, `SparkBurst` + Lottie checkmark), `card-carousel` (3D tilted perspective carousel with `focusAtSec`).
+- **Scene Modifiers**: `cameraCues` (`{ atSec, scale, xPct, yPct }`), `callouts` (`stamp | pill | circle` with `rough` & `burst`), `takeawayTag` + `takeaway` (9:16 bottom editorial dock).
+- **Bundled MIT `LottieIconName` icons**: `activity`, `alert-circle`, `alert-triangle`, `check-circle`, `checkmark`, `download`, `explore`, `folder`, `star`, `thumb-up`.
