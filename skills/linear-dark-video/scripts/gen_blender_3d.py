@@ -80,13 +80,142 @@ def find_ffmpeg_executable(explicit_ffmpeg: str | None = None) -> Path | None:
     return None
 
 
+BLENDER_THEME_PALETTES = {
+    "vision-glass": {
+        "world_low": (0.86, 0.91, 1.0, 1.0),
+        "world_high": (0.985, 0.992, 1.0, 1.0),
+        "world_strength": 1.45,
+        "exposure": 0.12,
+        "floor": (0.94, 0.965, 1.0, 1.0),
+        "collar": (0.76, 0.82, 0.92, 1.0),
+        "core": (0.14, 0.28, 0.68, 1.0),
+        "ring_primary": (0.16, 0.48, 1.0, 1.0),
+        "ring_secondary": (0.12, 0.82, 0.98, 1.0),
+        "strips": [
+            (0.14, 0.42, 1.0, 1.0),
+            (0.06, 0.78, 0.96, 1.0),
+            (0.58, 0.34, 0.98, 1.0),
+            (1.0, 0.90, 0.76, 1.0),
+        ],
+    },
+    "linear-dark": {
+        "world_low": (0.02, 0.025, 0.04, 1.0),
+        "world_high": (0.06, 0.075, 0.13, 1.0),
+        "world_strength": 0.85,
+        "exposure": 0.05,
+        "floor": (0.03, 0.038, 0.06, 1.0),
+        "collar": (0.36, 0.42, 0.56, 1.0),
+        "core": (0.22, 0.58, 0.98, 1.0),
+        "ring_primary": (0.22, 0.74, 0.98, 1.0),
+        "ring_secondary": (0.37, 0.42, 0.82, 1.0),
+        "strips": [
+            (0.22, 0.74, 0.98, 1.0),
+            (0.37, 0.42, 0.85, 1.0),
+            (0.12, 0.48, 0.95, 1.0),
+            (0.85, 0.93, 1.0, 1.0),
+        ],
+    },
+    "apple-light": {
+        "world_low": (0.90, 0.91, 0.93, 1.0),
+        "world_high": (0.98, 0.985, 0.99, 1.0),
+        "world_strength": 1.4,
+        "exposure": 0.10,
+        "floor": (0.95, 0.955, 0.97, 1.0),
+        "collar": (0.82, 0.84, 0.88, 1.0),
+        "core": (0.0, 0.40, 0.80, 1.0),
+        "ring_primary": (0.0, 0.40, 0.82, 1.0),
+        "ring_secondary": (0.22, 0.74, 0.98, 1.0),
+        "strips": [
+            (0.0, 0.40, 0.85, 1.0),
+            (0.22, 0.74, 0.98, 1.0),
+            (0.75, 0.82, 0.94, 1.0),
+            (1.0, 0.98, 0.95, 1.0),
+        ],
+    },
+    "warm-graphite": {
+        "world_low": (0.05, 0.048, 0.044, 1.0),
+        "world_high": (0.10, 0.095, 0.085, 1.0),
+        "world_strength": 0.90,
+        "exposure": 0.08,
+        "floor": (0.06, 0.055, 0.05, 1.0),
+        "collar": (0.48, 0.42, 0.34, 1.0),
+        "core": (0.96, 0.62, 0.04, 1.0),
+        "ring_primary": (0.96, 0.62, 0.06, 1.0),
+        "ring_secondary": (0.98, 0.75, 0.14, 1.0),
+        "strips": [
+            (0.96, 0.62, 0.06, 1.0),
+            (0.98, 0.78, 0.28, 1.0),
+            (0.85, 0.46, 0.04, 1.0),
+            (1.0, 0.92, 0.78, 1.0),
+        ],
+    },
+    "ivory-editorial": {
+        "world_low": (0.94, 0.91, 0.85, 1.0),
+        "world_high": (0.99, 0.98, 0.95, 1.0),
+        "world_strength": 1.38,
+        "exposure": 0.10,
+        "floor": (0.96, 0.94, 0.89, 1.0),
+        "collar": (0.28, 0.27, 0.25, 1.0),
+        "core": (0.88, 0.30, 0.16, 1.0),
+        "ring_primary": (0.88, 0.30, 0.16, 1.0),
+        "ring_secondary": (0.92, 0.48, 0.22, 1.0),
+        "strips": [
+            (0.88, 0.30, 0.16, 1.0),
+            (0.94, 0.56, 0.32, 1.0),
+            (0.18, 0.18, 0.20, 1.0),
+            (1.0, 0.94, 0.82, 1.0),
+        ],
+    },
+    "monochrome-vercel": {
+        "world_low": (0.008, 0.008, 0.01, 1.0),
+        "world_high": (0.035, 0.035, 0.042, 1.0),
+        "world_strength": 0.80,
+        "exposure": 0.05,
+        "floor": (0.012, 0.012, 0.015, 1.0),
+        "collar": (0.82, 0.84, 0.88, 1.0),
+        "core": (0.94, 0.26, 0.26, 1.0),
+        "ring_primary": (0.94, 0.26, 0.26, 1.0),
+        "ring_secondary": (0.96, 0.96, 0.98, 1.0),
+        "strips": [
+            (0.94, 0.26, 0.26, 1.0),
+            (1.0, 1.0, 1.0, 1.0),
+            (0.65, 0.68, 0.75, 1.0),
+            (0.98, 0.44, 0.44, 1.0),
+        ],
+    },
+    "emerald-lab": {
+        "world_low": (0.015, 0.035, 0.028, 1.0),
+        "world_high": (0.04, 0.095, 0.075, 1.0),
+        "world_strength": 0.88,
+        "exposure": 0.06,
+        "floor": (0.02, 0.05, 0.04, 1.0),
+        "collar": (0.42, 0.64, 0.56, 1.0),
+        "core": (0.20, 0.82, 0.60, 1.0),
+        "ring_primary": (0.20, 0.82, 0.60, 1.0),
+        "ring_secondary": (0.06, 0.72, 0.50, 1.0),
+        "strips": [
+            (0.20, 0.82, 0.60, 1.0),
+            (0.06, 0.72, 0.50, 1.0),
+            (0.18, 0.85, 0.88, 1.0),
+            (0.90, 0.98, 0.95, 1.0),
+        ],
+    },
+}
+
+
 def parse_cli_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Render pure-light ray-traced 3D prismatic sculptures via Blender Cycles.")
+    parser = argparse.ArgumentParser(description="Render multi-theme ray-traced 3D prismatic sculptures via Blender Cycles.")
     parser.add_argument(
         "--preset",
         choices=["prism-orbit", "glass-cards-wave", "floating-core"],
         default="prism-orbit",
         help="3D architectural glass sculpture preset",
+    )
+    parser.add_argument(
+        "--theme",
+        choices=list(BLENDER_THEME_PALETTES.keys()),
+        default="vision-glass",
+        help="Theme palette matching Remotion studio themes",
     )
     parser.add_argument("--out", required=True, help="Output MP4 path")
     parser.add_argument("--width", type=int, default=1080)
@@ -110,6 +239,7 @@ def run_outside_blender(args: argparse.Namespace) -> None:
     ffmpeg_exe = find_ffmpeg_executable(args.ffmpeg)
     passthrough = [
         "--preset", args.preset,
+        "--theme", args.theme,
         "--out", str(Path(args.out).resolve()),
         "--width", str(args.width),
         "--height", str(args.height),
@@ -203,10 +333,11 @@ def run_inside_blender(args: argparse.Namespace) -> None:
             scene.view_settings.view_transform = "Filmic"
         except Exception:
             pass
-    scene.view_settings.exposure = 0.12
+    pal = BLENDER_THEME_PALETTES.get(args.theme, BLENDER_THEME_PALETTES["vision-glass"])
+    scene.view_settings.exposure = pal["exposure"]
 
-    # Luminous Pure-Light Apple Pearl-Mist World Gradient
-    world = bpy.data.worlds.new("VisionGlassPureLightWorld")
+    # Theme-Matched Studio World Gradient
+    world = bpy.data.worlds.new(f"World_{args.theme}")
     scene.world = world
     world.use_nodes = True
     wnodes = world.node_tree.nodes
@@ -218,10 +349,10 @@ def run_inside_blender(args: argparse.Namespace) -> None:
     sep_xyz = wnodes.new("ShaderNodeSeparateXYZ")
     ramp = wnodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.12
-    ramp.color_ramp.elements[0].color = (0.86, 0.91, 1.0, 1.0)
+    ramp.color_ramp.elements[0].color = pal["world_low"]
     ramp.color_ramp.elements[1].position = 0.85
-    ramp.color_ramp.elements[1].color = (0.985, 0.992, 1.0, 1.0)
-    bg_node.inputs["Strength"].default_value = 1.45
+    ramp.color_ramp.elements[1].color = pal["world_high"]
+    bg_node.inputs["Strength"].default_value = pal["world_strength"]
     wlinks.new(tex_coord.outputs["Generated"], sep_xyz.inputs["Vector"])
     wlinks.new(sep_xyz.outputs["Z"], ramp.inputs["Fac"])
     wlinks.new(ramp.outputs["Color"], bg_node.inputs["Color"])
@@ -352,7 +483,7 @@ def run_inside_blender(args: argparse.Namespace) -> None:
     floor_mat = bpy.data.materials.new("PearlFloorMat")
     floor_mat.use_nodes = True
     f_bsdf = floor_mat.node_tree.nodes.get("Principled BSDF")
-    set_bsdf(f_bsdf, "Base Color", (0.94, 0.965, 1.0, 1.0))
+    set_bsdf(f_bsdf, "Base Color", pal["floor"])
     set_bsdf(f_bsdf, "Roughness", 0.16)
     set_bsdf(f_bsdf, "Specular IOR Level", 0.65)
     set_bsdf(f_bsdf, "Coat Weight", 0.45)
@@ -362,13 +493,14 @@ def run_inside_blender(args: argparse.Namespace) -> None:
     # Studio Lighting + Invisible Contrast Flags + Colorful Specular Ribbons
     add_area_light("KeySoftbox", (5.5, -6.2, 5.8), (52, 14, 38), energy=1850, size=4.8, color=(1.0, 0.985, 0.96))
     add_area_light("CoolOverhead", (0.0, -0.5, 8.2), (8, 0, 0), energy=920, size=9.5, color=(0.94, 0.97, 1.0))
-    add_area_light("RimSapphire", (-6.2, 4.2, 2.5), (102, -12, -48), energy=1350, size=3.4, color=(0.30, 0.60, 1.0))
+    add_area_light("RimAccent", (-6.2, 4.2, 2.5), (102, -12, -48), energy=1350, size=3.4, color=pal["ring_primary"][:3])
 
-    sapphire_strip = make_emission_mat("StripSapphire", (0.14, 0.42, 1.0, 1.0), 8.5)
-    cyan_strip = make_emission_mat("StripCyan", (0.06, 0.78, 0.96, 1.0), 7.2)
-    amethyst_strip = make_emission_mat("StripAmethyst", (0.58, 0.34, 0.98, 1.0), 6.8)
-    champagne_strip = make_emission_mat("StripChampagne", (1.0, 0.90, 0.76, 1.0), 5.5)
-    navy_flag = make_contrast_flag_mat("NavyContrastFlag", (0.04, 0.09, 0.24, 1.0))
+    s_cols = pal["strips"]
+    sapphire_strip = make_emission_mat("StripPrimary", s_cols[0], 8.5)
+    cyan_strip = make_emission_mat("StripSecondary", s_cols[1], 7.2)
+    amethyst_strip = make_emission_mat("StripTertiary", s_cols[2], 6.8)
+    champagne_strip = make_emission_mat("StripQuaternary", s_cols[3], 5.5)
+    navy_flag = make_contrast_flag_mat("ContrastFlag", (0.04, 0.08, 0.18, 1.0))
 
     # Surround hero sculpt off-camera so edges refract saturated Apple-keynote colors
     add_invisible_reflector("ReflectSapphireL", (-4.8, -1.2, 1.2), (76, 0, 68), (1.4, 7.5, 1.0), sapphire_strip)
@@ -384,9 +516,9 @@ def run_inside_blender(args: argparse.Namespace) -> None:
 
     prismatic_mat = make_prismatic_glass_mat("PrismaticCrystalGlass", rough=0.024)
     frosted_mat = make_frosted_slab_mat("FrostedGlassDeck")
-    titanium_mat = make_brushed_titanium_mat("BrushedTitanium", color=(0.76, 0.82, 0.92, 1.0), rough=0.18)
-    sapphire_glow = make_emission_mat("SapphireOpticGlow", (0.16, 0.48, 1.0, 1.0), 4.6)
-    cyan_glow = make_emission_mat("CyanOpticGlow", (0.12, 0.82, 0.98, 1.0), 3.4)
+    titanium_mat = make_brushed_titanium_mat("BrushedTitanium", color=pal["collar"], rough=0.18)
+    sapphire_glow = make_emission_mat("PrimaryOpticGlow", pal["ring_primary"], 4.6)
+    cyan_glow = make_emission_mat("SecondaryOpticGlow", pal["ring_secondary"], 3.4)
 
     if args.preset == "prism-orbit":
         # 1. Precision Faceted Octagonal Crystal Optical Monolith
@@ -406,8 +538,8 @@ def run_inside_blender(args: argparse.Namespace) -> None:
         bpy.ops.object.shade_smooth()
         collar.data.materials.append(titanium_mat)
 
-        # Metallic deep-sapphire core so prismatic glass reveals crisp internal contrast facets
-        deep_core_mat = make_brushed_titanium_mat("SapphireCoreMetal", color=(0.14, 0.28, 0.68, 1.0), rough=0.14)
+        # Metallic theme-tinted core so prismatic glass reveals crisp internal contrast facets
+        deep_core_mat = make_brushed_titanium_mat("ThemeCoreMetal", color=pal["core"], rough=0.14)
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.46, location=(0.0, 0.0, 0.18))
         diamond = bpy.context.active_object
         diamond.name = "FacetedDiamondCore"

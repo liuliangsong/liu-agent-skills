@@ -3,6 +3,17 @@ import { ThreeCanvas } from '@remotion/three';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import * as THREE from 'three';
 import { useTheme } from '../theme/ThemeContext';
+import { ThemeId } from '../theme/themes';
+
+const SILK_PALETTES: Record<ThemeId, [string, string, string, string]> = {
+  'linear-dark': ['#0A0B0F', '#13182A', '#1E1B4B', '#0C2A45'],
+  'apple-light': ['#F8F9FB', '#ECEFF4', '#E2E8F0', '#E0F2FE'],
+  'warm-graphite': ['#141413', '#221E18', '#2D2416', '#3B2814'],
+  'ivory-editorial': ['#FAF8F3', '#F3ECE0', '#F7E4D8', '#EFE7D8'],
+  'monochrome-vercel': ['#000000', '#09090B', '#141417', '#200D10'],
+  'vision-glass': ['#F6F9FE', '#DCEBFE', '#EAE6FE', '#FCE7F3'],
+  'emerald-lab': ['#080D0B', '#0D1F18', '#102B22', '#072B24'],
+};
 
 const VERTEX_SHADER = `
 varying vec2 vUv;
@@ -17,6 +28,7 @@ precision highp float;
 varying vec2 vUv;
 
 uniform float uTime;
+uniform float uIsDark;
 uniform vec2 uResolution;
 uniform vec3 uColorA;
 uniform vec3 uColorB;
@@ -72,11 +84,11 @@ void main() {
   vec3 col = mix(uColorA, uColorB, rib);
   col = mix(col, uColorC, crest * 0.72);
   float pearlBand = smoothstep(0.35, 0.88, f + 0.16 * sin(st.x * 3.8 + st.y * 2.4 - t * 1.4));
-  col = mix(col, uColorD, pearlBand * 0.24);
+  col = mix(col, uColorD, pearlBand * mix(0.24, 0.18, uIsDark));
 
-  // Airy specular highlight wave
+  // Subtle specular wave calibrated for dark vs pure-light surfaces
   float sheen = smoothstep(0.62, 0.96, f + 0.12 * sin(st.y * 4.5 - t * 2.0));
-  col += vec3(0.05, 0.06, 0.08) * sheen;
+  col += vec3(0.05, 0.06, 0.08) * sheen * mix(1.0, 0.45, uIsDark);
 
   gl_FragColor = vec4(col, 1.0);
 }
@@ -88,19 +100,17 @@ export const LiquidSilkShader: React.FC = () => {
   const theme = useTheme();
 
   const uniforms = useMemo(() => {
-    const colorA = theme.isDark ? '#0B1020' : '#F6F9FE';
-    const colorB = theme.isDark ? '#141E3A' : '#DCEBFE';
-    const colorC = theme.isDark ? '#1C294E' : '#EAE6FE';
-    const colorD = theme.isDark ? '#1E1B4B' : '#FCE7F3';
+    const [colorA, colorB, colorC, colorD] = SILK_PALETTES[theme.id] ?? SILK_PALETTES['vision-glass'];
     return {
       uTime: { value: 0 },
+      uIsDark: { value: theme.isDark ? 1.0 : 0.0 },
       uResolution: { value: new THREE.Vector2(width, height) },
       uColorA: { value: new THREE.Color(colorA) },
       uColorB: { value: new THREE.Color(colorB) },
       uColorC: { value: new THREE.Color(colorC) },
       uColorD: { value: new THREE.Color(colorD) },
     };
-  }, [theme.isDark, width, height]);
+  }, [theme.id, theme.isDark, width, height]);
 
   uniforms.uTime.value = frame / Math.max(fps, 1);
 
@@ -118,8 +128,8 @@ export const LiquidSilkShader: React.FC = () => {
             vertexShader={VERTEX_SHADER}
             fragmentShader={FRAGMENT_SHADER}
             uniforms={uniforms}
-            depthTest={false}
             depthWrite={false}
+            depthTest={false}
           />
         </mesh>
       </ThreeCanvas>

@@ -54,7 +54,7 @@ Liu Agent Skills 面向 Codex、Claude Code、Cursor、Antigravity 等支持 `SK
 
 - **开箱自动配环境**。7 款视频 Skill 全部内置 `setup_env.py`（Step 0 自动体检）与完整 Remotion 模板源码——有 NVIDIA 显卡自动提示装 CUDA 加速版，无独显 / Mac 自动切换轻量 CPU 模式并一键初始化工程，单装任意一款都能独立跑通。
 - **口播自动去重精剪**。录错不用暂停直接重说，GPU `faster-whisper` 毫秒级转写后自动保留最佳一遍，FFmpeg 降噪 + `-14 LUFS` 标准化 + 交叉淡化拼接并重映射字幕时间轴。
-- **7.0 纯浅色多引擎电影特效与 2.5D 深度管线**。坚持统一纯正 Apple VisionOS 浅色珍珠雾面调性（无突兀切黑闪屏），打通 **P0 GLSL 流体丝绸 Shader (`LiquidSilkShader`) + Three.js 光学物理折射玻璃 + `SplitTextReveal` 遮罩翻出动效**、**P1 Screen-Studio 3D 抽离放大镜 (`2.1x` Pop-out Loupe) + 贝塞尔弧线残影光标**、**P2 本机 RTX GPU `Depth Anything V2` 实时 2.5D 深度视差 (`gen_depth.py` + `DepthParallaxPlate`) + `matter-js` 刚体物理碰撞归档**，以及 **P3 `@remotion/rive` 状态机矢量与 AI 视频底片 (`OffthreadVideo`) 槽位** + Playwright 自动录屏追焦。
+- **8.1 Studio Pro 统一多引擎与 2.5D/3D 管线（7 大主题全量共享，切换 `theme` 即全局换肤）**。7 款主题技能底层共享同一套完整电影管线：**RTX 4060 Blender Cycles OptiX 三通道色散光追 (`gen_blender_3d.py --theme`)**、**`InfiniteStageScene` 无限画布 3D 连续运镜 + 速度耦合 SVG 定向运动模糊 (`whip-pan` / `match-zoom`)**、**`CinematicAudioLayer` BGM 戏剧留白 + `riser` / `sub_drop` / `shimmer_glass`**、**达芬奇 FCPXML 1.10 & 剪映草稿导出 (`export_nle.py`)**，以及 7 主题适配 **GLSL 流体丝绸 `LiquidSilkShader`**、**Screen-Studio 3D 抽离放大镜**、**RTX `Depth Anything V2` 2.5D 视差**、**`matter-js` 物理碰撞** 与 **`@remotion/rive` 矢量状态机**。
 - **7 套固定高级模板**。在 `storyboard.json` 中切换 `theme` 即可全局换肤，自带 3D 悬浮卡片、聚光灯局部放大（Spotlight）与关键词高亮字幕条。
 - **独立工程仓库**。完整 Remotion 源码、全部渲染图集与独立教程也同步沉淀在 👉 [ai-video-templates](https://github.com/liuliangsong/ai-video-templates) | [详细图鉴与使用指南](docs/vision-glass-video.md)。
 

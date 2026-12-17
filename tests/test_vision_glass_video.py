@@ -35,6 +35,11 @@ class VisionGlassSkillTests(unittest.TestCase):
             self.assertIn("description:", text)
             self.assertIn("setup_env.py", text)
             self.assertIn(theme_id, text)
+            self.assertIn("8.1 Studio Pro", text)
+            self.assertIn("gen_blender_3d.py", text)
+            self.assertIn("export_nle.py", text)
+            self.assertIn("InfiniteStageScene", text)
+            self.assertNotIn("VisionGlass 2.0", text)
 
             for rel in [
                 "references/design-tokens.md",

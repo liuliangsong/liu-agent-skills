@@ -156,7 +156,7 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
               style={{
                 padding: '7px 20px',
                 borderRadius: VISION_GLASS.radii.pill,
-                background: 'rgba(255,255,255,0.9)',
+                background: theme.cardFillStrong,
                 border: `1.5px solid ${theme.accentBorder}`,
                 color: theme.accent,
                 fontSize: isPortrait ? 22 : 20,
@@ -266,9 +266,11 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
                 width: sh.w,
                 height: sh.h,
                 borderRadius: 24,
-                background: 'linear-gradient(135deg, rgba(255,255,255,0.62) 0%, rgba(219,234,254,0.28) 100%)',
-                border: '1px solid rgba(255,255,255,0.75)',
-                boxShadow: '0 16px 38px rgba(37,99,235,0.10)',
+                background: theme.isDark
+                  ? 'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%)'
+                  : 'linear-gradient(135deg, rgba(255,255,255,0.62) 0%, rgba(219,234,254,0.28) 100%)',
+                border: theme.isDark ? '1px solid rgba(255,255,255,0.14)' : '1px solid rgba(255,255,255,0.75)',
+                boxShadow: theme.isDark ? '0 16px 38px rgba(0,0,0,0.35)' : '0 16px 38px rgba(37,99,235,0.10)',
                 transform: `translate3d(-50%, -50%, ${sh.z}px) rotate(${sh.rot + Math.sin(frame * 0.04 + sIdx) * 3}deg)`,
                 opacity: sh.z < 0 ? 0.55 : 0.72,
                 filter: sh.z < 0 ? 'blur(2.5px)' : 'blur(1px)',
@@ -410,7 +412,11 @@ export const InfiniteStageScene: React.FC<InfiniteStageProps> = ({
                             height: 6,
                             width: sIdx === idx ? 40 : 14,
                             borderRadius: 99,
-                            background: sIdx === idx ? toneColor : 'rgba(15, 23, 42, 0.14)',
+                            background: sIdx === idx
+                              ? toneColor
+                              : theme.isDark
+                                ? 'rgba(255, 255, 255, 0.18)'
+                                : 'rgba(15, 23, 42, 0.14)',
                           }}
                         />
                       ))}

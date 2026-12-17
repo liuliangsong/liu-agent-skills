@@ -4,6 +4,17 @@ import { CheckCircle2, Sparkles, AlertTriangle } from 'lucide-react';
 import { VisualStoryProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
+import { ThemeId } from '../../theme/themes';
+
+const SCRIM_RGB: Record<ThemeId, string> = {
+  'linear-dark': '10,11,15',
+  'apple-light': '245,245,247',
+  'warm-graphite': '20,20,19',
+  'ivory-editorial': '250,248,243',
+  'monochrome-vercel': '0,0,0',
+  'vision-glass': '242,246,253',
+  'emerald-lab': '8,13,11',
+};
 import { cueSecToFrame, useSceneTiming } from '../SceneTimingContext';
 import { SfxAudio } from '../SfxAudio';
 import { SplitTextReveal } from '../SplitTextReveal';
@@ -48,6 +59,7 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
   const inkMain = theme.inkPrimary;
   const inkSub = theme.inkSecondary;
   const accentPrimary = theme.accent;
+  const scrimRgb = SCRIM_RGB[theme.id] ?? (theme.isDark ? '10,11,15' : '242,246,253');
 
   const renderVisualBackdrop = () => {
     if (mediaType === 'video' && videoSrc) {
@@ -96,11 +108,10 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
       {/* Visual Backing Layer (2.5D RTX Depth Parallax / AI Video B-Roll / Ken Burns Plate) */}
       <AbsoluteFill>{renderVisualBackdrop()}</AbsoluteFill>
 
-      {/* Clear-Center Pure-Light Pearl-Mist Directional Scrim (keeps center 3D sculpt 100% vivid) */}
+      {/* Clear-Center Theme-Matched Directional Scrim (keeps center 3D sculpt 100% vivid) */}
       <AbsoluteFill
         style={{
-          background:
-            'linear-gradient(180deg, rgba(242,246,253,0.92) 0%, rgba(242,246,253,0.48) 24%, rgba(242,246,253,0.0) 36%, rgba(238,242,249,0.0) 68%, rgba(238,242,249,0.78) 82%, rgba(238,242,249,0.96) 100%)',
+          background: `linear-gradient(180deg, rgba(${scrimRgb},0.92) 0%, rgba(${scrimRgb},0.48) 24%, rgba(${scrimRgb},0.0) 36%, rgba(${scrimRgb},0.0) 68%, rgba(${scrimRgb},0.78) 82%, rgba(${scrimRgb},0.96) 100%)`,
         }}
       />
 
@@ -132,7 +143,7 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
                 gap: 8,
                 padding: '9px 22px',
                 borderRadius: VISION_GLASS.radii.pill,
-                background: 'rgba(255, 255, 255, 0.90)',
+                background: theme.cardFillStrong,
                 border: `1.5px solid ${accentPrimary}`,
                 color: accentPrimary,
                 fontSize: isPortrait ? 24 : 22,
@@ -209,13 +220,13 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
                     flex: isPortrait ? undefined : 1,
                     padding: isPortrait ? '22px 28px' : '22px 26px',
                     borderRadius: 24,
-                    background: isLit ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.72)',
-                    border: isLit ? `2px solid ${chipAccent}` : '1px solid rgba(255,255,255,0.9)',
+                    background: isLit ? theme.cardFillStrong : theme.cardFill,
+                    border: isLit ? `2px solid ${chipAccent}` : theme.border,
                     boxShadow: isLit
                       ? `0 16px 36px ${isAlertChip ? 'rgba(225,29,72,0.2)' : theme.accentGlow}`
-                      : '0 8px 24px rgba(15,23,42,0.06)',
-                    backdropFilter: 'blur(20px)',
-                    WebkitBackdropFilter: 'blur(20px)',
+                      : theme.shadowSpatial,
+                    backdropFilter: theme.blurPx > 0 ? 'blur(20px)' : undefined,
+                    WebkitBackdropFilter: theme.blurPx > 0 ? 'blur(20px)' : undefined,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 16,
