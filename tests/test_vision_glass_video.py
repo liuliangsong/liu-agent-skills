@@ -58,20 +58,22 @@ class VisionGlassSkillTests(unittest.TestCase):
         pkg = json.loads((studio_root / "package.json").read_text(encoding="utf-8"))
         for dep in ["@remotion/lottie", "@remotion/light-leaks", "@remotion/three", "roughjs"]:
             self.assertIn(dep, pkg.get("dependencies", {}))
-        for rel_v5 in [
+        for rel_v6 in [
             "src/components/LottieBadge.tsx",
             "src/components/VoiceVisualizer.tsx",
             "src/components/VoiceCalloutOverlay.tsx",
             "src/components/SceneTimingContext.tsx",
+            "src/components/SceneSurfaceBackdrop.tsx",
             "src/components/RoughAnnotation.tsx",
             "src/components/SparkBurst.tsx",
             "src/components/ThreeHeroAccent.tsx",
             "src/utils/transitions.tsx",
             "src/components/scenes/CardCarouselScene.tsx",
+            "src/components/scenes/VisualStoryScene.tsx",
             "src/assets/lottie/checkmark.json",
             "src/assets/lottie/alert-triangle.json",
         ]:
-            self.assertTrue((studio_root / rel_v5).is_file(), f"Missing 5.0 artifact: {rel_v5}")
+            self.assertTrue((studio_root / rel_v6).is_file(), f"Missing 6.0 artifact: {rel_v6}")
         for script_name in ["record_browser.py", "capture_window.py"]:
             self.assertTrue((SCRIPTS_DIR / script_name).is_file(), f"Missing script: {script_name}")
 

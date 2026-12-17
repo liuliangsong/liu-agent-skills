@@ -1,21 +1,36 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { evolvePath } from '@remotion/paths';
+import { AlertTriangle, CheckCircle2, Sparkles, Star } from 'lucide-react';
 import { VoiceCallout } from '../types/storyboard';
 import { useTheme } from '../theme/ThemeContext';
 import { VISION_GLASS } from '../theme/visionGlass';
 import { SfxAudio } from './SfxAudio';
-import { LottieBadge } from './LottieBadge';
 import { RoughAnnotation } from './RoughAnnotation';
 import { SparkBurst } from './SparkBurst';
+
+function renderCalloutIcon(lottie: string | undefined, isAlert: boolean, color: string) {
+  const props = { size: 28, strokeWidth: 2.5, color };
+  if (isAlert || lottie === 'alert-triangle' || lottie === 'alert-circle') {
+    return <AlertTriangle {...props} />;
+  }
+  if (lottie === 'checkmark' || lottie === 'check-circle' || lottie === 'thumb-up') {
+    return <CheckCircle2 {...props} />;
+  }
+  if (lottie === 'star') {
+    return <Star {...props} />;
+  }
+  return <Sparkles {...props} />;
+}
 
 export const VoiceCalloutOverlay: React.FC<{
   callouts?: VoiceCallout[];
   sceneStartSec: number;
 }> = ({ callouts, sceneStartSec }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
   const theme = useTheme();
+  const isPortrait = height > width;
 
   if (!callouts || callouts.length === 0) return null;
 
@@ -41,18 +56,21 @@ export const VoiceCalloutOverlay: React.FC<{
         });
 
         const isAlert = c.tone === 'alert';
-        const fg = isAlert ? '#EF4444' : theme.accent;
+        const fg = isAlert ? '#FB7185' : theme.accent;
         const bg = isAlert
           ? theme.isDark
-            ? 'rgba(239, 68, 68, 0.22)'
+            ? 'rgba(136, 19, 55, 0.85)'
             : 'rgba(254, 242, 242, 0.94)'
           : theme.cardFillStrong;
-        const border = isAlert ? '2px solid rgba(239, 68, 68, 0.7)' : `2px solid ${theme.accentBorder}`;
-        const xPct = c.xPct ?? 78;
-        const yPct = c.yPct ?? 18;
-        const rotDeg = c.kind === 'stamp' ? -5 : 0;
+        const border = isAlert ? '2px solid rgba(251, 113, 133, 0.85)' : `2px solid ${theme.accentBorder}`;
 
-        const ovalPath = 'M 18 42 C 18 14, 342 14, 342 42 C 342 72, 18 72, 18 42 Z';
+        // Keep callouts cleanly in upper/lower safe bands in portrait so they never collide over center cards
+        const xPct = isPortrait ? 50 : (c.xPct ?? 78);
+        const yPct = isPortrait ? (c.yPct && c.yPct > 65 ? 70 : 12.5) : (c.yPct ?? 18);
+        const rotDeg = c.kind === 'stamp' ? -3 : 0;
+
+        const textWidth = Math.max(240, c.text.length * 32 + 76);
+        const ovalPath = `M 14 40 C 14 12, ${textWidth - 14} 12, ${textWidth - 14} 40 C ${textWidth - 14} 68, 14 68, 14 40 Z`;
         const evolved = evolvePath(Math.min(1, localFrame / 14), ovalPath);
 
         return (
@@ -67,26 +85,26 @@ export const VoiceCalloutOverlay: React.FC<{
                   position: 'absolute',
                   left: `${xPct}%`,
                   top: `${yPct}%`,
-                  transform: `translate(-50%, -50%) rotate(${rotDeg}deg) scale(${interpolate(enter, [0, 1], [0.72, 1])})`,
+                  transform: `translate(-50%, -50%) rotate(${rotDeg}deg) scale(${interpolate(enter, [0, 1], [0.76, 1])})`,
                   opacity: Math.min(enter, exitOpacity),
-                  padding: c.kind === 'circle' ? '18px 40px' : '14px 28px',
+                  padding: c.kind === 'circle' ? '14px 32px' : '12px 26px',
                   borderRadius: c.kind === 'stamp' ? 18 : VISION_GLASS.radii.pill,
-                  background: bg,
+                  background: c.kind === 'circle' ? (theme.isDark ? 'rgba(15, 25, 52, 0.92)' : 'rgba(255,255,255,0.92)') : bg,
                   border: c.kind === 'circle' ? 'none' : border,
                   boxShadow:
                     c.kind === 'circle'
                       ? 'none'
                       : isAlert
-                        ? '0 16px 38px rgba(239, 68, 68, 0.24)'
+                        ? '0 14px 32px rgba(225, 29, 72, 0.28)'
                         : theme.shadowFloating,
-                  backdropFilter: 'blur(18px)',
-                  WebkitBackdropFilter: 'blur(18px)',
+                  backdropFilter: 'blur(16px)',
+                  WebkitBackdropFilter: 'blur(16px)',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 12,
+                  gap: 10,
                   color: fg,
-                  fontSize: c.kind === 'stamp' ? 32 : 27,
-                  fontWeight: 800,
+                  fontSize: isPortrait ? 28 : 29,
+                  fontWeight: 900,
                   letterSpacing: '0.01em',
                   whiteSpace: 'nowrap',
                 }}
@@ -95,11 +113,11 @@ export const VoiceCalloutOverlay: React.FC<{
                   (c.rough ? (
                     <RoughAnnotation
                       kind="ellipse"
-                      width={370}
-                      height={92}
+                      width={textWidth}
+                      height={80}
                       color={fg}
                       progress={Math.min(1, localFrame / 15)}
-                      strokeWidth={4.5}
+                      strokeWidth={4}
                       seed={idx + 17}
                       style={{
                         position: 'absolute',
@@ -110,9 +128,9 @@ export const VoiceCalloutOverlay: React.FC<{
                     />
                   ) : (
                     <svg
-                      width="360"
-                      height="84"
-                      viewBox="0 0 360 84"
+                      width={textWidth}
+                      height="80"
+                      viewBox={`0 0 ${textWidth} 80`}
                       style={{
                         position: 'absolute',
                         left: '50%',
@@ -124,9 +142,9 @@ export const VoiceCalloutOverlay: React.FC<{
                     >
                       <path
                         d={ovalPath}
-                        fill={bg}
+                        fill="none"
                         stroke={fg}
-                        strokeWidth="4.5"
+                        strokeWidth="4"
                         strokeLinecap="round"
                         strokeDasharray={evolved.strokeDasharray}
                         strokeDashoffset={evolved.strokeDashoffset}
@@ -134,16 +152,7 @@ export const VoiceCalloutOverlay: React.FC<{
                     </svg>
                   ))}
 
-                {c.lottie && (
-                  <LottieBadge
-                    name={c.lottie}
-                    size={36}
-                    color={fg}
-                    from={atFrame}
-                    loop
-                    style={{ position: 'relative', zIndex: 2 }}
-                  />
-                )}
+                {renderCalloutIcon(c.lottie, isAlert, fg)}
                 <span style={{ position: 'relative', zIndex: 2 }}>{c.text}</span>
               </div>
             )}

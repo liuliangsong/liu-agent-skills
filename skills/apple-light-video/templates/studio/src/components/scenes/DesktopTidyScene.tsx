@@ -7,10 +7,9 @@ import { useTheme } from '../../theme/ThemeContext';
 import { useCueFrame } from '../SceneTimingContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
-import { LottieBadge } from '../LottieBadge';
 import { SparkBurst } from '../SparkBurst';
 
-const SCATTER_SLOTS = [
+const SCATTER_SLOTS_16X9 = [
   { x: 110, y: 120, rot: -9 },
   { x: 380, y: 80, rot: 7 },
   { x: 670, y: 145, rot: -6 },
@@ -22,8 +21,17 @@ const SCATTER_SLOTS = [
   { x: 1060, y: 295, rot: -7 },
 ];
 
-const FOLDER_TARGETS_X = [250, 720, 1190];
-const FOLDER_TARGET_Y = 585;
+const SCATTER_SLOTS_9X16 = [
+  { x: 60, y: 95, rot: -8 },
+  { x: 365, y: 78, rot: 6 },
+  { x: 670, y: 112, rot: -7 },
+  { x: 90, y: 245, rot: 9 },
+  { x: 400, y: 230, rot: -10 },
+  { x: 685, y: 260, rot: 7 },
+  { x: 72, y: 395, rot: -6 },
+  { x: 375, y: 382, rot: 8 },
+  { x: 665, y: 410, rot: -9 },
+];
 
 function getFileIcon(cat: 0 | 1 | 2, color: string) {
   if (cat === 1) return <ImageIcon size={28} color={color} />;
@@ -41,8 +49,15 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
   doneAtSec,
 }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { fps, durationInFrames, width, height } = useVideoConfig();
   const theme = useTheme();
+  const isPortrait = height > width;
+
+  const winWidth = isPortrait ? 960 : 1440;
+  const winHeight = isPortrait ? 860 : 700;
+  const scatterSlots = isPortrait ? SCATTER_SLOTS_9X16 : SCATTER_SLOTS_16X9;
+  const folderTargetsX = isPortrait ? [180, 480, 780] : [250, 720, 1190];
+  const folderTargetY = isPortrait ? 720 : 585;
 
   const total = Math.max(durationInFrames, 75);
   const fScanStart = useCueFrame(scanStartSec, Math.round(total * 0.14));
@@ -50,11 +65,11 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
   const fDone = Math.max(fFlyStart + 24, useCueFrame(doneAtSec, Math.round(total * 0.72)));
   const fFlySpan = Math.max(24, fDone - fFlyStart - 6);
 
-  const items = files.slice(0, SCATTER_SLOTS.length);
+  const items = files.slice(0, scatterSlots.length);
   const popFrames = items.map((_, idx) => Math.round(fFlyStart + (fFlySpan * idx) / Math.max(items.length, 1)));
 
   const fScanEnd = Math.max(fScanStart + 24, fFlyStart + 16);
-  const scanX = interpolate(frame, [fScanStart, fScanEnd], [-120, 1560], {
+  const scanX = interpolate(frame, [fScanStart, fScanEnd], [-120, winWidth + 120], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
@@ -78,7 +93,7 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
       style={{
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '90px 100px 132px',
+        padding: isPortrait ? '200px 48px 510px' : '90px 100px 132px',
         fontFamily: VISION_GLASS.fonts.sans,
         gap: 24,
       }}
@@ -88,23 +103,22 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
       ))}
       <SfxAudio name="chime.wav" fromFrame={fDone} durationFrames={26} volume={0.32} />
 
-      <div style={{ fontSize: 46, fontWeight: 800, color: theme.inkPrimary, textAlign: 'center' }}>
+      <div style={{ fontSize: isPortrait ? 50 : 46, fontWeight: 900, color: theme.inkPrimary, textAlign: 'center' }}>
         {heading}
       </div>
 
       <GlassPanel
         strong
         highlighted
-        tiltDeg={{ x: 1.5, y: -1.4 }}
+        tiltDeg={isPortrait ? undefined : { x: 1.5, y: -1.4 }}
         borderRadius={theme.panelRadius + 6}
         style={{
-          width: 1440,
-          height: 700,
+          width: winWidth,
+          height: winHeight,
           overflow: 'hidden',
           position: 'relative',
         }}
       >
-        {/* Subtle desktop wallpaper grid + ambient radial tint */}
         <div
           style={{
             position: 'absolute',
@@ -118,21 +132,20 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
           }}
         />
 
-        {/* Mac-style desktop status strip */}
         <div
           style={{
             position: 'absolute',
             top: 0,
             left: 0,
             right: 0,
-            height: 44,
+            height: 48,
             padding: '0 24px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             borderBottom: theme.border,
             background: theme.cardSubtleSurface,
-            fontSize: 16,
+            fontSize: isPortrait ? 18 : 16,
             fontWeight: 700,
             color: theme.inkSecondary,
             zIndex: 8,
@@ -144,10 +157,10 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
           </span>
         </div>
 
-        <SparkBurst fromFrame={fDone} xPct={50} yPct={32} color={theme.accent} radius={220} durationFrames={30} />
+        <SparkBurst fromFrame={fDone} xPct={50} yPct={36} color={theme.accent} radius={220} durationFrames={30} />
 
         {items.map((file, idx) => {
-          const slot = SCATTER_SLOTS[idx];
+          const slot = scatterSlots[idx];
           const startF = popFrames[idx];
           const fly = spring({
             frame: Math.max(0, frame - startF),
@@ -155,8 +168,8 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
             config: { damping: 16, stiffness: 130, mass: 0.85 },
           });
 
-          const targetX = FOLDER_TARGETS_X[file.category] - 110;
-          const targetY = FOLDER_TARGET_Y - 36;
+          const targetX = folderTargetsX[file.category] - 110;
+          const targetY = folderTargetY - 36;
           const x = interpolate(fly, [0, 1], [slot.x, targetX]);
           const yLift = Math.sin(fly * Math.PI) * -75;
           const y = interpolate(fly, [0, 1], [slot.y, targetY]) + yLift;
@@ -209,7 +222,7 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
           <div
             style={{
               position: 'absolute',
-              top: 44,
+              top: 48,
               bottom: 0,
               left: scanX,
               width: 110,
@@ -225,11 +238,11 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
         <div
           style={{
             position: 'absolute',
-            left: 56,
-            right: 56,
-            bottom: 42,
+            left: isPortrait ? 28 : 56,
+            right: isPortrait ? 28 : 56,
+            bottom: 36,
             display: 'flex',
-            gap: 28,
+            gap: isPortrait ? 14 : 28,
             zIndex: 15,
           }}
         >
@@ -241,8 +254,8 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
                 key={idx}
                 style={{
                   flex: 1,
-                  padding: '24px 28px',
-                  borderRadius: 24,
+                  padding: isPortrait ? '20px 18px' : '24px 28px',
+                  borderRadius: 22,
                   background: isComplete ? theme.accentSoft : theme.cardFillStrong,
                   border: isComplete ? `2px solid ${theme.accent}` : theme.border,
                   boxShadow: isComplete ? `0 14px 36px ${theme.accentGlow}` : theme.shadowFloating,
@@ -251,18 +264,18 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
                   justifyContent: 'space-between',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                  <FolderOpen size={36} color={theme.accent} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <FolderOpen size={isPortrait ? 30 : 36} color={theme.accent} />
                   <div>
-                    <div style={{ fontSize: 25, fontWeight: 800, color: theme.inkPrimary }}>
+                    <div style={{ fontSize: isPortrait ? 22 : 25, fontWeight: 800, color: theme.inkPrimary }}>
                       {folderName}
                     </div>
-                    <div style={{ fontSize: 18, fontWeight: 600, color: theme.inkSecondary }}>
+                    <div style={{ fontSize: isPortrait ? 16 : 18, fontWeight: 600, color: theme.inkSecondary }}>
                       已归档 {count} 个文件
                     </div>
                   </div>
                 </div>
-                {isComplete && <CheckCircle2 size={28} color={theme.accent} />}
+                {isComplete && <CheckCircle2 size={26} color={theme.accent} />}
               </div>
             );
           })}
@@ -272,25 +285,25 @@ export const DesktopTidyScene: React.FC<DesktopTidyProps> = ({
           <div
             style={{
               position: 'absolute',
-              top: 175,
+              top: isPortrait ? 275 : 175,
               left: '50%',
               transform: `translate(-50%, 0) scale(${donePop})`,
-              padding: '20px 40px',
+              padding: '20px 38px',
               borderRadius: VISION_GLASS.radii.pill,
               background: theme.accent,
               color: '#FFFFFF',
-              fontSize: 34,
-              fontWeight: 800,
+              fontSize: isPortrait ? 34 : 34,
+              fontWeight: 900,
               boxShadow: `0 18px 46px ${theme.accentGlow}`,
               opacity: donePop,
               zIndex: 25,
               whiteSpace: 'nowrap',
               display: 'flex',
               alignItems: 'center',
-              gap: 14,
+              gap: 12,
             }}
           >
-            <LottieBadge name="checkmark" size={40} color="#FFFFFF" from={fDone} playbackRate={2.2} loop={false} />
+            <CheckCircle2 size={36} strokeWidth={2.5} color="#FFFFFF" />
             <span>{doneBadge}</span>
           </div>
         )}

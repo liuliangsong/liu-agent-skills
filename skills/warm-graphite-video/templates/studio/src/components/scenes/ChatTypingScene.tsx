@@ -7,7 +7,6 @@ import { useTheme } from '../../theme/ThemeContext';
 import { useCueFrame } from '../SceneTimingContext';
 import { GlassPanel } from '../GlassPanel';
 import { SfxAudio } from '../SfxAudio';
-import { LottieBadge } from '../LottieBadge';
 import { SparkBurst } from '../SparkBurst';
 
 export const ChatTypingScene: React.FC<ChatTypingProps> = ({
@@ -22,8 +21,9 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
   replyAtSec,
 }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { fps, durationInFrames, width, height } = useVideoConfig();
   const theme = useTheme();
+  const isPortrait = height > width;
 
   const total = Math.max(durationInFrames, 60);
   const fClickInput = useCueFrame(clickInputAtSec, Math.round(total * 0.16));
@@ -41,16 +41,20 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
   const showCaret = frame >= fClickInput && frame < fClickSend && Math.floor(frame / 10) % 2 === 0;
   const sent = frame >= fClickSend;
 
+  const inputX = isPortrait ? 380 : 560;
+  const sendX = isPortrait ? 855 : 1215;
+  const targetY = isPortrait ? 805 : 588;
+
   const curX = interpolate(
     frame,
     [0, fClickInput - 3, fClickInput + 4, fClickSend - 4],
-    [1060, 560, 560, 1215],
+    [isPortrait ? 780 : 1060, inputX, inputX, sendX],
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
   );
   const curY = interpolate(
     frame,
     [0, fClickInput - 3, fClickInput + 4, fClickSend - 4],
-    [520, 588, 588, 588],
+    [isPortrait ? 650 : 520, targetY, targetY, targetY],
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
   );
   const cursorOpacity = interpolate(frame, [fClickSend + 8, fClickSend + 18], [1, 0], {
@@ -78,7 +82,7 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
       style={{
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '90px 110px 132px',
+        padding: isPortrait ? '200px 48px 510px' : '90px 110px 132px',
         fontFamily: VISION_GLASS.fonts.sans,
       }}
     >
@@ -92,11 +96,11 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
       <GlassPanel
         strong
         highlighted
-        tiltDeg={{ x: 1.4, y: -1.6 }}
+        tiltDeg={isPortrait ? undefined : { x: 1.4, y: -1.6 }}
         borderRadius={theme.panelRadius + 6}
         style={{
-          width: 1380,
-          height: 740,
+          width: isPortrait ? 960 : 1380,
+          height: isPortrait ? 900 : 740,
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
@@ -105,7 +109,7 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
       >
         <div
           style={{
-            height: 62,
+            height: isPortrait ? 70 : 62,
             padding: '0 28px',
             display: 'flex',
             alignItems: 'center',
@@ -118,7 +122,7 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
             <span style={{ width: 13, height: 13, borderRadius: '50%', background: '#FF5F57' }} />
             <span style={{ width: 13, height: 13, borderRadius: '50%', background: '#FEBC2E' }} />
             <span style={{ width: 13, height: 13, borderRadius: '50%', background: '#28C840' }} />
-            <span style={{ marginLeft: 14, fontSize: 22, fontWeight: 800, color: theme.inkPrimary }}>
+            <span style={{ marginLeft: 14, fontSize: isPortrait ? 24 : 22, fontWeight: 800, color: theme.inkPrimary }}>
               {appTitle}
             </span>
           </div>
@@ -128,107 +132,108 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
               borderRadius: VISION_GLASS.radii.pill,
               background: theme.accentSoft,
               color: theme.accent,
-              fontSize: 18,
-              fontWeight: 700,
+              fontSize: isPortrait ? 19 : 18,
+              fontWeight: 800,
               display: 'flex',
               alignItems: 'center',
               gap: 8,
             }}
           >
-            {sent && <LottieBadge name="check-circle" size={22} color={theme.accent} from={fClickSend} loop={false} />}
+            {sent && <CheckCircle2 size={20} color={theme.accent} />}
             <span>{sent ? statusDone : '等待输入大白话指令'}</span>
           </div>
         </div>
 
         <div style={{ flex: 1, display: 'flex', minHeight: 0, position: 'relative' }}>
-          {/* Compact realistic WorkBuddy left sidebar */}
-          <div
-            style={{
-              width: 240,
-              borderRight: theme.border,
-              background: theme.cardSubtleSurface,
-              padding: '22px 16px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 12,
-            }}
-          >
+          {!isPortrait && (
             <div
               style={{
-                padding: '12px 14px',
-                borderRadius: 14,
-                background: theme.accentSoft,
-                border: `1px solid ${theme.accentBorder}`,
-                color: theme.accent,
-                fontSize: 17,
-                fontWeight: 800,
+                width: 240,
+                borderRight: theme.border,
+                background: theme.cardSubtleSurface,
+                padding: '22px 16px',
                 display: 'flex',
-                alignItems: 'center',
-                gap: 8,
+                flexDirection: 'column',
+                gap: 12,
               }}
             >
-              <MessageSquarePlus size={18} />
-              <span>新建任务</span>
+              <div
+                style={{
+                  padding: '12px 14px',
+                  borderRadius: 14,
+                  background: theme.accentSoft,
+                  border: `1px solid ${theme.accentBorder}`,
+                  color: theme.accent,
+                  fontSize: 17,
+                  fontWeight: 800,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <MessageSquarePlus size={18} />
+                <span>新建任务</span>
+              </div>
+              <div
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: 12,
+                  color: theme.inkSecondary,
+                  fontSize: 16,
+                  fontWeight: 600,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <FolderKanban size={17} />
+                <span>桌面目录已授权</span>
+              </div>
+              <div
+                style={{
+                  marginTop: 'auto',
+                  padding: '12px 14px',
+                  borderRadius: 14,
+                  border: theme.border,
+                  background: theme.cardFill,
+                  fontSize: 15,
+                  fontWeight: 600,
+                  color: theme.inkMuted,
+                  lineHeight: 1.45,
+                }}
+              >
+                无需复杂提示词 · 直接说自然语言
+              </div>
             </div>
-            <div
-              style={{
-                padding: '10px 14px',
-                borderRadius: 12,
-                color: theme.inkSecondary,
-                fontSize: 16,
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-              }}
-            >
-              <FolderKanban size={17} />
-              <span>桌面目录已授权</span>
-            </div>
-            <div
-              style={{
-                marginTop: 'auto',
-                padding: '12px 14px',
-                borderRadius: 14,
-                border: theme.border,
-                background: theme.cardFill,
-                fontSize: 15,
-                fontWeight: 600,
-                color: theme.inkMuted,
-                lineHeight: 1.45,
-              }}
-            >
-              无需复杂提示词 · 直接说自然语言
-            </div>
-          </div>
+          )}
 
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', position: 'relative' }}>
-            <SparkBurst fromFrame={fReplyStart} xPct={45} yPct={45} color={theme.accent} radius={160} />
+            <SparkBurst fromFrame={fReplyStart} xPct={48} yPct={45} color={theme.accent} radius={170} />
 
             <div
               style={{
                 flex: 1,
-                padding: '30px 38px 20px',
+                padding: isPortrait ? '36px 34px 22px' : '30px 38px 20px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 22,
+                gap: isPortrait ? 26 : 22,
                 justifyContent: 'flex-start',
               }}
             >
               {!sent && (
                 <div
                   style={{
-                    padding: '18px 24px',
-                    borderRadius: 20,
+                    padding: isPortrait ? '22px 26px' : '18px 24px',
+                    borderRadius: 22,
                     background: theme.cardSubtleSurface,
                     border: theme.border,
                     color: theme.inkSecondary,
-                    fontSize: 22,
+                    fontSize: isPortrait ? 27 : 22,
                     fontWeight: 600,
                     alignSelf: 'flex-start',
                   }}
                 >
-                  👋 你好！告诉我你现在想让 AI 帮你干点什么？
+                  👋 你好！用大白话告诉我你现在想让 AI 帮你干点什么？
                 </div>
               )}
 
@@ -236,12 +241,12 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
                 <div
                   style={{
                     alignSelf: 'flex-end',
-                    padding: '18px 28px',
+                    padding: isPortrait ? '20px 30px' : '18px 28px',
                     borderRadius: '24px 24px 6px 24px',
                     background: theme.accent,
                     color: '#FFFFFF',
-                    fontSize: 28,
-                    fontWeight: 700,
+                    fontSize: isPortrait ? 34 : 28,
+                    fontWeight: 800,
                     boxShadow: `0 12px 30px ${theme.accentGlow}`,
                     transform: `scale(${spring({ frame: frame - fClickSend, fps, config: VISION_GLASS.spring.snappy })})`,
                   }}
@@ -254,19 +259,19 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
                 <div
                   style={{
                     alignSelf: 'flex-start',
-                    width: '92%',
-                    padding: '24px 30px',
-                    borderRadius: 22,
+                    width: isPortrait ? '96%' : '92%',
+                    padding: isPortrait ? '28px 32px' : '24px 30px',
+                    borderRadius: 24,
                     background: theme.cardSubtleSurface,
                     border: `1.5px solid ${theme.accentBorder}`,
                     boxShadow: `0 16px 38px ${theme.accentGlow}`,
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: 15,
+                    gap: isPortrait ? 18 : 15,
                     opacity: spring({ frame: frame - fReplyStart, fps, config: VISION_GLASS.spring.smooth }),
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: theme.accent, fontSize: 22, fontWeight: 800 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: theme.accent, fontSize: isPortrait ? 26 : 22, fontWeight: 800 }}>
                     <Sparkles size={24} />
                     <span>AI 智能体已接收任务，正在执行：</span>
                   </div>
@@ -285,14 +290,14 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
                           display: 'flex',
                           alignItems: 'center',
                           gap: 12,
-                          fontSize: 23,
-                          fontWeight: 600,
+                          fontSize: isPortrait ? 28 : 23,
+                          fontWeight: 700,
                           color: theme.inkPrimary,
                           opacity: stepProg,
                           transform: `translateX(${interpolate(stepProg, [0, 1], [-18, 0])}px)`,
                         }}
                       >
-                        <CheckCircle2 size={22} color={theme.accent} />
+                        <CheckCircle2 size={24} color={theme.accent} />
                         <span>{step}</span>
                       </div>
                     );
@@ -301,12 +306,12 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
               )}
             </div>
 
-            <div style={{ padding: '0 38px 34px' }}>
+            <div style={{ padding: isPortrait ? '0 34px 38px' : '0 38px 34px' }}>
               <div
                 style={{
-                  height: 88,
+                  height: isPortrait ? 96 : 88,
                   padding: '0 20px 0 28px',
-                  borderRadius: 22,
+                  borderRadius: 24,
                   background: theme.cardSubtleSurface,
                   border: frame >= fClickInput && !sent ? `2px solid ${theme.accent}` : theme.border,
                   boxShadow: frame >= fClickInput && !sent ? `0 0 28px ${theme.accentGlow}` : 'none',
@@ -315,14 +320,14 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
                   justifyContent: 'space-between',
                 }}
               >
-                <div style={{ fontSize: 28, fontWeight: 600, color: sent ? theme.inkMuted : theme.inkPrimary }}>
+                <div style={{ fontSize: isPortrait ? 32 : 28, fontWeight: 700, color: sent ? theme.inkMuted : theme.inkPrimary }}>
                   {sent ? '指令已发送...' : typedText || '点击输入你想让 AI 帮忙做的事...'}
                   {showCaret && (
                     <span
                       style={{
                         display: 'inline-block',
                         width: 3,
-                        height: 30,
+                        height: 32,
                         background: theme.accent,
                         marginLeft: 4,
                         verticalAlign: 'middle',
@@ -333,9 +338,9 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
 
                 <div
                   style={{
-                    width: 58,
-                    height: 58,
-                    borderRadius: 16,
+                    width: 62,
+                    height: 62,
+                    borderRadius: 18,
                     background: visibleChars > 0 && !sent ? theme.accent : theme.accentSoft,
                     display: 'flex',
                     alignItems: 'center',
@@ -343,7 +348,7 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
                     color: visibleChars > 0 && !sent ? '#FFFFFF' : theme.accent,
                   }}
                 >
-                  <Send size={26} />
+                  <Send size={28} />
                 </div>
               </div>
             </div>
@@ -354,8 +359,8 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
           <div
             style={{
               position: 'absolute',
-              left: 560 - 30,
-              top: 588 - 30,
+              left: inputX - 30,
+              top: targetY - 30,
               width: 60,
               height: 60,
               borderRadius: '50%',
@@ -370,8 +375,8 @@ export const ChatTypingScene: React.FC<ChatTypingProps> = ({
           <div
             style={{
               position: 'absolute',
-              left: 1215 - 30,
-              top: 588 - 30,
+              left: sendX - 30,
+              top: targetY - 30,
               width: 60,
               height: 60,
               borderRadius: '50%',

@@ -3,6 +3,8 @@ import { LottieIconName } from '../utils/lottie';
 
 export type SubtitleStyleMode = 'dark-pill' | 'light-glass' | 'minimal';
 
+export type SurfaceTone = 'light' | 'midnight' | 'crimson';
+
 export type SceneTransitionKind =
   | 'zoom-whip'
   | 'cube'
@@ -68,6 +70,24 @@ export interface HeroHookProps {
   pills?: string[];
   /** Show subtle 3D wireframe spatial accent behind the hero card */
   show3D?: boolean;
+}
+
+export interface VisualStoryChip {
+  label: string;
+  sublabel?: string;
+  triggerSec?: number;
+  tone?: 'accent' | 'alert';
+}
+
+export interface VisualStoryProps {
+  imageSrc: string;
+  kicker?: string;
+  headline: string;
+  highlight?: string;
+  subcopy?: string;
+  chips?: VisualStoryChip[];
+  surface?: SurfaceTone;
+  kenBurns?: 'zoom-in' | 'zoom-out' | 'pan-up';
 }
 
 export interface WorkflowNode {
@@ -196,6 +216,7 @@ export interface CardCarouselProps {
 
 export type SceneType =
   | { type: 'hero-hook'; props: HeroHookProps }
+  | { type: 'visual-story'; props: VisualStoryProps }
   | { type: 'workflow-flow'; props: WorkflowFlowProps }
   | { type: 'asset-showcase'; props: AssetShowcaseProps }
   | { type: 'metric-compare'; props: MetricCompareProps }
@@ -210,10 +231,11 @@ export type SceneItem = SceneType & {
   chapterId: string;
   startSec: number;
   endSec: number;
+  surface?: SurfaceTone;
   transition?: SceneTransitionKind;
   cameraCues?: CameraCue[];
   callouts?: VoiceCallout[];
-  /** Concise key takeaway displayed in the 9:16 bottom editorial dock */
+  /** Concise key takeaway (optional summary metadata) */
   takeaway?: string;
   takeawayTag?: string;
 };

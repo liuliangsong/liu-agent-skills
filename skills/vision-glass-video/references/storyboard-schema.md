@@ -1,4 +1,4 @@
-# Storyboard & EDL JSON Schemas (5.0 Cinema VFX + Browser Recorder Edition)
+# Storyboard & EDL JSON Schemas (6.0 Native Full-Bleed Portrait Edition)
 
 ## 1. `edl.json` (Input to `pipeline/cut_audio.py`)
 ```json
@@ -23,9 +23,9 @@ Remotion expects `{ "data": StoryboardData }`:
   "data": {
     "meta": {
       "title": "Episode Title",
-      "verticalHookLine1": "AI 全自动视频模板",
-      "verticalHookLine2": "录音丢进去，直接出成片",
-      "episodeTag": "EP.01 · VisionGlass",
+      "verticalHookLine1": "普通人从零学 AI",
+      "verticalHookLine2": "装好 WorkBuddy 整理桌面",
+      "episodeTag": "EP.01 · 从零学 AI",
       "fps": 30,
       "theme": "vision-glass",
       "audioSrc": "episodes/ep01/mixed_master.wav",
@@ -35,68 +35,43 @@ Remotion expects `{ "data": StoryboardData }`:
       "subtitleStyle": "dark-pill"
     },
     "chapters": [
-      { "id": "ch1", "number": "01", "title": "核心架构", "startSec": 0, "endSec": 12 }
+      { "id": "ch1", "number": "01", "title": "告别焦虑", "startSec": 0, "endSec": 15 }
     ],
     "scenes": [
       {
-        "id": "s1",
+        "id": "s1a",
         "chapterId": "ch1",
         "startSec": 0,
-        "endSec": 4.0,
+        "endSec": 7.5,
+        "surface": "light",
         "transition": "zoom-whip",
-        "takeawayTag": "核心亮点",
-        "takeaway": "口播自动精剪 + 3D 玻璃特效一步到位",
-        "type": "hero-hook",
+        "type": "visual-story",
         "props": {
-          "badge": "Apple VisionOS 空间液态玻璃",
-          "title": "口播录完，动画自动对齐",
-          "highlight": "自动对齐",
-          "subtitle": "一句话副标题",
-          "pills": ["标签1", "标签2"],
-          "show3D": true
-        },
-        "callouts": [
-          {
-            "atSec": 2.1,
-            "durationSec": 2.0,
-            "kind": "circle",
-            "rough": true,
-            "burst": true,
-            "text": "零基础也能学会",
-            "tone": "accent",
-            "xPct": 78,
-            "yPct": 18,
-            "lottie": "star",
-            "sfx": "pop.wav"
-          }
-        ]
+          "imageSrc": "episodes/ep01/plate_1_anxiety.jpg",
+          "kicker": "EP.01 · 从零学 AI",
+          "headline": "刷到 AI 工具别焦虑！",
+          "highlight": "别焦虑",
+          "subcopy": "普通人也能一步步轻松上手",
+          "kenBurns": "zoom-in",
+          "chips": [
+            { "label": "告别专业术语", "sublabel": "全程只讲大白话", "triggerSec": 1.2, "tone": "accent" }
+          ]
+        }
       },
       {
-        "id": "s2",
+        "id": "s1b",
         "chapterId": "ch1",
-        "startSec": 4.0,
-        "endSec": 10.0,
+        "startSec": 7.5,
+        "endSec": 15.0,
+        "surface": "midnight",
         "transition": "cube",
-        "takeawayTag": "官网实操",
-        "takeaway": "Playwright 自动录屏 + Screen-Studio 追焦框选下载按钮",
-        "type": "asset-showcase",
+        "type": "kinetic-typo",
         "props": {
-          "windowTitle": "WorkBuddy 官网实录",
-          "mediaType": "video",
-          "assetSrc": "episodes/ep01/workbuddy_web.mp4",
-          "focusCues": [
-            {
-              "atSec": 5.5,
-              "xPct": 40.5,
-              "yPct": 44.5,
-              "wPct": 19.0,
-              "hPct": 9.2,
-              "label": "点击立即下载电脑版",
-              "zoomScale": 1.24,
-              "clickRipple": true,
-              "roughOutline": true
-            }
-          ]
+          "kicker": "新手痛点",
+          "lines": ["满屏专业名词", "越看越一头雾水？"],
+          "emphasisWord": "一头雾水",
+          "subnote": "不知道从哪里下手很正常",
+          "mood": "alert"
         }
       }
     ],
@@ -115,8 +90,9 @@ Remotion expects `{ "data": StoryboardData }`:
 }
 ```
 
-## 3. Supported 5.0 Transitions, Scene Types & VFX Capabilities
-- **Scene Transitions (`SceneItem.transition`)**: `'zoom-whip' | 'cube' | 'flip' | 'wipe' | 'iris' | 'slide' | 'fade'`
-- **9 Scene Types**: `hero-hook` (`show3D`, Rough highlighter), `workflow-flow` (`triggerSec`, `lottie`), `asset-showcase` (`image | video | mockup`, `focusCues` with `clickRipple` & `roughOutline`), `metric-compare` (`leftTriggerSec`, `rightTriggerSec`, `badgeTriggerSec`, `lottie`), `chapter-card`, `kinetic-typo` (`@remotion/motion-blur` `<Trail>` + `@remotion/paths`), `chat-typing` (`typeStartSec`, `sendAtSec`, `replyAtSec`, `SparkBurst`), `desktop-tidy` (`flyStartSec`, `doneAtSec`, `SparkBurst` + Lottie checkmark), `card-carousel` (3D tilted perspective carousel with `focusAtSec`).
-- **Scene Modifiers**: `cameraCues` (`{ atSec, scale, xPct, yPct }`), `callouts` (`stamp | pill | circle` with `rough` & `burst`), `takeawayTag` + `takeaway` (9:16 bottom editorial dock).
-- **Bundled MIT `LottieIconName` icons**: `activity`, `alert-circle`, `alert-triangle`, `check-circle`, `checkmark`, `download`, `explore`, `folder`, `star`, `thumb-up`.
+## 3. Supported 6.0 Capabilities
+- **Native Full-Bleed Compositions**: `Master16x9` (`1920×1080`) & `Vertical9x16` (`1080×1920`) adapt every scene layout dynamically (`height > width`).
+- **Surface Contrast (`SceneItem.surface`)**: `'light' | 'midnight' | 'crimson'`.
+- **Scene Transitions (`SceneItem.transition`)**: `'zoom-whip' | 'cube' | 'flip' | 'wipe' | 'iris' | 'slide' | 'fade'`.
+- **10 Scene Types**: `visual-story`, `hero-hook`, `workflow-flow`, `asset-showcase`, `metric-compare`, `chapter-card`, `kinetic-typo`, `chat-typing`, `desktop-tidy`, `card-carousel`.
+- **Modifiers**: `cameraCues`, `callouts` (`stamp | pill | circle` with `rough` & `burst`).

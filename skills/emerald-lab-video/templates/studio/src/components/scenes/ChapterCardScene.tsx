@@ -8,8 +8,9 @@ import { SfxAudio } from '../SfxAudio';
 
 export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, subtitle }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
   const theme = useTheme();
+  const isPortrait = height > width;
 
   const ring = spring({
     frame,
@@ -22,6 +23,7 @@ export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, su
       style={{
         alignItems: 'center',
         justifyContent: 'center',
+        padding: isPortrait ? '210px 56px 530px' : 0,
         fontFamily: VISION_GLASS.fonts.sans,
       }}
     >
@@ -33,17 +35,17 @@ export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, su
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
+          width: isPortrait ? '100%' : undefined,
         }}
       >
-        {/* Rotating segmented progress arc */}
         <svg
-          width="560"
-          height="560"
+          width={isPortrait ? 720 : 560}
+          height={isPortrait ? 720 : 560}
           viewBox="0 0 560 560"
           style={{
             position: 'absolute',
             transform: `scale(${interpolate(ring, [0, 1], [0.75, 1.05])}) rotate(${frame * 1.4}deg)`,
-            opacity: interpolate(ring, [0, 1], [0, 0.65]),
+            opacity: interpolate(ring, [0, 1], [0, 0.72]),
             pointerEvents: 'none',
           }}
         >
@@ -53,7 +55,7 @@ export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, su
             r="260"
             fill="none"
             stroke={theme.accent}
-            strokeWidth="3"
+            strokeWidth="3.5"
             strokeDasharray="180 90 60 90"
             strokeLinecap="round"
           />
@@ -64,18 +66,19 @@ export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, su
           highlighted
           borderRadius={theme.panelRadius + 8}
           style={{
-            padding: '58px 92px',
+            width: isPortrait ? 860 : undefined,
+            padding: isPortrait ? '74px 56px' : '58px 92px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: 18,
+            gap: isPortrait ? 24 : 18,
             textAlign: 'center',
           }}
         >
           <div
             style={{
-              fontSize: 88,
-              fontWeight: 800,
+              fontSize: isPortrait ? 132 : 88,
+              fontWeight: 900,
               color: theme.accent,
               lineHeight: 1,
             }}
@@ -84,9 +87,10 @@ export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, su
           </div>
           <div
             style={{
-              fontSize: 52,
+              fontSize: isPortrait ? 56 : 52,
               fontWeight: 800,
               color: theme.inkPrimary,
+              lineHeight: 1.25,
             }}
           >
             {title}
@@ -94,9 +98,10 @@ export const ChapterCardScene: React.FC<ChapterCardProps> = ({ number, title, su
           {subtitle && (
             <div
               style={{
-                fontSize: 26,
+                fontSize: isPortrait ? 30 : 26,
                 fontWeight: 500,
                 color: theme.inkSecondary,
+                lineHeight: 1.45,
               }}
             >
               {subtitle}

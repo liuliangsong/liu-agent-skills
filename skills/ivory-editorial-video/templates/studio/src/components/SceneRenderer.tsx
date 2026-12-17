@@ -7,13 +7,16 @@ import { cube } from '@remotion/transitions/cube';
 import { flip } from '@remotion/transitions/flip';
 import { iris } from '@remotion/transitions/iris';
 import { wipe } from '@remotion/transitions/wipe';
-import { SceneItem, SceneTransitionKind } from '../types/storyboard';
+import { SceneItem, SceneTransitionKind, SurfaceTone } from '../types/storyboard';
 import { SceneTimingProvider } from './SceneTimingContext';
+import { SceneSurfaceBackdrop } from './SceneSurfaceBackdrop';
 import { CameraRig } from './CameraRig';
 import { SfxAudio } from './SfxAudio';
 import { VoiceCalloutOverlay } from './VoiceCalloutOverlay';
 import { zoomWhip } from '../utils/transitions';
+import { ThemeProvider, useSfxEnabled, useTheme } from '../theme/ThemeContext';
 import { HeroHookScene } from './scenes/HeroHookScene';
+import { VisualStoryScene } from './scenes/VisualStoryScene';
 import { WorkflowFlowScene } from './scenes/WorkflowFlowScene';
 import { AssetShowcaseScene } from './scenes/AssetShowcaseScene';
 import { MetricCompareScene } from './scenes/MetricCompareScene';
@@ -70,6 +73,8 @@ function renderSceneBody(scene: SceneItem): React.ReactNode {
   switch (scene.type) {
     case 'hero-hook':
       return <HeroHookScene {...scene.props} />;
+    case 'visual-story':
+      return <VisualStoryScene {...scene.props} surface={scene.surface ?? scene.props.surface} />;
     case 'workflow-flow':
       return <WorkflowFlowScene {...scene.props} />;
     case 'asset-showcase':
@@ -89,8 +94,21 @@ function renderSceneBody(scene: SceneItem): React.ReactNode {
   }
 }
 
+function resolveSurface(scene: SceneItem): SurfaceTone | undefined {
+  if (scene.surface) return scene.surface;
+  if (scene.type === 'kinetic-typo') {
+    return scene.props.mood === 'alert' ? 'crimson' : 'midnight';
+  }
+  if (scene.type === 'chapter-card') {
+    return 'midnight';
+  }
+  return undefined;
+}
+
 export const SceneRenderer: React.FC<{ scenes: SceneItem[] }> = ({ scenes }) => {
   const { fps, width, height } = useVideoConfig();
+  const parentTheme = useTheme();
+  const sfxEnabled = useSfxEnabled();
 
   const whooshFrames: number[] = [];
   let accumFrames = 0;
@@ -122,24 +140,37 @@ export const SceneRenderer: React.FC<{ scenes: SceneItem[] }> = ({ scenes }) => 
             durationInFrames: TRANSITION_FRAMES,
           });
           const presentation = pickPresentation(scene, idx, width, height);
+          const surface = resolveSurface(scene);
+          const useDarkTheme = (surface === 'midnight' || surface === 'crimson') && !parentTheme.isDark;
+
+          const seqContent = (
+            <SceneTimingProvider startSec={scene.startSec} endSec={scene.endSec}>
+              <SceneSurfaceBackdrop surface={surface} />
+              <CameraRig
+                seed={idx}
+                impact={scene.type === 'kinetic-typo'}
+                cameraCues={scene.cameraCues}
+                sceneStartSec={scene.startSec}
+              >
+                {renderSceneBody(scene)}
+              </CameraRig>
+              <VoiceCalloutOverlay
+                callouts={scene.callouts}
+                sceneStartSec={scene.startSec}
+              />
+            </SceneTimingProvider>
+          );
 
           return (
             <React.Fragment key={scene.id}>
               <TransitionSeries.Sequence durationInFrames={seqDuration}>
-                <SceneTimingProvider startSec={scene.startSec} endSec={scene.endSec}>
-                  <CameraRig
-                    seed={idx}
-                    impact={scene.type === 'kinetic-typo'}
-                    cameraCues={scene.cameraCues}
-                    sceneStartSec={scene.startSec}
-                  >
-                    {renderSceneBody(scene)}
-                  </CameraRig>
-                  <VoiceCalloutOverlay
-                    callouts={scene.callouts}
-                    sceneStartSec={scene.startSec}
-                  />
-                </SceneTimingProvider>
+                {useDarkTheme ? (
+                  <ThemeProvider themeId="linear-dark" enableSfx={sfxEnabled}>
+                    {seqContent}
+                  </ThemeProvider>
+                ) : (
+                  seqContent
+                )}
               </TransitionSeries.Sequence>
               {!isLast && (
                 <TransitionSeries.Transition presentation={presentation} timing={timing} />

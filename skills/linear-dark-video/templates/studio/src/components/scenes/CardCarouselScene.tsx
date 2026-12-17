@@ -1,11 +1,26 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AlertCircle, AlertTriangle, CheckCircle2, ShieldAlert, Sparkles } from 'lucide-react';
 import { CardCarouselProps } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';
 import { useTheme } from '../../theme/ThemeContext';
 import { useSceneTiming } from '../SceneTimingContext';
 import { SfxAudio } from '../SfxAudio';
-import { LottieBadge } from '../LottieBadge';
+
+function renderBoldCarouselIcon(lottie: string | undefined, color: string) {
+  const props = { size: 34, strokeWidth: 2.3, color };
+  switch (lottie) {
+    case 'alert-triangle':
+      return <AlertTriangle {...props} />;
+    case 'alert-circle':
+      return <AlertCircle {...props} />;
+    case 'check-circle':
+    case 'checkmark':
+      return <CheckCircle2 {...props} />;
+    default:
+      return <ShieldAlert {...props} />;
+  }
+}
 
 export const CardCarouselScene: React.FC<CardCarouselProps> = ({
   heading,
@@ -13,14 +28,14 @@ export const CardCarouselScene: React.FC<CardCarouselProps> = ({
   footerNote,
 }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { fps, durationInFrames, width, height } = useVideoConfig();
   const theme = useTheme();
   const { startSec } = useSceneTiming();
+  const isPortrait = height > width;
 
   const total = Math.max(durationInFrames, 60);
   const count = Math.max(cards.length, 1);
 
-  // Resolve exact switch frames per card
   const focusFrames = cards.map((card, idx) => {
     if (card.focusAtSec !== undefined) {
       return Math.max(0, Math.round((card.focusAtSec - startSec) * fps));
@@ -28,7 +43,6 @@ export const CardCarouselScene: React.FC<CardCarouselProps> = ({
     return Math.round((total * idx) / count);
   });
 
-  // Active card index at current frame + spring-interpolated continuous index for smooth sliding
   let continuousIdx = 0;
   for (let i = 1; i < focusFrames.length; i++) {
     const sf = focusFrames[i];
@@ -48,9 +62,9 @@ export const CardCarouselScene: React.FC<CardCarouselProps> = ({
       style={{
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '92px 80px 132px',
+        padding: isPortrait ? '210px 36px 530px' : '92px 80px 132px',
         fontFamily: VISION_GLASS.fonts.sans,
-        gap: 32,
+        gap: isPortrait ? 34 : 32,
       }}
     >
       {focusFrames.map((sf, idx) => (
@@ -65,11 +79,12 @@ export const CardCarouselScene: React.FC<CardCarouselProps> = ({
 
       <div
         style={{
-          fontSize: 48,
-          fontWeight: 800,
+          fontSize: isPortrait ? 52 : 48,
+          fontWeight: 900,
           color: theme.inkPrimary,
           textAlign: 'center',
           letterSpacing: '-0.01em',
+          lineHeight: 1.24,
         }}
       >
         {heading}
@@ -80,8 +95,8 @@ export const CardCarouselScene: React.FC<CardCarouselProps> = ({
         style={{
           position: 'relative',
           width: '100%',
-          maxWidth: 1620,
-          height: 520,
+          maxWidth: isPortrait ? 1000 : 1620,
+          height: isPortrait ? 560 : 520,
           perspective: '1500px',
           display: 'flex',
           alignItems: 'center',
@@ -92,42 +107,39 @@ export const CardCarouselScene: React.FC<CardCarouselProps> = ({
           const delta = idx - continuousIdx;
           const absDelta = Math.abs(delta);
           const isFocused = idx === activeRounded;
-          const tx = delta * 465;
+          const tx = delta * (isPortrait ? 430 : 465);
           const tz = -absDelta * 140;
           const rotY = Math.max(-20, Math.min(20, -delta * 14));
-          const scale = interpolate(absDelta, [0, 1, 2], [1.05, 0.84, 0.72], {
+          const scale = interpolate(absDelta, [0, 1, 2], [1.04, 0.82, 0.7], {
             extrapolateLeft: 'clamp',
             extrapolateRight: 'clamp',
           });
-          const blurPx = interpolate(absDelta, [0, 1, 2], [0, 2.5, 5], {
+          const blurPx = interpolate(absDelta, [0, 1, 2], [0, 2.8, 5], {
             extrapolateLeft: 'clamp',
             extrapolateRight: 'clamp',
           });
-          const opacity = interpolate(absDelta, [0, 1, 2], [1, 0.64, 0.25], {
+          const opacity = interpolate(absDelta, [0, 1, 2], [1, 0.56, 0.2], {
             extrapolateLeft: 'clamp',
             extrapolateRight: 'clamp',
           });
 
           const isAlert = card.tone === 'alert';
-          const accentColor = isAlert ? '#EF4444' : theme.accent;
-          const glowShadow = isAlert ? 'rgba(239, 68, 68, 0.24)' : theme.accentGlow;
+          const accentColor = isAlert ? '#FB7185' : theme.accent;
+          const badgeFill = isAlert ? '#E11D48' : theme.accent;
+          const glowShadow = isAlert ? 'rgba(244, 63, 94, 0.28)' : theme.accentGlow;
 
           return (
             <div
               key={card.id}
               style={{
                 position: 'absolute',
-                width: 560,
-                minHeight: 430,
-                padding: '42px 38px',
+                width: isPortrait ? 760 : 560,
+                minHeight: isPortrait ? 480 : 430,
+                padding: isPortrait ? '46px 42px' : '42px 38px',
                 borderRadius: theme.panelRadius + 6,
                 background: isFocused ? theme.cardFillStrong : theme.cardFill,
-                border: isFocused
-                  ? `2.5px solid ${accentColor}`
-                  : theme.border,
-                boxShadow: isFocused
-                  ? `0 26px 64px ${glowShadow}`
-                  : theme.shadowFloating,
+                border: isFocused ? `2.5px solid ${accentColor}` : theme.border,
+                boxShadow: isFocused ? `0 26px 64px ${glowShadow}` : theme.shadowFloating,
                 backdropFilter: 'blur(26px)',
                 WebkitBackdropFilter: 'blur(26px)',
                 transform: `translate3d(${tx}px, 0px, ${tz}px) rotateY(${rotY}deg) scale(${scale})`,
@@ -144,16 +156,12 @@ export const CardCarouselScene: React.FC<CardCarouselProps> = ({
                 {card.tag ? (
                   <div
                     style={{
-                      padding: '8px 18px',
+                      padding: '8px 20px',
                       borderRadius: VISION_GLASS.radii.pill,
-                      background: isAlert
-                        ? 'rgba(239, 68, 68, 0.14)'
-                        : theme.accentSoft,
-                      border: isAlert
-                        ? '1px solid rgba(239, 68, 68, 0.4)'
-                        : `1px solid ${theme.accentBorder}`,
+                      background: isAlert ? 'rgba(225, 29, 72, 0.16)' : theme.accentSoft,
+                      border: isAlert ? '1px solid rgba(244, 63, 94, 0.45)' : `1px solid ${theme.accentBorder}`,
                       color: accentColor,
-                      fontSize: 20,
+                      fontSize: isPortrait ? 22 : 20,
                       fontWeight: 800,
                     }}
                   >
@@ -163,37 +171,32 @@ export const CardCarouselScene: React.FC<CardCarouselProps> = ({
                   <div />
                 )}
 
-                {card.lottie && (
-                  <div
-                    style={{
-                      width: 64,
-                      height: 64,
-                      borderRadius: 18,
-                      background: isAlert
-                        ? 'rgba(239, 68, 68, 0.14)'
-                        : theme.accentSoft,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <LottieBadge
-                      name={card.lottie}
-                      size={44}
-                      color={accentColor}
-                      from={focusFrames[idx]}
-                      loop={isFocused}
-                    />
-                  </div>
-                )}
+                <div
+                  style={{
+                    width: 66,
+                    height: 66,
+                    borderRadius: 18,
+                    background: isFocused ? badgeFill : theme.cardSubtleSurface,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: isFocused ? `0 10px 24px ${glowShadow}` : 'none',
+                  }}
+                >
+                  {card.lottie ? (
+                    renderBoldCarouselIcon(card.lottie, isFocused ? '#FFFFFF' : accentColor)
+                  ) : (
+                    <Sparkles size={32} color={isFocused ? '#FFFFFF' : accentColor} />
+                  )}
+                </div>
               </div>
 
               <div
                 style={{
-                  fontSize: 38,
-                  fontWeight: 800,
-                  lineHeight: 1.25,
-                  color: isFocused ? (isAlert ? '#EF4444' : theme.inkPrimary) : theme.inkPrimary,
+                  fontSize: isPortrait ? 44 : 38,
+                  fontWeight: 900,
+                  lineHeight: 1.24,
+                  color: isFocused ? (isAlert ? accentColor : theme.inkPrimary) : theme.inkPrimary,
                 }}
               >
                 {card.title}
@@ -201,7 +204,7 @@ export const CardCarouselScene: React.FC<CardCarouselProps> = ({
 
               <div
                 style={{
-                  fontSize: 25,
+                  fontSize: isPortrait ? 29 : 25,
                   fontWeight: 500,
                   lineHeight: 1.5,
                   color: theme.inkSecondary,
@@ -217,12 +220,12 @@ export const CardCarouselScene: React.FC<CardCarouselProps> = ({
       {footerNote && (
         <div
           style={{
-            padding: '10px 28px',
+            padding: '12px 28px',
             borderRadius: VISION_GLASS.radii.pill,
             background: theme.cardSubtleSurface,
             border: theme.border,
             color: theme.inkSecondary,
-            fontSize: 22,
+            fontSize: isPortrait ? 24 : 22,
             fontWeight: 700,
           }}
         >

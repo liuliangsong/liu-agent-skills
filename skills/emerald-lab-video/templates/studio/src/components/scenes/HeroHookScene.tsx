@@ -17,8 +17,9 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
   show3D = true,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
   const theme = useTheme();
+  const isPortrait = height > width;
 
   const ringScale = spring({
     frame,
@@ -41,8 +42,8 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
           <span style={{ position: 'relative', zIndex: 2 }}>{highlight}</span>
           <RoughAnnotation
             kind="highlight"
-            width={Math.max(160, highlight.length * 56)}
-            height={34}
+            width={Math.max(160, highlight.length * (isPortrait ? 48 : 56))}
+            height={32}
             color={theme.accent}
             progress={highlightProg}
             seed={9}
@@ -64,7 +65,7 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
       style={{
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '90px 120px 130px',
+        padding: isPortrait ? '210px 52px 530px' : '90px 120px 130px',
         fontFamily: VISION_GLASS.fonts.sans,
       }}
     >
@@ -78,10 +79,10 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
       <div
         style={{
           position: 'absolute',
-          width: 700,
-          height: 700,
+          width: isPortrait ? 820 : 700,
+          height: isPortrait ? 820 : 700,
           borderRadius: '50%',
-          border: `2px solid ${theme.isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.72)'}`,
+          border: `2px solid ${theme.isDark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.72)'}`,
           boxShadow: `0 0 80px ${theme.accentGlow}`,
           transform: `scale(${interpolate(ringScale, [0, 1], [0.82, 1])}) rotate(${frame * 0.2}deg)`,
           opacity: interpolate(ringScale, [0, 1], [0, 0.65]),
@@ -91,29 +92,30 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
       <GlassPanel
         strong
         highlighted
-        tiltDeg={{ x: 1.5, y: -1.5 }}
+        tiltDeg={isPortrait ? undefined : { x: 1.5, y: -1.5 }}
         borderRadius={theme.panelRadius + 8}
         style={{
-          width: 1240,
-          padding: '64px 76px',
+          width: isPortrait ? '100%' : 1240,
+          maxWidth: isPortrait ? 960 : 1240,
+          padding: isPortrait ? '64px 48px' : '64px 76px',
           textAlign: 'center',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: 24,
+          gap: isPortrait ? 28 : 24,
           zIndex: 5,
         }}
       >
         {badge && (
           <div
             style={{
-              padding: '8px 22px',
+              padding: '10px 24px',
               borderRadius: VISION_GLASS.radii.pill,
               background: theme.accentSoft,
-              border: `1px solid ${theme.accentBorder}`,
+              border: `1.5px solid ${theme.accentBorder}`,
               color: theme.accent,
-              fontSize: 22,
-              fontWeight: 700,
+              fontSize: isPortrait ? 25 : 22,
+              fontWeight: 800,
               letterSpacing: '0.04em',
             }}
           >
@@ -123,9 +125,9 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
 
         <div
           style={{
-            fontSize: 80,
-            fontWeight: 800,
-            lineHeight: 1.18,
+            fontSize: isPortrait ? 68 : 80,
+            fontWeight: 900,
+            lineHeight: 1.2,
             color: theme.inkPrimary,
             letterSpacing: '-0.01em',
           }}
@@ -135,18 +137,26 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
 
         <div
           style={{
-            fontSize: 32,
+            fontSize: isPortrait ? 31 : 32,
             fontWeight: 500,
             color: theme.inkSecondary,
-            maxWidth: 920,
-            lineHeight: 1.45,
+            maxWidth: isPortrait ? 840 : 920,
+            lineHeight: 1.48,
           }}
         >
           {subtitle}
         </div>
 
         {pills.length > 0 && (
-          <div style={{ display: 'flex', gap: 16, marginTop: 10 }}>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              gap: 14,
+              marginTop: 8,
+            }}
+          >
             {pills.map((pill, i) => {
               const pSpring = spring({
                 frame: Math.max(0, frame - (14 + i * 5)),
@@ -157,13 +167,13 @@ export const HeroHookScene: React.FC<HeroHookProps> = ({
                 <div
                   key={i}
                   style={{
-                    padding: '10px 22px',
+                    padding: isPortrait ? '12px 26px' : '10px 22px',
                     borderRadius: VISION_GLASS.radii.pill,
                     background: theme.cardSubtleSurface,
                     border: theme.border,
                     color: theme.inkPrimary,
-                    fontSize: 22,
-                    fontWeight: 600,
+                    fontSize: isPortrait ? 24 : 22,
+                    fontWeight: 700,
                     transform: `translateY(${interpolate(pSpring, [0, 1], [16, 0])}px) scale(${interpolate(pSpring, [0, 1], [0.9, 1])})`,
                     opacity: pSpring,
                   }}

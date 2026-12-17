@@ -31,9 +31,14 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
   mockupStyle = 'timeline',
 }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { fps, durationInFrames, width, height } = useVideoConfig();
   const theme = useTheme();
   const { startSec } = useSceneTiming();
+  const isPortrait = height > width;
+
+  const winWidth = isPortrait ? 980 : 1420;
+  const winHeight = isPortrait ? 860 : 760;
+  const mediaHeight = winHeight - 58;
 
   const rowDelay = Math.max(8, Math.min(18, Math.floor((durationInFrames * 0.36) / Math.max(mockupLines.length, 1))));
   const rowFrames = mockupLines.map((_, i) => cueSecToFrame(lineTriggerSecs?.[i], startSec, fps, 4 + i * rowDelay));
@@ -59,6 +64,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
       });
       let box = { ...sortedCues[0] };
       let zScale = sortedCues[0].zoomScale ?? zoomScale;
+      if (isPortrait) zScale = Math.max(zScale, 1.38);
       activeCueAge = frame - firstFrame;
 
       for (let i = 1; i < sortedCues.length; i++) {
@@ -79,7 +85,8 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
             hPct: interpolate(p, [0, 1], [box.hPct, target.hPct]),
             label: p >= 0.45 ? target.label : box.label,
           };
-          zScale = interpolate(p, [0, 1], [zScale, target.zoomScale ?? zoomScale]);
+          const tz = isPortrait ? Math.max(target.zoomScale ?? zoomScale, 1.42) : (target.zoomScale ?? zoomScale);
+          zScale = interpolate(p, [0, 1], [zScale, tz]);
         }
       }
       resolvedBox = box;
@@ -98,7 +105,9 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
     activeZoom = mockupStyle !== 'cards' ? interpolate(focusAnim, [0, 1], [1, zoomScale]) : 1;
   }
 
-  // Animated cursor pointing to focused card row when cards mode has a focusBox
+  // Fit 16:9 source cleanly inside portrait container without cropping sides until zoomed
+  const innerMediaWidth = isPortrait && (mediaType === 'image' || mediaType === 'video') ? winWidth : winWidth;
+
   const targetIdx =
     highlightRowIndex !== undefined
       ? highlightRowIndex
@@ -107,16 +116,15 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
         : mockupLines.length - 1;
   const targetRowY = 185 + targetIdx * 112;
   const cursorEnterStart = Math.max(6, cardsFocusFrame - 14);
-  const cursorX = interpolate(frame, [cursorEnterStart, cardsFocusFrame], [1220, 960], {
+  const cursorX = interpolate(frame, [cursorEnterStart, cardsFocusFrame], [900, 740], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const cursorY = interpolate(frame, [cursorEnterStart, cardsFocusFrame], [620, targetRowY], {
+  const cursorY = interpolate(frame, [cursorEnterStart, cardsFocusFrame], [580, targetRowY], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
-  // Screen-Studio pointer & click ripple inside media stage for focusCues
   const pointerXPct = resolvedBox ? resolvedBox.xPct + resolvedBox.wPct * 0.62 : 50;
   const pointerYPct = resolvedBox ? resolvedBox.yPct + resolvedBox.hPct * 0.56 : 50;
   const rippleProgress =
@@ -129,7 +137,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
       return (
         <Img
           src={assetSrc.startsWith('http') ? assetSrc : staticFile(assetSrc)}
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          style={{ width: '100%', height: '100%', objectFit: isPortrait ? 'contain' : 'cover', background: '#EEF2F9' }}
         />
       );
     }
@@ -138,7 +146,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
         <Video
           muted
           src={assetSrc.startsWith('http') ? assetSrc : staticFile(assetSrc)}
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          style={{ width: '100%', height: '100%', objectFit: isPortrait ? 'contain' : 'cover', background: '#F8FAFC' }}
         />
       );
     }
@@ -149,7 +157,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
           style={{
             width: '100%',
             height: '100%',
-            padding: '38px 46px',
+            padding: isPortrait ? '32px 30px' : '38px 46px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -158,7 +166,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 30, fontWeight: 800, color: theme.inkPrimary }}>
+            <div style={{ fontSize: isPortrait ? 28 : 30, fontWeight: 800, color: theme.inkPrimary }}>
               {mockupHeader}
             </div>
             <div
@@ -200,7 +208,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                   key={i}
                   style={{
                     position: 'relative',
-                    padding: '24px 30px',
+                    padding: '24px 28px',
                     borderRadius: 20,
                     background: isHighlighted
                       ? theme.isDark
@@ -215,7 +223,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: 18,
-                    fontSize: 26,
+                    fontSize: isPortrait ? 25 : 26,
                     fontWeight: isHighlighted ? 700 : 600,
                     color: isHighlighted ? theme.accent : theme.inkPrimary,
                     lineHeight: 1.4,
@@ -283,74 +291,45 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontSize: 24, fontWeight: 700, color: theme.inkPrimary }}>
-            {mockupHeader}
-          </div>
-          <div
-            style={{
-              fontFamily: VISION_GLASS.fonts.mono,
-              fontSize: 18,
-              color: theme.accent,
-              fontWeight: 700,
-            }}
-          >
+          <div style={{ fontSize: 24, fontWeight: 700, color: theme.inkPrimary }}>{mockupHeader}</div>
+          <div style={{ fontFamily: VISION_GLASS.fonts.mono, fontSize: 18, color: theme.accent, fontWeight: 700 }}>
             {mockupStatus}
           </div>
         </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7, height: 84, padding: '0 8px' }}>
-          {Array.from({ length: 44 }).map((_, i) => {
-            const h = 18 + Math.abs(Math.sin(i * 0.65 + frame * 0.08)) * 56;
-            const isHighlighted = i >= 14 && i <= 29;
-            return (
-              <div
-                key={i}
-                style={{
-                  flex: 1,
-                  height: h,
-                  borderRadius: 99,
-                  background: isHighlighted
-                    ? theme.accent
-                    : theme.isDark
-                      ? 'rgba(255,255,255,0.22)'
-                      : 'rgba(82, 91, 112, 0.25)',
-                }}
-              />
-            );
-          })}
-        </div>
-
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {mockupLines.map((line, i) => {
-            const isFocusedRow = i === (highlightRowIndex ?? 2);
-            return (
-              <div
-                key={i}
-                style={{
-                  padding: '14px 20px',
-                  borderRadius: 14,
-                  background: isFocusedRow ? theme.accentSoft : theme.cardSubtleSurface,
-                  border: isFocusedRow ? `1.5px solid ${theme.accentBorder}` : theme.border,
-                  fontSize: 21,
-                  fontWeight: isFocusedRow ? 700 : 500,
-                  color: isFocusedRow ? theme.accent : theme.inkPrimary,
-                }}
-              >
-                {line}
-              </div>
-            );
-          })}
+          {mockupLines.map((line, i) => (
+            <div
+              key={i}
+              style={{
+                padding: '14px 20px',
+                borderRadius: 14,
+                background: i === (highlightRowIndex ?? 2) ? theme.accentSoft : theme.cardSubtleSurface,
+                border: i === (highlightRowIndex ?? 2) ? `1.5px solid ${theme.accentBorder}` : theme.border,
+                fontSize: 21,
+                fontWeight: i === (highlightRowIndex ?? 2) ? 700 : 500,
+                color: i === (highlightRowIndex ?? 2) ? theme.accent : theme.inkPrimary,
+              }}
+            >
+              {line}
+            </div>
+          ))}
         </div>
       </div>
     );
   };
+
+  // In portrait, wrap 16:9 media in an exact 16:9 box centered vertically inside the 980x802 container
+  // so percentage focusBox coordinates ALWAYS hit the exact pixels of the source screenshot/video!
+  const aspectStageHeight = isPortrait && (mediaType === 'image' || mediaType === 'video')
+    ? Math.round((winWidth * 9) / 16)
+    : mediaHeight;
 
   return (
     <AbsoluteFill
       style={{
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '92px 110px 132px',
+        padding: isPortrait ? '190px 44px 510px' : '92px 110px 132px',
         fontFamily: VISION_GLASS.fonts.sans,
       }}
     >
@@ -368,11 +347,11 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
       <GlassPanel
         strong
         highlighted
-        tiltDeg={{ x: 1.8, y: -2.2 }}
-        borderRadius={theme.panelRadius + 4}
+        tiltDeg={isPortrait ? undefined : { x: 1.8, y: -2.2 }}
+        borderRadius={theme.panelRadius + 6}
         style={{
-          width: 1420,
-          height: 760,
+          width: winWidth,
+          height: isPortrait ? aspectStageHeight + 66 : winHeight,
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
@@ -380,13 +359,14 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
       >
         <div
           style={{
-            height: 58,
+            height: 66,
             padding: '0 26px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             borderBottom: theme.border,
             background: theme.cardSubtleSurface,
+            flexShrink: 0,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -395,10 +375,14 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
             <span style={{ width: 13, height: 13, borderRadius: '50%', background: '#28C840' }} />
             <span
               style={{
-                marginLeft: 14,
-                fontSize: 20,
-                fontWeight: 700,
+                marginLeft: 12,
+                fontSize: isPortrait ? 22 : 20,
+                fontWeight: 800,
                 color: theme.inkPrimary,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                maxWidth: isPortrait ? 560 : 900,
               }}
             >
               {windowTitle}
@@ -412,8 +396,9 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                 borderRadius: VISION_GLASS.radii.pill,
                 background: theme.accentSoft,
                 color: theme.accent,
-                fontSize: 17,
-                fontWeight: 700,
+                fontSize: isPortrait ? 18 : 17,
+                fontWeight: 800,
+                whiteSpace: 'nowrap',
               }}
             >
               {captionTag}
@@ -421,7 +406,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
           )}
         </div>
 
-        <div style={{ position: 'relative', flex: 1, overflow: 'hidden' }}>
+        <div style={{ position: 'relative', width: innerMediaWidth, height: aspectStageHeight, overflow: 'hidden' }}>
           <div
             style={{
               position: 'relative',
@@ -446,7 +431,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                     height: `${resolvedBox.hPct}%`,
                     borderRadius: 16,
                     border: resolvedBox.roughOutline ? '2px dashed transparent' : `3px solid ${theme.accent}`,
-                    boxShadow: `0 0 0 9999px rgba(15, 22, 38, ${(0.34 * focusOpacity).toFixed(3)}), 0 0 32px ${theme.accentGlow}`,
+                    boxShadow: `0 0 0 9999px rgba(15, 22, 38, ${(0.36 * focusOpacity).toFixed(3)}), 0 0 32px ${theme.accentGlow}`,
                     opacity: focusOpacity,
                     pointerEvents: 'none',
                   }}
@@ -454,8 +439,8 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                   {resolvedBox.roughOutline && (
                     <RoughAnnotation
                       kind="box"
-                      width={Math.max(120, Math.round((resolvedBox.wPct / 100) * 1420))}
-                      height={Math.max(54, Math.round((resolvedBox.hPct / 100) * 702))}
+                      width={Math.max(100, Math.round((resolvedBox.wPct / 100) * innerMediaWidth))}
+                      height={Math.max(48, Math.round((resolvedBox.hPct / 100) * aspectStageHeight))}
                       color={theme.accent}
                       progress={Math.min(1, activeCueAge / 14)}
                       strokeWidth={4}
@@ -473,7 +458,7 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                         borderRadius: VISION_GLASS.radii.pill,
                         background: theme.accent,
                         color: theme.isDark ? '#0B0C10' : '#FFFFFF',
-                        fontSize: 18,
+                        fontSize: isPortrait ? 19 : 18,
                         fontWeight: 800,
                         whiteSpace: 'nowrap',
                         boxShadow: `0 8px 20px ${theme.accentGlow}`,
@@ -484,7 +469,6 @@ export const AssetShowcaseScene: React.FC<AssetShowcaseProps> = ({
                   )}
                 </div>
 
-                {/* Screen-Studio pointer & click ripple */}
                 {rippleProgress > 0 && (
                   <div
                     style={{

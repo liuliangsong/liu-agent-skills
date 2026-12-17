@@ -54,7 +54,7 @@ Liu Agent Skills 面向 Codex、Claude Code、Cursor、Antigravity 等支持 `SK
 
 - **开箱自动配环境**。7 款视频 Skill 全部内置 `setup_env.py`（Step 0 自动体检）与完整 Remotion 模板源码——有 NVIDIA 显卡自动提示装 CUDA 加速版，无独显 / Mac 自动切换轻量 CPU 模式并一键初始化工程，单装任意一款都能独立跑通。
 - **口播自动去重精剪**。录错不用暂停直接重说，GPU `faster-whisper` 毫秒级转写后自动保留最佳一遍，FFmpeg 降噪 + `-14 LUFS` 标准化 + 交叉淡化拼接并重映射字幕时间轴。
-- **5.0 电影级视觉与浏览器实操录屏引擎**。在 `@remotion/lottie`（MIT `react-useanimations`）、`VoiceVisualizer` 实时声波与 `CardCarousel` 3D 景深轮播基础上，全面集成 **`@remotion/three` 真 3D 漂浮几何、3D 透视空间地板网格、`@remotion/light-leaks` 漏光、Conic 流光边框、Rough.js 手绘红圈/荧光笔涂抹、`SparkBurst` 粒子爆发、`zoom-whip / cube / flip / iris` 电影转场**，并将 9:16 竖屏底部拓展为 **4 章节实时进度条 + 动态要点卡片**；配套 Playwright + FFmpeg **`record_browser.py` / `capture_window.py`**，自动录制网页点击流程并输出按钮坐标实现 Screen-Studio 同款追焦放大。
+- **6.0 原生竖屏满屏电影版与明暗对比节奏引擎**。全面重做竖屏 `Vertical9x16`，彻底取消 16:9 缩小套壳与重复文字块，10 大场景组件原生适配 `1080×1920` 全画幅；新增 **`VisualStoryScene`（AI 定制 3D 视觉底图 + Ken Burns 运镜 + 触发点亮玻璃卡片）** 与 **`SceneSurfaceBackdrop`（珍珠雾感浅色 / 午夜深蓝 / 警示暗红动态切场节奏）**，配合 `@remotion/three`、Rough.js 手绘高光、`@remotion/light-leaks`、`SparkBurst` 粒子爆发、`zoom-whip / cube / flip / iris` 转场、FFT 实时声波条，以及 Playwright **`record_browser.py` / `capture_window.py`** 网页/软件实操录屏自动追焦。
 - **7 套固定高级模板**。在 `storyboard.json` 中切换 `theme` 即可全局换肤，自带 3D 悬浮卡片、聚光灯局部放大（Spotlight）与关键词高亮字幕条。
 - **独立工程仓库**。完整 Remotion 源码、全部渲染图集与独立教程也同步沉淀在 👉 [ai-video-templates](https://github.com/liuliangsong/ai-video-templates) | [详细图鉴与使用指南](docs/vision-glass-video.md)。
 

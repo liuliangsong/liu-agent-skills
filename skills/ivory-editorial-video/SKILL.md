@@ -6,7 +6,7 @@ description: >-
 
 # 瑞士纸感杂志风 · VisionGlass 2.0 AI Video Skill (`theme: "ivory-editorial"`)
 
-Self-contained 5.0 Cinema VFX & Browser Recorder video skill with **Step 0 automated environment preflight & smart CUDA/CPU bootstrap**, Python audio rough-cut pipeline (`./scripts/`), procedural SFX & ambient BGM (`./scripts/gen_sfx.py`), and the bundled 7-theme Remotion 4 template (`./templates/studio/`) featuring `@remotion/transitions`, `CameraRig`, word-level karaoke captions, and 8 interactive scene components.
+Self-contained 6.0 Native Full-Bleed Portrait & Cinema VFX video skill with **Step 0 automated environment preflight & smart CUDA/CPU bootstrap**, Python audio rough-cut pipeline (`./scripts/`), procedural SFX & ambient BGM (`./scripts/gen_sfx.py`), and the bundled 7-theme Remotion 4 template (`./templates/studio/`) featuring `@remotion/transitions`, `CameraRig`, word-level karaoke captions, and 8 interactive scene components.
 
 Locked Remotion theme ID: **`ivory-editorial`** (set `"theme": "ivory-editorial"` inside `meta` of `storyboard.json`).
 
@@ -47,7 +47,7 @@ Optional true voice-ducked BGM mix (`mixed_master.wav`, set `bgmVolume: 0` when 
 <venv-python> ./scripts/mix_audio.py --voice <workspace>/episodes/<slug>/output/clean.wav --bgm <workspace>/studio/public/sfx/bgm_ambient.mp3 --output <workspace>/episodes/<slug>/output/mixed_master.wav
 ```
 
-### Step 4: Author 5.0 `storyboard.json` (`Noto Sans SC` + `@remotion/motion-blur` + `@remotion/paths` + `@remotion/noise`) (`theme: "ivory-editorial"`)
+### Step 4: Author 6.0 `storyboard.json` (`Noto Sans SC` + `@remotion/motion-blur` + `@remotion/paths` + `@remotion/noise`) (`theme: "ivory-editorial"`)
 Read [design-tokens.md](./references/design-tokens.md) and [storyboard-schema.md](./references/storyboard-schema.md).
 - Preserve `words[]` on every caption in `aligned_captions.json` for word-by-word karaoke tracking.
 - Mix interactive 2.0 scenes (`kinetic-typo`, `chat-typing`, `desktop-tidy`) with `hero-hook`, `workflow-flow`, `asset-showcase`, `metric-compare`, and `chapter-card` (change scene every 3–8 seconds; set `"theme": "ivory-editorial"`, `"bgmVolume": 0.12`, `"enableSfx": true`).
@@ -73,3 +73,8 @@ pnpm exec remotion still Cover3x4 ../episodes/<slug>/output/cover_3x4.png --prop
 - `@remotion/light-leaks` atmospheric overlay + `roughjs` hand-drawn circles/highlighters + `SparkBurst` particle bursts
 - Curated `@remotion/transitions` (`zoom-whip`, `cube`, `flip`, `iris`, `wipe`) + 9:16 bottom chapter & takeaway dock
 - Automated browser & app capture scripts: `scripts/record_browser.py` & `scripts/capture_window.py`
+
+
+### 6.0 Native Full-Bleed Portrait & Visual Story Capabilities
+- Native `1080×1920` full-bleed `Vertical9x16` layout (`VisualStoryScene` + Light/Midnight/Crimson `SceneSurfaceBackdrop`)
+- Zero-blank cue illumination across `MetricCompareScene`, `WorkflowFlowScene`, and `VisualStoryScene`
